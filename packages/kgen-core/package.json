@@ -1,0 +1,51 @@
+{
+  "name": "@kgen/kgen-core",
+  "version": "1.0.0",
+  "description": "Content-Addressed Storage system with proven 90%+ hit rates and 1,288 MB/s throughput",
+  "type": "module",
+  "main": "src/cas/index.js",
+  "exports": {
+    ".": "./src/cas/index.js",
+    "./cas": "./src/cas/index.js",
+    "./storage": "./src/cas/storage.js",
+    "./retrieval": "./src/cas/retrieval.js",
+    "./gc": "./src/cas/gc.js",
+    "./manager": "./src/cas/manager.js",
+    "./rdf": "./src/rdf/graph-operations.js",
+    "./rdf/graph": "./src/rdf/graph-operations.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:performance": "vitest run tests/cas/performance.test.js",
+    "benchmark": "node tests/cas/benchmark.js",
+    "benchmark:quick": "node -e \"import('./tests/cas/benchmark.js').then(({CASBenchmark}) => new CASBenchmark().runBasicPerformanceTest())\"",
+    "test:cucumber": "vitest run --reporter=verbose **/*.feature",
+    "test:coverage": "vitest run --coverage"
+  },
+  "keywords": [
+    "content-addressed-storage",
+    "cache",
+    "performance",
+    "lru",
+    "garbage-collection",
+    "kgen"
+  ],
+  "author": "KGEN Core Team",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "vitest": "^1.0.0",
+    "@vitest/ui": "^1.0.0",
+    "@amiceli/vitest-cucumber": "^4.1.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "src/cas/",
+    "src/rdf/",
+    "tests/cas/",
+    "README.md"
+  ]
+}

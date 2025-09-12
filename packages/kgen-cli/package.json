@@ -1,0 +1,60 @@
+{
+  "name": "@kgen/cli",
+  "version": "1.0.0",
+  "description": "KGEN Command Line Interface for deterministic knowledge graph compilation",
+  "type": "module",
+  "main": "./src/index.js",
+  "bin": {
+    "kgen": "./bin/kgen"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./commands": "./src/commands/index.js",
+    "./utils": "./src/utils/index.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:cucumber": "vitest --config ../../vitest.cucumber.config.js",
+    "test:cucumber:watch": "vitest --config ../../vitest.cucumber.config.js --watch",
+    "test:watch": "vitest --watch",
+    "lint": "eslint src/ --ext .js",
+    "dev": "node --watch bin/kgen",
+    "build": "echo 'No build step required for pure ES modules'"
+  },
+  "dependencies": {
+    "citty": "^0.1.5",
+    "c12": "^1.4.2"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "vitest": "^1.2.0",
+    "@amiceli/vitest-cucumber": "^4.1.1"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "README.md"
+  ],
+  "keywords": [
+    "cli",
+    "knowledge-graph",
+    "kgen",
+    "rdf",
+    "code-generation",
+    "deterministic",
+    "artifacts"
+  ],
+  "author": "DfLLSS Project",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kgen/kgen.git",
+    "directory": "packages/kgen-cli"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

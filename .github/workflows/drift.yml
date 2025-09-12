@@ -1,0 +1,100 @@
+name: Drift Detection
+
+on:
+  schedule:
+    # Run every day at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  detect-drift:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+          
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+          
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        
+      - name: Check for dependency updates
+        run: pnpm outdated --format json > drift-report.json || true
+        
+      - name: Test deterministic artifact generation
+        run: |
+          # Test deterministic regeneration
+          pnpm kgen generate --all --dry-run > before.txt
+          sleep 1
+          pnpm kgen generate --all --dry-run > after.txt
+          
+          if ! diff before.txt after.txt; then
+            echo "❌ Drift detected: Non-deterministic generation"
+            exit 1
+          else
+            echo "✅ No drift: Generation is deterministic"
+          fi
+          
+      - name: Test cucumber feature stability
+        run: |
+          # Run cucumber tests and capture baseline results
+          mkdir -p drift-test/baseline drift-test/comparison
+          
+          # Generate baseline cucumber test results
+          pnpm test:cucumber --reporter=json --outputFile=drift-test/baseline/results.json || true
+          
+          # Wait and run again to test for flaky tests
+          sleep 2
+          pnpm test:cucumber --reporter=json --outputFile=drift-test/comparison/results.json || true
+          
+          # Compare test execution patterns (not results, but consistency)
+          if [ -f drift-test/baseline/results.json ] && [ -f drift-test/comparison/results.json ]; then
+            # Extract test names and execution order for comparison
+            jq -r '.tests[].title' drift-test/baseline/results.json | sort > baseline-tests.txt
+            jq -r '.tests[].title' drift-test/comparison/results.json | sort > comparison-tests.txt
+            
+            if ! diff baseline-tests.txt comparison-tests.txt; then
+              echo "⚠️ Cucumber test execution drift detected"
+              exit 1
+            else
+              echo "✅ Cucumber test execution is stable"
+            fi
+          fi
+          
+      - name: Validate feature file integrity
+        run: |
+          # Check for any .feature files and validate their syntax
+          find . -name "*.feature" -type f | while read -r feature_file; do
+            echo "Validating feature file: $feature_file"
+            # Basic Gherkin syntax validation
+            if ! grep -q "Feature:" "$feature_file"; then
+              echo "❌ Invalid feature file: $feature_file (missing Feature declaration)"
+              exit 1
+            fi
+            if ! grep -q "Scenario:" "$feature_file"; then
+              echo "⚠️  Feature file has no scenarios: $feature_file"
+            fi
+          done
+          echo "✅ All feature files validated"
+          
+      - name: Create drift issue
+        if: failure()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: 'Drift Detection Alert',
+              body: 'Automated drift detection found inconsistencies. Please review the workflow logs.',
+              labels: ['drift', 'automated']
+            })

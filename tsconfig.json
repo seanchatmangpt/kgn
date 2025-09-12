@@ -1,0 +1,53 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": "./packages",
+    "baseUrl": ".",
+    "paths": {
+      "@kgen/core": ["./packages/kgen-core/src"],
+      "@kgen/cli": ["./packages/kgen-cli/src"],
+      "@kgen/rules": ["./packages/kgen-rules/src"],
+      "@kgen/templates": ["./packages/kgen-templates/src"]
+    },
+    "types": ["node", "vitest/globals"],
+    "allowSyntheticDefaultImports": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": true
+  },
+  "include": [
+    "packages/**/*",
+    "examples/**/*",
+    "vitest.config.js"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/*.spec.ts",
+    "**/*.test.ts"
+  ],
+  "references": [
+    { "path": "./packages/kgen-core" },
+    { "path": "./packages/kgen-cli" },
+    { "path": "./packages/kgen-rules" },
+    { "path": "./packages/kgen-templates" }
+  ]
+}

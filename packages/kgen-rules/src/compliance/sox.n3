@@ -1,0 +1,80 @@
+@prefix : <https://kgen.io/rules/sox#> .
+@prefix kgen: <https://kgen.io/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Sarbanes-Oxley Act Compliance Rules
+# Section 302: Corporate Responsibility for Financial Reports
+
+# Rule 1: Audit Trail Requirements
+{ ?artifact kgen:hasAuditTrail false }
+=>
+{ ?artifact :requiresAuditTrail true ;
+           :complianceStatus "non-compliant" ;
+           :severity "CRITICAL" ;
+           :soxSection "302" ;
+           :description "All financial artifacts must maintain audit trails" } .
+
+# Rule 2: Change Control Requirements  
+{ ?artifact kgen:hasChangeControl false ;
+           kgen:category "financial" }
+=>
+{ ?artifact :requiresChangeControl true ;
+           :complianceStatus "non-compliant" ;
+           :severity "HIGH" ;
+           :soxSection "404" ;
+           :description "Financial processes require formal change control" } .
+
+# Rule 3: Access Control Requirements
+{ ?artifact kgen:hasAccessControls false ;
+           kgen:sensitivity "financial" }
+=>
+{ ?artifact :requiresAccessControls true ;
+           :complianceStatus "non-compliant" ;
+           :severity "HIGH" ;
+           :soxSection "302" ;
+           :description "Financial data requires role-based access controls" } .
+
+# Rule 4: Documentation Requirements
+{ ?artifact kgen:hasDocumentation false ;
+           kgen:category "financial-process" }
+=>
+{ ?artifact :requiresDocumentation true ;
+           :complianceStatus "non-compliant" ;
+           :severity "MEDIUM" ;
+           :soxSection "404" ;
+           :description "Internal controls must be documented" } .
+
+# Rule 5: Retention Policy Requirements
+{ ?artifact kgen:hasRetentionPolicy false ;
+           kgen:category "financial-record" }
+=>
+{ ?artifact :requiresRetentionPolicy true ;
+           :complianceStatus "non-compliant" ;
+           :severity "HIGH" ;
+           :soxSection "802" ;
+           :description "Financial records must have defined retention periods" ;
+           :retentionPeriod "7 years" } .
+
+# Rule 6: Segregation of Duties
+{ ?process kgen:hasSegregationOfDuties false ;
+          kgen:category "financial-approval" }
+=>
+{ ?process :requiresSegregationOfDuties true ;
+          :complianceStatus "non-compliant" ;
+          :severity "CRITICAL" ;
+          :soxSection "302" ;
+          :description "Financial approvals require segregation of duties" } .
+
+# Rule 7: Regular Testing Requirements
+{ ?control kgen:lastTested ?date ;
+          kgen:category "internal-control" .
+  ?now kgen:currentDate ?currentDate .
+  ?currentDate kgen:daysSince ?date ?days .
+  ?days math:greaterThan 90 }
+=>
+{ ?control :requiresTesting true ;
+          :complianceStatus "non-compliant" ;
+          :severity "MEDIUM" ;
+          :soxSection "404" ;
+          :description "Internal controls must be tested quarterly" } .

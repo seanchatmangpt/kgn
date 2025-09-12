@@ -1,0 +1,70 @@
+{
+  "name": "kgen",
+  "version": "1.0.0",
+  "description": "Knowledge Graph Enhanced Code Generation - A formal system for domain-specific language generation with semantic validation",
+  "main": "index.js",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "vitest",
+    "test:watch": "vitest --watch",
+    "test:coverage": "vitest --coverage",
+    "test:cucumber": "vitest --config vitest.cucumber.config.js",
+    "test:cucumber:watch": "vitest --config vitest.cucumber.config.js --watch",
+    "test:cucumber:coverage": "vitest --config vitest.cucumber.config.js --coverage",
+    "test:cli": "pnpm test:cucumber",
+    "test:all": "pnpm test && pnpm test:cucumber",
+    "lint": "eslint packages/**/*.{js,ts,tsx}",
+    "lint:fix": "eslint packages/**/*.{js,ts,tsx} --fix",
+    "typecheck": "pnpm -r typecheck",
+    "dev": "pnpm -r dev",
+    "clean": "pnpm -r clean && rm -rf node_modules",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && changeset publish"
+  },
+  "keywords": [
+    "code-generation",
+    "knowledge-graph",
+    "ontology",
+    "semantic-web",
+    "cli",
+    "dsl",
+    "typescript"
+  ],
+  "author": "DfLLSS Project",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dfllss/kgen.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dfllss/kgen/issues"
+  },
+  "homepage": "https://github.com/dfllss/kgen#readme",
+  "devDependencies": {
+    "@amiceli/vitest-cucumber": "4.1.1",
+    "@changesets/cli": "^2.27.1",
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^6.18.1",
+    "@typescript-eslint/parser": "^6.18.1",
+    "@vitest/coverage-v8": "^1.2.0",
+    "@vitest/ui": "^1.2.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.56.0",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.15.1",
+  "dependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "fs-extra": "^11.3.1"
+  }
+}

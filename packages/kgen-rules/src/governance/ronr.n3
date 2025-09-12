@@ -1,0 +1,113 @@
+@prefix : <https://kgen.io/rules/ronr#> .
+@prefix kgen: <https://kgen.io/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Robert's Rules of Order - Parliamentary Procedure Rules
+# Based on Robert's Rules of Order Newly Revised (12th Edition)
+
+# Rule 1: Quorum Requirements (Chapter 3)
+{ ?meeting kgen:hasQuorum false ;
+           kgen:type "decision-making" }
+=>
+{ ?meeting :requiresQuorum true ;
+           :governanceStatus "invalid" ;
+           :severity "CRITICAL" ;
+           :ronrSection "Chapter 3" ;
+           :description "Quorum required for official business" } .
+
+# Rule 2: Motion Requirements (Chapter 4)
+{ ?proposal kgen:isMotion true ;
+            kgen:hasSecond false }
+=>
+{ ?proposal :requiresSecond true ;
+            :governanceStatus "invalid" ;
+            :severity "HIGH" ;
+            :ronrSection "Chapter 4" ;
+            :description "Main motions require a second before discussion" } .
+
+# Rule 3: Speaking Order (Chapter 3)
+{ ?participant kgen:hasSpeakingTime true ;
+               kgen:hasFloor false }
+=>
+{ ?participant :requiresFloor true ;
+               :governanceStatus "out-of-order" ;
+               :severity "MEDIUM" ;
+               :ronrSection "Chapter 3" ;
+               :description "Must be recognized by chair before speaking" } .
+
+# Rule 4: Amendment Procedures (Chapter 12)
+{ ?amendment kgen:isAmendment true ;
+             kgen:amendmentLevel ?level .
+  ?level math:greaterThan 2 }
+=>
+{ ?amendment :exceedsAmendmentLimit true ;
+             :governanceStatus "invalid" ;
+             :severity "HIGH" ;
+             :ronrSection "Chapter 12" ;
+             :description "Maximum two degrees of amendment allowed" } .
+
+# Rule 5: Voting Requirements (Chapter 4)
+{ ?motion kgen:requiresMajority true ;
+          kgen:votesFor ?for ;
+          kgen:votesAgainst ?against ;
+          kgen:totalVotes ?total .
+  ?for math:lessThan ?halfTotal .
+  ?halfTotal math:quotient ?total 2 }
+=>
+{ ?motion :failedVote true ;
+          :governanceStatus "failed" ;
+          :severity "HIGH" ;
+          :ronrSection "Chapter 4" ;
+          :description "Motion failed - majority required" } .
+
+# Rule 6: Previous Question (Chapter 16)
+{ ?motion kgen:isPreviousQuestion true ;
+          kgen:hasSupermajority false }
+=>
+{ ?motion :requiresSupermajority true ;
+          :governanceStatus "invalid" ;
+          :severity "MEDIUM" ;
+          :ronrSection "Chapter 16" ;
+          :description "Previous question requires 2/3 vote to close debate" } .
+
+# Rule 7: Point of Order (Chapter 23)
+{ ?disruption kgen:isPointOfOrder true ;
+              kgen:isTimely false }
+=>
+{ ?disruption :untimelyPointOfOrder true ;
+              :governanceStatus "invalid" ;
+              :severity "LOW" ;
+              :ronrSection "Chapter 23" ;
+              :description "Point of order must be raised immediately" } .
+
+# Rule 8: Committee Reports (Chapter 51)
+{ ?committee kgen:hasReport true ;
+             kgen:reportType "recommendations" ;
+             kgen:hasMotionToAdopt false }
+=>
+{ ?committee :requiresAdoptionMotion true ;
+             :governanceStatus "incomplete" ;
+             :severity "MEDIUM" ;
+             :ronrSection "Chapter 51" ;
+             :description "Committee recommendations require motion to adopt" } .
+
+# Rule 9: Meeting Minutes (Chapter 48)
+{ ?meeting kgen:hasMinutes false ;
+           kgen:type "official" }
+=>
+{ ?meeting :requiresMinutes true ;
+           :governanceStatus "incomplete" ;
+           :severity "HIGH" ;
+           :ronrSection "Chapter 48" ;
+           :description "Official meetings must have recorded minutes" } .
+
+# Rule 10: Executive Session (Chapter 9)
+{ ?session kgen:isExecutiveSession true ;
+           kgen:hasNonMembers true }
+=>
+{ ?session :requiresMembersOnly true ;
+           :governanceStatus "invalid" ;
+           :severity "HIGH" ;
+           :ronrSection "Chapter 9" ;
+           :description "Executive sessions limited to members only" } .

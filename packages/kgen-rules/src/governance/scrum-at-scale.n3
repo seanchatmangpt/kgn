@@ -1,0 +1,113 @@
+@prefix : <https://kgen.io/rules/scrum-at-scale#> .
+@prefix kgen: <https://kgen.io/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Scrum at Scale Governance Rules
+# Based on Scrum@Scale Framework
+
+# Rule 1: Team Size Limits
+{ ?team kgen:memberCount ?count .
+  ?count math:greaterThan 9 }
+=>
+{ ?team :exceedsOptimalSize true ;
+        :governanceStatus "sub-optimal" ;
+        :severity "MEDIUM" ;
+        :scrumAtScaleComponent "Scrum Team" ;
+        :description "Teams should be 3-9 people for optimal performance" ;
+        :recommendation "Consider splitting into smaller teams" } .
+
+# Rule 2: Sprint Length Consistency
+{ ?team kgen:sprintLength ?length1 ;
+        kgen:previousSprintLength ?length2 .
+  ?length1 math:notEqualTo ?length2 }
+=>
+{ ?team :inconsistentSprintLength true ;
+        :governanceStatus "inconsistent" ;
+        :severity "LOW" ;
+        :scrumAtScaleComponent "Sprint" ;
+        :description "Sprint lengths should be consistent within a team" } .
+
+# Rule 3: Definition of Done Alignment
+{ ?team kgen:hasDefinitionOfDone true ;
+        kgen:definitionOfDone ?dod1 .
+  ?otherTeam kgen:hasDefinitionOfDone true ;
+             kgen:definitionOfDone ?dod2 ;
+             kgen:collaboratesWith ?team .
+  ?dod1 kgen:alignsWith ?dod2 false }
+=>
+{ ?team :requiresDodAlignment true ;
+        :governanceStatus "misaligned" ;
+        :severity "HIGH" ;
+        :scrumAtScaleComponent "Executive Action Team" ;
+        :description "Collaborating teams need aligned Definition of Done" } .
+
+# Rule 4: Scaled Daily Scrum Timing
+{ ?scrumOfScrums kgen:scheduledAfter ?dailyScrums false }
+=>
+{ ?scrumOfScrums :requiresProperScheduling true ;
+                 :governanceStatus "poorly-scheduled" ;
+                 :severity "MEDIUM" ;
+                 :scrumAtScaleComponent "Scrum of Scrums" ;
+                 :description "Scrum of Scrums should follow team Daily Scrums" } .
+
+# Rule 5: MetaScrum Composition
+{ ?metaScrum kgen:hasProductOwners false ;
+             kgen:type "MetaScrum" }
+=>
+{ ?metaScrum :requiresProductOwners true ;
+             :governanceStatus "invalid-composition" ;
+             :severity "CRITICAL" ;
+             :scrumAtScaleComponent "MetaScrum" ;
+             :description "MetaScrum must include Product Owners from constituent teams" } .
+
+# Rule 6: Executive Action Team Authority
+{ ?executiveActionTeam kgen:hasRemovalAuthority false ;
+                       kgen:type "ExecutiveActionTeam" }
+=>
+{ ?executiveActionTeam :requiresRemovalAuthority true ;
+                       :governanceStatus "insufficient-authority" ;
+                       :severity "HIGH" ;
+                       :scrumAtScaleComponent "Executive Action Team" ;
+                       :description "EAT must have authority to remove impediments" } .
+
+# Rule 7: Minimum Viable Bureaucracy
+{ ?process kgen:bureaucracyLevel "high" ;
+           kgen:valueDelivered "low" }
+=>
+{ ?process :exceedsMvb true ;
+           :governanceStatus "over-bureaucratic" ;
+           :severity "MEDIUM" ;
+           :scrumAtScaleComponent "Executive Action Team" ;
+           :description "Process should follow Minimum Viable Bureaucracy principle" } .
+
+# Rule 8: Cross-Team Dependencies
+{ ?dependency kgen:isCrossTeam true ;
+              kgen:isTracked false }
+=>
+{ ?dependency :requiresTracking true ;
+              :governanceStatus "untracked" ;
+              :severity "HIGH" ;
+              :scrumAtScaleComponent "Scrum of Scrums" ;
+              :description "Cross-team dependencies must be tracked and managed" } .
+
+# Rule 9: Scaling Cadence Alignment
+{ ?release kgen:hasMultipleTeams true ;
+           kgen:teamsAligned false }
+=>
+{ ?release :requiresAlignment true ;
+           :governanceStatus "misaligned" ;
+           :severity "HIGH" ;
+           :scrumAtScaleComponent "Release Planning" ;
+           :description "Multi-team releases require aligned cadences" } .
+
+# Rule 10: Continuous Improvement Scaling
+{ ?organization kgen:hasScaledRetrospectives false ;
+                kgen:teamCount ?count .
+  ?count math:greaterThan 5 }
+=>
+{ ?organization :requiresScaledRetrospectives true ;
+                :governanceStatus "missing-improvement" ;
+                :severity "MEDIUM" ;
+                :scrumAtScaleComponent "Executive Action Team" ;
+                :description "Organizations with 5+ teams need scaled retrospectives" } .

@@ -1,0 +1,107 @@
+@prefix : <https://kgen.io/rules/hipaa#> .
+@prefix kgen: <https://kgen.io/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# HIPAA Compliance Rules
+# Health Insurance Portability and Accountability Act
+
+# Rule 1: PHI Access Controls (164.312(a)(1))
+{ ?data kgen:containsPhi true ;
+        kgen:hasAccessControls false }
+=>
+{ ?data :requiresAccessControls true ;
+        :complianceStatus "non-compliant" ;
+        :severity "CRITICAL" ;
+        :hipaaSection "164.312(a)(1)" ;
+        :description "PHI requires unique user identification and access controls" } .
+
+# Rule 2: Audit Controls (164.312(b))
+{ ?system kgen:processesPhi true ;
+          kgen:hasAuditControls false }
+=>
+{ ?system :requiresAuditControls true ;
+          :complianceStatus "non-compliant" ;
+          :severity "HIGH" ;
+          :hipaaSection "164.312(b)" ;
+          :description "Systems with PHI must implement audit controls and review logs" } .
+
+# Rule 3: Integrity Controls (164.312(c)(1))
+{ ?data kgen:containsPhi true ;
+        kgen:hasIntegrityControls false }
+=>
+{ ?data :requiresIntegrityControls true ;
+        :complianceStatus "non-compliant" ;
+        :severity "HIGH" ;
+        :hipaaSection "164.312(c)(1)" ;
+        :description "PHI must be protected against improper alteration or destruction" } .
+
+# Rule 4: Transmission Security (164.312(e)(1))
+{ ?transmission kgen:containsPhi true ;
+                kgen:isEncrypted false }
+=>
+{ ?transmission :requiresEncryption true ;
+                :complianceStatus "non-compliant" ;
+                :severity "CRITICAL" ;
+                :hipaaSection "164.312(e)(1)" ;
+                :description "PHI transmissions must be encrypted end-to-end" } .
+
+# Rule 5: Business Associate Agreements (164.502(e))
+{ ?relationship kgen:isBaRelationship true ;
+                kgen:hasBaa false }
+=>
+{ ?relationship :requiresBaa true ;
+                :complianceStatus "non-compliant" ;
+                :severity "CRITICAL" ;
+                :hipaaSection "164.502(e)" ;
+                :description "Business associates must have signed BAA before PHI access" } .
+
+# Rule 6: Minimum Necessary Standard (164.502(b))
+{ ?access kgen:involvesPhi true ;
+          kgen:followsMinimumNecessary false }
+=>
+{ ?access :requiresMinimumNecessary true ;
+          :complianceStatus "non-compliant" ;
+          :severity "MEDIUM" ;
+          :hipaaSection "164.502(b)" ;
+          :description "PHI access must be limited to minimum necessary for purpose" } .
+
+# Rule 7: Individual Rights (164.524)
+{ ?system kgen:processesPhi true ;
+          kgen:hasIndividualRights false }
+=>
+{ ?system :requiresIndividualRights true ;
+          :complianceStatus "non-compliant" ;
+          :severity "HIGH" ;
+          :hipaaSection "164.524" ;
+          :description "Must provide individuals access to their PHI within 30 days" } .
+
+# Rule 8: Data Backup and Recovery (164.308(a)(7))
+{ ?system kgen:processesPhi true ;
+          kgen:hasBackupProcedure false }
+=>
+{ ?system :requiresBackupProcedure true ;
+          :complianceStatus "non-compliant" ;
+          :severity "HIGH" ;
+          :hipaaSection "164.308(a)(7)" ;
+          :description "PHI systems must have documented backup and recovery procedures" } .
+
+# Rule 9: Workforce Training (164.308(a)(5))
+{ ?employee kgen:hasPhiAccess true ;
+            kgen:hasHipaaTraining false }
+=>
+{ ?employee :requiresHipaaTraining true ;
+            :complianceStatus "non-compliant" ;
+            :severity "MEDIUM" ;
+            :hipaaSection "164.308(a)(5)" ;
+            :description "Workforce with PHI access must receive HIPAA training" } .
+
+# Rule 10: Incident Response (164.308(a)(6))
+{ ?incident kgen:involvesPhiBreach true ;
+            kgen:hasIncidentResponse false }
+=>
+{ ?incident :requiresIncidentResponse true ;
+            :complianceStatus "non-compliant" ;
+            :severity "CRITICAL" ;
+            :hipaaSection "164.308(a)(6)" ;
+            :description "PHI breaches require documented incident response within 60 days" } .

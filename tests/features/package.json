@@ -1,0 +1,42 @@
+{
+  "name": "@kgen/feature-tests",
+  "version": "1.0.0",
+  "description": "BDD Feature Tests for KGEN using vitest-cucumber",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "vitest run --config=vitest-cucumber.config.js",
+    "test:watch": "vitest --config=vitest-cucumber.config.js",
+    "test:ui": "vitest --ui --config=vitest-cucumber.config.js",
+    "test:coverage": "vitest run --coverage --config=vitest-cucumber.config.js",
+    "test:ci": "vitest run --reporter=junit --outputFile=./test-results/junit.xml --config=vitest-cucumber.config.js",
+    "test:core": "vitest run --config=vitest-cucumber.config.js tests/features/core",
+    "test:cli": "vitest run --config=vitest-cucumber.config.js tests/features/cli", 
+    "test:templates": "vitest run --config=vitest-cucumber.config.js tests/features/templates",
+    "test:rules": "vitest run --config=vitest-cucumber.config.js tests/features/rules",
+    "test:integration": "vitest run --config=vitest-cucumber.config.js tests/features/integration",
+    "test:deterministic": "vitest run --grep='@deterministic' --config=vitest-cucumber.config.js",
+    "test:performance": "vitest run --grep='@performance' --config=vitest-cucumber.config.js",
+    "test:compliance": "vitest run --grep='@compliance' --config=vitest-cucumber.config.js",
+    "validate:features": "node scripts/validate-feature-files.js"
+  },
+  "dependencies": {
+    "@amiceli/vitest-cucumber": "^0.14.0"
+  },
+  "devDependencies": {
+    "vitest": "^1.0.0",
+    "@vitest/ui": "^1.0.0",
+    "@vitest/coverage-v8": "^1.0.0",
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  },
+  "keywords": [
+    "bdd",
+    "gherkin", 
+    "cucumber",
+    "vitest",
+    "testing",
+    "kgen",
+    "feature-tests"
+  ]
+}

@@ -1,0 +1,110 @@
+@prefix : <https://kgen.io/rules/gdpr#> .
+@prefix kgen: <https://kgen.io/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# GDPR Compliance Rules
+# General Data Protection Regulation (EU) 2016/679
+
+# Rule 1: Lawful Basis for Processing (Article 6)
+{ ?data kgen:containsPersonalData true ;
+        kgen:hasLawfulBasis false }
+=>
+{ ?data :requiresLawfulBasis true ;
+        :complianceStatus "non-compliant" ;
+        :severity "CRITICAL" ;
+        :gdprArticle "6" ;
+        :description "Personal data processing requires lawful basis" ;
+        :possibleBases "consent, contract, legal_obligation, vital_interests, public_task, legitimate_interests" } .
+
+# Rule 2: Consent Requirements (Article 7)
+{ ?data kgen:lawfulBasis "consent" ;
+        kgen:hasValidConsent false }
+=>
+{ ?data :requiresValidConsent true ;
+        :complianceStatus "non-compliant" ;
+        :severity "CRITICAL" ;
+        :gdprArticle "7" ;
+        :description "Consent must be freely given, specific, informed and unambiguous" } .
+
+# Rule 3: Data Minimization (Article 5.1.c)
+{ ?data kgen:containsPersonalData true ;
+        kgen:hasDataMinimization false }
+=>
+{ ?data :requiresDataMinimization true ;
+        :complianceStatus "non-compliant" ;
+        :severity "HIGH" ;
+        :gdprArticle "5" ;
+        :description "Personal data must be adequate, relevant and limited to necessity" } .
+
+# Rule 4: Purpose Limitation (Article 5.1.b)
+{ ?data kgen:containsPersonalData true ;
+        kgen:hasPurposeLimitation false }
+=>
+{ ?data :requiresPurposeLimitation true ;
+        :complianceStatus "non-compliant" ;
+        :severity "HIGH" ;
+        :gdprArticle "5" ;
+        :description "Data must be collected for specified, explicit and legitimate purposes" } .
+
+# Rule 5: Data Subject Rights (Chapter III)
+{ ?system kgen:processesPii true ;
+          kgen:hasSubjectRightsImplementation false }
+=>
+{ ?system :requiresSubjectRights true ;
+          :complianceStatus "non-compliant" ;
+          :severity "HIGH" ;
+          :gdprArticle "12-22" ;
+          :description "Must implement data subject rights (access, rectification, erasure, portability)" } .
+
+# Rule 6: Privacy by Design (Article 25)
+{ ?system kgen:processesPii true ;
+          kgen:hasPrivacyByDesign false }
+=>
+{ ?system :requiresPrivacyByDesign true ;
+          :complianceStatus "non-compliant" ;
+          :severity "MEDIUM" ;
+          :gdprArticle "25" ;
+          :description "Privacy protection must be built into systems by design and default" } .
+
+# Rule 7: Data Protection Impact Assessment (Article 35)
+{ ?processing kgen:isHighRisk true ;
+             kgen:hasDpia false }
+=>
+{ ?processing :requiresDpia true ;
+             :complianceStatus "non-compliant" ;
+             :severity "HIGH" ;
+             :gdprArticle "35" ;
+             :description "High-risk processing requires Data Protection Impact Assessment" } .
+
+# Rule 8: Data Retention Limits (Article 5.1.e)
+{ ?data kgen:containsPersonalData true ;
+        kgen:hasRetentionLimit false }
+=>
+{ ?data :requiresRetentionLimit true ;
+        :complianceStatus "non-compliant" ;
+        :severity "MEDIUM" ;
+        :gdprArticle "5" ;
+        :description "Personal data must not be kept longer than necessary" } .
+
+# Rule 9: Cross-Border Transfer Protections (Chapter V)
+{ ?transfer kgen:isCrossBorderTransfer true ;
+            kgen:hasAdequacyDecision false ;
+            kgen:hasAppropriateGuards false }
+=>
+{ ?transfer :requiresTransferProtection true ;
+            :complianceStatus "non-compliant" ;
+            :severity "CRITICAL" ;
+            :gdprArticle "44-49" ;
+            :description "Cross-border transfers require adequacy decision or appropriate safeguards" } .
+
+# Rule 10: Breach Notification (Article 33-34)
+{ ?incident kgen:isDataBreach true ;
+            kgen:notificationTime ?hours .
+  ?hours math:greaterThan 72 }
+=>
+{ ?incident :requiresBreachNotification true ;
+            :complianceStatus "non-compliant" ;
+            :severity "CRITICAL" ;
+            :gdprArticle "33" ;
+            :description "Data breaches must be reported within 72 hours" } .

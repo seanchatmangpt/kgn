@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+
+/**
+ * KGEN CLI Executable
+ * 
+ * Entry point for the KGEN command-line interface.
+ * Provides deterministic artifact generation from knowledge graphs.
+ */
+
+import { runMain } from 'citty';
+import { main } from '../src/index.js';
+
+// Handle uncaught errors gracefully with JSON output
+process.on('uncaughtException', (error) => {
+  const errorResult = {
+    success: false,
+    operation: 'system:error',
+    error: {
+      code: 'UNCAUGHT_EXCEPTION',
+      message: error.message,
+      stack: process.env.KGEN_DEBUG ? error.stack : undefined
+    },
+    metadata: {
+      timestamp: new Date().toISOString(),
+      nodeVersion: process.version,
+      platform: process.platform
+    }
+  };
+  
+  console.error(JSON.stringify(errorResult, null, 2));
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason) => {
+  const errorResult = {
+    success: false,
+    operation: 'system:error',
+    error: {
+      code: 'UNHANDLED_REJECTION', 
+      message: reason?.message || String(reason),
+      stack: process.env.KGEN_DEBUG && reason?.stack ? reason.stack : undefined
+    },
+    metadata: {
+      timestamp: new Date().toISOString(),
+      nodeVersion: process.version,
+      platform: process.platform
+    }
+  };
+  
+  console.error(JSON.stringify(errorResult, null, 2));
+  process.exit(1);
+});
+
+// Run the CLI
+runMain(main).catch((error) => {
+  const errorResult = {
+    success: false,
+    operation: 'system:fatal',
+    error: {
+      code: 'CLI_FATAL_ERROR',
+      message: error.message,
+      stack: process.env.KGEN_DEBUG ? error.stack : undefined
+    },
+    metadata: {
+      timestamp: new Date().toISOString(),
+      nodeVersion: process.version,
+      platform: process.platform,
+      args: process.argv.slice(2)
+    }
+  };
+  
+  console.error(JSON.stringify(errorResult, null, 2));
+  process.exit(1);
+});

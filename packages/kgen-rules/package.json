@@ -1,0 +1,57 @@
+{
+  "name": "@kgen/rules",
+  "version": "1.0.0",
+  "description": "Rules-based governance and compliance engine for KGEN",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "types": "./types/index.d.ts"
+    },
+    "./compliance": {
+      "import": "./src/compliance/index.js",
+      "types": "./types/compliance.d.ts"
+    },
+    "./governance": {
+      "import": "./src/governance/index.js",
+      "types": "./types/governance.d.ts"
+    },
+    "./engine": {
+      "import": "./src/engine/index.js",
+      "types": "./types/engine.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:cucumber": "vitest run --reporter=verbose **/*.feature",
+    "test:watch": "vitest --watch",
+    "lint": "eslint src/",
+    "validate-rules": "node scripts/validate-rules.js"
+  },
+  "dependencies": {
+    "n3": "^1.17.0",
+    "@kgen/kgen-core": "workspace:*",
+    "jsonld": "^8.3.2",
+    "rdflib": "^2.2.34"
+  },
+  "devDependencies": {
+    "@types/n3": "^1.16.4",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0",
+    "eslint": "^8.0.0",
+    "@amiceli/vitest-cucumber": "^4.1.1"
+  },
+  "keywords": [
+    "rules",
+    "governance", 
+    "compliance",
+    "n3",
+    "reasoning",
+    "kgen"
+  ],
+  "author": "KGEN Team",
+  "license": "MIT"
+}
