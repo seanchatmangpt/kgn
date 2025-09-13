@@ -1,0 +1,18 @@
+{
+    "sourceFile": "tests/support/builders/index.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1757777928679,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1757777928679,
+            "name": "Commit-0",
+            "content": "/**\n * Test Data Builders\n *\n * Provides builder pattern utilities for creating test data\n * with proper defaults and validation.\n */\n\nexport * from \"./project-builder.js\";\nexport * from \"./knowledge-graph-builder.js\";\nexport * from \"./template-builder.js\";\nexport * from \"./artifact-builder.js\";\nexport * from \"./test-case-builder.js\";\n"
+        }
+    ]
+}

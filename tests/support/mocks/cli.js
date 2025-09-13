@@ -1,0 +1,294 @@
+/**
+ * Mock CLI Runner
+ *
+ * Provides mock implementations for CLI command execution and process spawning
+ * used in KGEN testing.
+ */
+
+import { vi } from "vitest";
+
+export class MockCLIRunner {
+  constructor() {
+    this.commandResults = new Map();
+    this.commandHistory = [];
+    this.mocks = [];
+  }
+
+  async initialize() {
+    // Mock child_process functions
+    this.mocks = [
+      vi.mock("child_process", () => ({
+        spawn: vi.fn(this.mockSpawn.bind(this)),
+        exec: vi.fn(this.mockExec.bind(this)),
+        execSync: vi.fn(this.mockExecSync.bind(this)),
+      })),
+    ];
+  }
+
+  async reset() {
+    this.commandResults.clear();
+    this.commandHistory = [];
+  }
+
+  async cleanup() {
+    this.mocks.forEach((mock) => mock.mockRestore?.());
+    this.mocks = [];
+  }
+
+  /**
+   * Set expected result for a command
+   */
+  setCommandResult(command, result) {
+    const fullResult = {
+      stdout: "",
+      stderr: "",
+      exitCode: 0,
+      duration: 100,
+      ...result,
+    };
+
+    this.commandResults.set(command, fullResult);
+  }
+
+  /**
+   * Set multiple command results
+   */
+  setCommandResults(results) {
+    Object.entries(results).forEach(([command, result]) => {
+      this.setCommandResult(command, result);
+    });
+  }
+
+  /**
+   * Get command history
+   */
+  getCommandHistory() {
+    return [...this.commandHistory];
+  }
+
+  /**
+   * Check if command was called
+   */
+  wasCommandCalled(command, args) {
+    return this.commandHistory.some((entry) => {
+      if (entry.command !== command) return false;
+      if (args && JSON.stringify(entry.args) !== JSON.stringify(args))
+        return false;
+      return true;
+    });
+  }
+
+  /**
+   * Get number of times command was called
+   */
+  getCommandCallCount(command) {
+    return this.commandHistory.filter((entry) => entry.command === command)
+      .length;
+  }
+
+  /**
+   * Mock spawn function
+   */
+  mockSpawn(command, args = [], options = {}) {
+    const fullCommand = `${command} ${args.join(" ")}`;
+
+    this.commandHistory.push({ command, args, options });
+
+    const result = this.commandResults.get(fullCommand) ||
+      this.commandResults.get(command) || {
+        stdout: "",
+        stderr: "",
+        exitCode: 0,
+        duration: 100,
+      };
+
+    // Create mock child process
+    const mockChild = {
+      stdout: {
+        on: vi.fn((event, callback) => {
+          if (event === "data" && result.stdout) {
+            setTimeout(() => callback(Buffer.from(result.stdout)), 10);
+          }
+        }),
+      },
+      stderr: {
+        on: vi.fn((event, callback) => {
+          if (event === "data" && result.stderr) {
+            setTimeout(() => callback(Buffer.from(result.stderr)), 10);
+          }
+        }),
+      },
+      on: vi.fn((event, callback) => {
+        if (event === "close") {
+          setTimeout(
+            () => callback(result.exitCode, result.signal),
+            result.duration
+          );
+        } else if (event === "error" && result.exitCode !== 0) {
+          const error = new Error(result.stderr || "Command failed");
+          setTimeout(() => callback(error), result.duration);
+        }
+      }),
+      stdin: {
+        write: vi.fn(),
+        end: vi.fn(),
+      },
+      kill: vi.fn(),
+      pid: Math.floor(Math.random() * 10000) + 1000,
+    };
+
+    return mockChild;
+  }
+
+  /**
+   * Mock exec function
+   */
+  mockExec(command, options, callback) {
+    if (typeof options === "function") {
+      callback = options;
+      options = {};
+    }
+
+    const [cmd, ...args] = command.split(" ");
+    this.commandHistory.push({ command: cmd, args, options });
+
+    const result = this.commandResults.get(command) ||
+      this.commandResults.get(cmd) || {
+        stdout: "",
+        stderr: "",
+        exitCode: 0,
+        duration: 100,
+      };
+
+    if (callback) {
+      setTimeout(() => {
+        const error = result.exitCode !== 0 ? new Error(result.stderr) : null;
+        callback(error, result.stdout, result.stderr);
+      }, result.duration);
+    }
+
+    return null;
+  }
+
+  /**
+   * Mock execSync function
+   */
+  mockExecSync(command, options = {}) {
+    const [cmd, ...args] = command.split(" ");
+    this.commandHistory.push({ command: cmd, args, options });
+
+    const result = this.commandResults.get(command) ||
+      this.commandResults.get(cmd) || {
+        stdout: "",
+        stderr: "",
+        exitCode: 0,
+        duration: 100,
+      };
+
+    if (result.exitCode !== 0) {
+      const error = new Error(result.stderr);
+      error.status = result.exitCode;
+      error.signal = result.signal;
+      error.output = [
+        null,
+        Buffer.from(result.stdout),
+        Buffer.from(result.stderr),
+      ];
+      error.stdout = Buffer.from(result.stdout);
+      error.stderr = Buffer.from(result.stderr);
+      throw error;
+    }
+
+    return Buffer.from(result.stdout);
+  }
+
+  /**
+   * Setup common KGEN CLI command results
+   */
+  setupKgenCommands() {
+    this.setCommandResults({
+      "kgen --version": { stdout: "1.0.0", exitCode: 0 },
+      "kgen --help": { stdout: "KGEN CLI Help...", exitCode: 0 },
+      "kgen validate graph": { stdout: "Validation passed", exitCode: 0 },
+      "kgen artifact generate": { stdout: "Artifact generated", exitCode: 0 },
+      "kgen artifact drift": { stdout: "No drift detected", exitCode: 0 },
+      "kgen project attest": { stdout: "Attestation created", exitCode: 0 },
+    });
+  }
+
+  /**
+   * Setup failing command results for testing error cases
+   */
+  setupFailingCommands() {
+    this.setCommandResults({
+      "kgen validate graph --fail": {
+        stderr: "Validation failed: Missing required property",
+        exitCode: 1,
+      },
+      "kgen artifact drift --fail": {
+        stderr: "Semantic drift detected",
+        exitCode: 3,
+      },
+      "kgen artifact generate --fail": {
+        stderr: "Template not found",
+        exitCode: 1,
+      },
+    });
+  }
+
+  /**
+   * Create a mock CLI session with interactive input/output
+   */
+  createInteractiveSession(command) {
+    return new MockCLISession(command, this);
+  }
+}
+
+export class MockCLISession {
+  constructor(command, runner) {
+    this.command = command;
+    this.runner = runner;
+    this.inputs = [];
+    this.outputs = [];
+    this.prompts = [];
+  }
+
+  /**
+   * Add input to the session
+   */
+  input(text) {
+    this.inputs.push(text);
+    return this;
+  }
+
+  /**
+   * Add expected output from the session
+   */
+  expectOutput(text) {
+    this.outputs.push(text);
+    return this;
+  }
+
+  /**
+   * Add prompt/response pair
+   */
+  prompt(question, answer) {
+    this.prompts.push({ question, answer });
+    return this;
+  }
+
+  /**
+   * Execute the interactive session
+   */
+  async execute() {
+    const result = {
+      stdout: this.outputs.join("\n"),
+      stderr: "",
+      exitCode: 0,
+      duration: 200,
+    };
+
+    this.runner.setCommandResult(this.command, result);
+    return result;
+  }
+}

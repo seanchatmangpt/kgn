@@ -1,0 +1,18 @@
+{
+    "sourceFile": "tests/support/mocks/index.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1757777928680,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1757777928680,
+            "name": "Commit-0",
+            "content": "/**\n * Mock Services Setup\n *\n * Provides mock implementations for external services and dependencies\n * used in KGEN testing, including file system, CLI commands, and network services.\n */\n\nimport { vi } from \"vitest\";\nimport { MockFileSystem } from \"./filesystem.js\";\nimport { MockCLIRunner } from \"./cli.js\";\nimport { MockNetworkServices } from \"./network.js\";\nimport { MockTemplateEngine } from \"./template-engine.js\";\n\n/**\n * Setup all mock services\n */\nexport async function setupMockServices() {\n  const mockServices = {\n    filesystem: new MockFileSystem(),\n    cli: new MockCLIRunner(),\n    network: new MockNetworkServices(),\n    templateEngine: new MockTemplateEngine(),\n  };\n\n  // Initialize all mock services\n  await Promise.all([\n    mockServices.filesystem.initialize(),\n    mockServices.cli.initialize(),\n    mockServices.network.initialize(),\n    mockServices.templateEngine.initialize(),\n  ]);\n\n  console.log(\"🎭 Mock services initialized\");\n  return mockServices;\n}\n\n/**\n * Reset all mock services\n */\nexport async function resetMockServices(services) {\n  await Promise.all([\n    services.filesystem.reset(),\n    services.cli.reset(),\n    services.network.reset(),\n    services.templateEngine.reset(),\n  ]);\n\n  // Clear all vitest mocks\n  vi.clearAllMocks();\n}\n\n/**\n * Cleanup all mock services\n */\nexport async function cleanupMockServices(services) {\n  await Promise.all([\n    services.filesystem.cleanup(),\n    services.cli.cleanup(),\n    services.network.cleanup(),\n    services.templateEngine.cleanup(),\n  ]);\n}\n\n// Re-export individual mock services\nexport { MockFileSystem } from \"./filesystem.js\";\nexport { MockCLIRunner } from \"./cli.js\";\nexport { MockNetworkServices } from \"./network.js\";\nexport { MockTemplateEngine } from \"./template-engine.js\";\n"
+        }
+    ]
+}

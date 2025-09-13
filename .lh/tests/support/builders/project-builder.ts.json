@@ -1,0 +1,18 @@
+{
+    "sourceFile": "tests/support/builders/project-builder.ts",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1757777908173,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1757777908173,
+            "name": "Commit-0",
+            "content": " "
+        }
+    ]
+}

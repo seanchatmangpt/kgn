@@ -1,0 +1,18 @@
+{
+    "sourceFile": "tests/support/fixtures/shacl-rules.ts",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1757777911595,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1757777911595,
+            "name": "Commit-0",
+            "content": " "
+        }
+    ]
+}

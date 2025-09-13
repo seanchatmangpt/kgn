@@ -1,0 +1,18 @@
+{
+    "sourceFile": "tests/support/fixtures/index.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1757777928679,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1757777928679,
+            "name": "Commit-0",
+            "content": "/**\n * Test Fixtures for KGEN\n *\n * Provides standardized test data, sample files, and fixture utilities\n * for consistent testing across the KGEN test suite.\n */\n\nexport * from \"./knowledge-graphs.js\";\nexport * from \"./templates.js\";\nexport * from \"./configs.js\";\nexport * from \"./artifacts.js\";\nexport * from \"./shacl-rules.js\";\n\n/**\n * Load fixture from file\n */\nexport async function loadFixture(fixtureName) {\n  const fs = await import(\"fs/promises\");\n  const path = await import(\"path\");\n\n  const fixturePath = path.join(__dirname, `${fixtureName}.fixture`);\n  return await fs.readFile(fixturePath, \"utf-8\");\n}\n\n/**\n * Load JSON fixture\n */\nexport async function loadJsonFixture(fixtureName) {\n  const content = await loadFixture(fixtureName);\n  return JSON.parse(content);\n}\n\n/**\n * Save fixture to file (for test data generation)\n */\nexport async function saveFixture(fixtureName, content) {\n  const fs = await import(\"fs/promises\");\n  const path = await import(\"path\");\n\n  const fixturePath = path.join(__dirname, `${fixtureName}.fixture`);\n  await fs.mkdir(path.dirname(fixturePath), { recursive: true });\n  await fs.writeFile(fixturePath, content, \"utf-8\");\n}\n\n/**\n * Generate fixture variations\n */\nexport function generateFixtureVariations(baseFixture, variations) {\n  return variations.map((variation) => ({\n    ...baseFixture,\n    ...variation,\n  }));\n}\n"
+        }
+    ]
+}

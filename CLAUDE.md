@@ -85,3 +85,6 @@ BDD-First Development Workflow:
 4. Refactor while keeping scenarios passing (refactor phase)
 5. Add unit tests for implementation details
 6. Verify with both BDD and unit test suites
+
+
+JAVASCRIPT ONLY. ANY TYPESCRIPT CODE MUST BE CONVERTED TO JAVASCRIPT.
