@@ -1,0 +1,266 @@
+{
+  "analysis": {
+    "timestamp": "2024-01-01T00:00:00.000Z",
+    "analyzer": "cartographer-agent",
+    "source_path": "~/unjucks",
+    "target_path": "~/kgen/packages/kgen-templates",
+    "total_files_analyzed": 156,
+    "migration_status": "25% coverage"
+  },
+  "feature_ownership": {
+    "P0_CRITICAL": {
+      "core_templating": {
+        "source_files": [
+          "src/lib/generator.js",
+          "src/lib/template-engine.js",
+          "src/lib/template-scanner.js"
+        ],
+        "target_files": [
+          "src/engine/template-engine.js",
+          "src/utils/template-utils.js"
+        ],
+        "status": "IMPLEMENTED",
+        "coverage": "70%",
+        "gaps": ["File injection capabilities", "Template inheritance"]
+      },
+      "custom_filters": {
+        "source_files": [
+          "src/lib/nunjucks-filters.js"
+        ],
+        "target_files": [
+          "src/filters/index.js"
+        ],
+        "status": "PARTIAL",
+        "coverage": "40%",
+        "gaps": ["Advanced string transformations", "File utilities", "Code generation helpers"]
+      },
+      "frontmatter_processing": {
+        "source_files": [
+          "src/lib/frontmatter-parser.js"
+        ],
+        "target_files": [
+          "src/parser/frontmatter.js"
+        ],
+        "status": "IMPLEMENTED",
+        "coverage": "80%",
+        "gaps": ["Conditional logic (skipIf, unless)", "Dynamic path resolution"]
+      },
+      "variable_extraction": {
+        "source_files": [
+          "src/lib/variable-extractor.js"
+        ],
+        "target_files": [
+          "src/parser/variables.js"
+        ],
+        "status": "IMPLEMENTED",
+        "coverage": "60%",
+        "gaps": ["RDF-based extraction", "Type inference", "Dependency analysis"]
+      }
+    },
+    "P1_HIGH_VALUE": {
+      "rdf_semantic": {
+        "source_files": [
+          "src/lib/rdf-data-loader.js",
+          "src/lib/rdf-filters.js",
+          "src/lib/turtle-parser.js",
+          "src/lib/types/turtle-types.js",
+          "src/lib/semantic-rdf-validator.js",
+          "src/lib/semantic-query-engine.js",
+          "src/lib/semantic-template-processor.js"
+        ],
+        "target_files": [],
+        "status": "MISSING",
+        "coverage": "0%",
+        "gaps": ["Complete RDF/semantic web stack", "SPARQL integration", "Ontology processing"]
+      },
+      "office_processing": {
+        "source_files": [
+          "src/office/office-template-processor.ts",
+          "src/office/processors/word-processor.ts",
+          "src/office/processors/excel-processor.ts",
+          "src/office/processors/powerpoint-processor.ts",
+          "src/office/utils/validation-engine.ts",
+          "src/office/core/base-processor.ts"
+        ],
+        "target_files": [
+          "src/templates/office/index.js",
+          "src/templates/office/docx/document.njk"
+        ],
+        "status": "MINIMAL",
+        "coverage": "15%",
+        "gaps": ["Processing engines", "Batch processing", "Validation system", "Plugin architecture"]
+      },
+      "cli_framework": {
+        "source_files": [
+          "src/commands/generate.js",
+          "src/commands/list.js",
+          "src/commands/help.js",
+          "src/commands/init.js",
+          "src/commands/preview.js",
+          "src/lib/prompts.js",
+          "src/lib/command-validation.js"
+        ],
+        "target_files": [],
+        "status": "MISSING",
+        "coverage": "0%",
+        "gaps": ["Complete CLI framework", "Interactive prompts", "Help system", "Validation"]
+      },
+      "file_injection": {
+        "source_files": [
+          "src/lib/file-injector/simple-file-injector-orchestrator.js"
+        ],
+        "target_files": [],
+        "status": "MISSING",
+        "coverage": "0%",
+        "gaps": ["File injection system", "Atomic operations", "Rollback capabilities"]
+      }
+    },
+    "P2_SPECIALIZED": {
+      "compliance": {
+        "source_files": [
+          "src/compliance/gdpr-compliance-checker.ts",
+          "src/compliance/sox-compliance-auditor.ts",
+          "src/compliance/pci-dss-validator.ts"
+        ],
+        "target_files": [],
+        "status": "MISSING",
+        "coverage": "0%",
+        "gaps": ["Complete compliance suite", "Audit trails", "Reporting"]
+      },
+      "attestation": {
+        "source_files": [
+          "src/attestation/cli.ts",
+          "src/attestation/git-notes.ts"
+        ],
+        "target_files": [],
+        "status": "MISSING",
+        "coverage": "0%",
+        "gaps": ["Cryptographic attestation", "Provenance tracking", "Digital signatures"]
+      },
+      "sparql_integration": {
+        "source_files": [
+          "src/sparql-engine.js",
+          "src/sparql-integration.js",
+          "src/kgen/query/streaming-sparql.js",
+          "src/kgen/query/nl-to-sparql.js",
+          "src/kgen/validation/sparql-rule-engine.js"
+        ],
+        "target_files": [],
+        "status": "MISSING",
+        "coverage": "0%",
+        "gaps": ["SPARQL query engine", "Natural language processing", "Streaming capabilities"]
+      },
+      "advanced_features": {
+        "source_files": [
+          "src/lib/semantic-code-generator.js",
+          "src/lib/template-engine-secure.js",
+          "src/lib/enterprise-error-handler.js",
+          "src/docs/openapi-generator.ts",
+          "src/docs/workflow-documentation-generator.ts"
+        ],
+        "target_files": [],
+        "status": "MISSING",
+        "coverage": "0%",
+        "gaps": ["Code generation", "Security features", "Documentation generation"]
+      }
+    }
+  },
+  "deterministic_analysis": {
+    "safe_for_migration": [
+      "src/lib/generator.js",
+      "src/lib/template-engine.js",
+      "src/lib/frontmatter-parser.js",
+      "src/lib/rdf-data-loader.js",
+      "src/lib/turtle-parser.js",
+      "src/office/office-template-processor.ts"
+    ],
+    "requires_deterministic_fixes": [
+      {
+        "file": "src/lib/nunjucks-filters.js",
+        "patterns": ["now()", "random()", "uuid()"],
+        "solutions": ["staticTimestamp", "hash()", "deterministicId()"]
+      }
+    ],
+    "nondeterministic_patterns": {
+      "time_operations": [
+        "new Date().toISOString()",
+        "Date.now()",
+        "performance.now()"
+      ],
+      "random_operations": [
+        "Math.random()",
+        "crypto.randomUUID()",
+        "Math.floor(Math.random() * ...)"
+      ],
+      "file_operations": [
+        "fs.stat().mtime",
+        "fs.stat().ctime",
+        "process.cwd()"
+      ]
+    }
+  },
+  "migration_roadmap": {
+    "phase_1_p0": {
+      "priority": "CRITICAL",
+      "effort_estimate": "2-3 weeks",
+      "files_to_migrate": [
+        "src/lib/nunjucks-filters.js -> src/filters/index.js (complete)",
+        "src/lib/frontmatter-parser.js -> src/parser/frontmatter.js (enhance)",
+        "src/lib/file-injector/ -> src/injector/ (new)"
+      ]
+    },
+    "phase_2_p1": {
+      "priority": "HIGH",
+      "effort_estimate": "4-6 weeks",
+      "files_to_migrate": [
+        "src/lib/rdf-*.js -> src/rdf/ (new package)",
+        "src/office/* -> src/office/ (processing engines)",
+        "src/commands/* -> src/cli/ (new package)"
+      ]
+    },
+    "phase_3_p2": {
+      "priority": "OPTIONAL",
+      "effort_estimate": "8-12 weeks",
+      "files_to_migrate": [
+        "src/compliance/* -> src/compliance/ (enterprise features)",
+        "src/attestation/* -> src/attestation/ (security features)",
+        "src/*sparql* -> src/sparql/ (query engine)"
+      ]
+    }
+  },
+  "architecture_recommendations": {
+    "package_structure": {
+      "@kgen/templates-core": ["Basic template engine", "Filters", "Frontmatter"],
+      "@kgen/templates-rdf": ["RDF integration", "SPARQL", "Semantic features"],
+      "@kgen/templates-office": ["Office document processing"],
+      "@kgen/templates-cli": ["Command line interface"],
+      "@kgen/templates-enterprise": ["Compliance", "Attestation", "Advanced security"]
+    },
+    "integration_points": {
+      "template_engine": "Central orchestrator for all template processing",
+      "filter_registry": "Dynamic filter loading from packages",
+      "plugin_system": "Extensible architecture for custom processors",
+      "validation_framework": "Unified validation across all features"
+    }
+  },
+  "bdd_test_coverage": {
+    "existing_coverage": {
+      "template_rendering": "tests/template-rendering.steps.js",
+      "basic_features": "tests/features/template-rendering.feature"
+    },
+    "required_coverage": [
+      "RDF integration behaviors",
+      "Office processing behaviors",
+      "File injection behaviors",
+      "Deterministic rendering behaviors",
+      "Error handling behaviors",
+      "CLI interaction behaviors"
+    ],
+    "london_tdd_scenarios": [
+      "Template composition workflows",
+      "Multi-source data integration",
+      "Concurrent processing behaviors",
+      "Rollback and recovery scenarios"
+    ]
+  }
+}
