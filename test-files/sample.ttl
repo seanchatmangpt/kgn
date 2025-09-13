@@ -1,0 +1,12 @@
+@prefix ex: <http://example.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Person a rdfs:Class ;
+    rdfs:label "Person" .
+
+ex:name a rdfs:Property ;
+    rdfs:domain ex:Person ;
+    rdfs:range rdfs:Literal .
+
+ex:John a ex:Person ;
+    ex:name "John Doe" .

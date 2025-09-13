@@ -33,6 +33,15 @@ importers:
       eslint:
         specifier: ^8.56.0
         version: 8.57.1
+      mkdist:
+        specifier: ^2.4.1
+        version: 2.4.1(typescript@5.9.2)
+      rollup:
+        specifier: ^4.50.1
+        version: 4.50.1
+      unbuild:
+        specifier: ^3.5.0
+        version: 3.6.1(typescript@5.9.2)
       vitest:
         specifier: ^1.2.0
         version: 1.6.1(@vitest/ui@1.6.1)

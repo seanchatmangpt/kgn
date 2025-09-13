@@ -1,0 +1,9 @@
+// Generated from: {{graph}}
+class Person {
+    constructor(name) {
+        this.name = name;
+    }
+}
+
+// Sample generated code
+export default Person;
