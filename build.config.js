@@ -81,11 +81,11 @@ export default defineBuildConfig({
     'build:before': (ctx) => {
       console.log('🚀 Starting KGEN build with unbuild...');
     },
-    'build:done': (ctx) => {
+    'build:done': async (ctx) => {
       console.log('✅ Build complete! Running tests to verify...');
       // Automatically run tests after build
       if (process.env.SKIP_TESTS !== 'true') {
-        const { execSync } = require('child_process');
+        const { execSync } = await import('child_process');
         try {
           execSync('npm test', { stdio: 'inherit' });
           console.log('✅ All tests passed!');

@@ -9,10 +9,16 @@
       "import": "./src/index.js"
     },
     "./engine": {
-      "import": "./src/engine/template-engine.js"
+      "import": "./src/engine/index.js"
     },
     "./filters": {
       "import": "./src/filters/index.js"
+    },
+    "./renderer": {
+      "import": "./src/renderer/index.js"
+    },
+    "./linter": {
+      "import": "./src/linter/index.js"
     },
     "./templates/*": "./src/templates/*"
   },

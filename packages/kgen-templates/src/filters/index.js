@@ -1,53 +1,43 @@
 /**
- * Custom Nunjucks Filters for Deterministic Template Rendering
- * Migrated from ~/unjucks with enhanced deterministic operations
+ * KGEN Template Filters - Complete Filter Library
+ *
+ * Migrated essential filters from unjucks with 80/20 principle:
+ * - Text processing (upper, lower, camelCase, etc.)
+ * - Array manipulation (join, sort, unique, etc.)
+ * - Data handling (json, default, type checking)
+ * - RDF/SPARQL support (mocked for deterministic testing)
+ *
+ * All filters provide deterministic, reproducible output
  */
 
 import crypto from 'crypto';
+import { textFilters } from './text.js';
+import { arrayFilters } from './array.js';
+import { dataFilters } from './data.js';
+import { rdfFilters } from './rdf.js';
 
 /**
  * Create custom filters with deterministic operations
  */
 export function createCustomFilters(options = {}) {
-  const { deterministicMode = false } = options;
-  
-  return {
-    // String transformation filters
-    camelCase: (str) => {
-      if (!str) return '';
-      return str.replace(/[-_\s]+(.)?/g, (_, char) => char ? char.toUpperCase() : '');
-    },
+  const { deterministicMode = false, staticBuildTime = '2024-01-01T00:00:00.000Z' } = options;
 
-    kebabCase: (str) => {
-      if (!str) return '';
-      return str
-        .replace(/([a-z])([A-Z])/g, '$1-$2')
-        .replace(/[\s_]+/g, '-')
-        .toLowerCase();
-    },
+  // Merge all filter collections
+  const allFilters = {
+    ...textFilters,
+    ...arrayFilters,
+    ...dataFilters,
+    ...rdfFilters,
 
-    snakeCase: (str) => {
-      if (!str) return '';
-      return str
-        .replace(/([a-z])([A-Z])/g, '$1_$2')
-        .replace(/[-\s]+/g, '_')
-        .toLowerCase();
-    },
-
-    pascalCase: (str) => {
-      if (!str) return '';
-      return str
-        .replace(/[-_\s]+(.)?/g, (_, char) => char ? char.toUpperCase() : '')
-        .replace(/^(.)/, (_, char) => char.toUpperCase());
-    },
+    // Enhanced deterministic filters that override or augment the base filters
 
     // Deterministic date/time formatting
     formatDate: (date, format = 'YYYY-MM-DD') => {
       if (deterministicMode) {
         // Use static build time for deterministic rendering
-        return '2024-01-01';
+        return staticBuildTime.split('T')[0]; // Returns '2024-01-01'
       }
-      
+
       const d = new Date(date);
       if (isNaN(d.getTime())) return '';
 
@@ -88,7 +78,7 @@ export function createCustomFilters(options = {}) {
     // Deterministic timestamp
     timestamp: () => {
       if (deterministicMode) {
-        return '2024-01-01T00:00:00.000Z';
+        return staticBuildTime;
       }
       return new Date().toISOString();
     },
@@ -102,49 +92,7 @@ export function createCustomFilters(options = {}) {
       return crypto.createHash('sha256').update(String(content)).digest('hex').substring(0, length);
     },
 
-    // Safe JSON operations
-    toJson: (obj, indent = null) => {
-      try {
-        return JSON.stringify(obj, null, indent);
-      } catch (error) {
-        return '{}';
-      }
-    },
-
-    fromJson: (str) => {
-      try {
-        return JSON.parse(str);
-      } catch (error) {
-        return {};
-      }
-    },
-
-    // Array and object utilities
-    unique: (arr) => {
-      if (!Array.isArray(arr)) return arr;
-      return [...new Set(arr)];
-    },
-
-    sortBy: (arr, key) => {
-      if (!Array.isArray(arr)) return arr;
-      return [...arr].sort((a, b) => {
-        const aVal = typeof a === 'object' ? a[key] : a;
-        const bVal = typeof b === 'object' ? b[key] : b;
-        return aVal > bVal ? 1 : aVal < bVal ? -1 : 0;
-      });
-    },
-
-    groupBy: (arr, key) => {
-      if (!Array.isArray(arr)) return {};
-      return arr.reduce((groups, item) => {
-        const groupKey = typeof item === 'object' ? item[key] : item;
-        groups[groupKey] = groups[groupKey] || [];
-        groups[groupKey].push(item);
-        return groups;
-      }, {});
-    },
-
-    // File and path utilities  
+    // File and path utilities
     filename: (filePath) => {
       if (!filePath) return '';
       return filePath.split('/').pop().split('\\').pop();
@@ -170,33 +118,7 @@ export function createCustomFilters(options = {}) {
       return parts.slice(0, -1).join('/');
     },
 
-    // Text processing
-    wordCount: (text) => {
-      if (!text) return 0;
-      return text.trim().split(/\s+/).length;
-    },
-
-    truncate: (text, length = 100, suffix = '...') => {
-      if (!text || text.length <= length) return text;
-      return text.substring(0, length) + suffix;
-    },
-
-    slug: (text) => {
-      if (!text) return '';
-      return text
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, '')
-        .replace(/[-\s]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-    },
-
     // Code generation helpers
-    indent: (text, spaces = 2) => {
-      if (!text) return '';
-      const indentation = ' '.repeat(spaces);
-      return text.split('\n').map(line => indentation + line).join('\n');
-    },
-
     comment: (text, style = '//') => {
       if (!text) return '';
       switch (style) {
@@ -221,10 +143,6 @@ export function createCustomFilters(options = {}) {
       return value;
     },
 
-    default: (value, defaultValue = '') => {
-      return (value === null || value === undefined || value === '') ? defaultValue : value;
-    },
-
     // Determinism blockers - these will throw in deterministic mode
     now: () => {
       if (deterministicMode) {
@@ -245,8 +163,108 @@ export function createCustomFilters(options = {}) {
         throw new Error('Filter "uuid" is not allowed in deterministic mode. Use "hash" for consistent IDs.');
       }
       return crypto.randomUUID();
+    },
+
+    // CSV conversion filters
+    csv: (data, options = {}) => {
+      if (!Array.isArray(data)) return '';
+      if (data.length === 0) return '';
+
+      const { delimiter = ',', quote = '"', headers = true } = options;
+      const lines = [];
+
+      // Get headers from first object
+      if (headers && data.length > 0 && typeof data[0] === 'object') {
+        const headerRow = Object.keys(data[0]).map(h => `${quote}${h}${quote}`).join(delimiter);
+        lines.push(headerRow);
+      }
+
+      // Add data rows
+      for (const row of data) {
+        if (typeof row === 'object' && row !== null) {
+          const values = Object.values(row).map(v => {
+            const str = String(v || '');
+            return str.includes(delimiter) || str.includes(quote) || str.includes('\n')
+              ? `${quote}${str.replace(new RegExp(quote, 'g'), quote + quote)}${quote}`
+              : str;
+          });
+          lines.push(values.join(delimiter));
+        } else {
+          lines.push(String(row));
+        }
+      }
+
+      return lines.join('\n');
+    },
+
+    // Markdown table filter
+    markdown: (data, options = {}) => {
+      if (!Array.isArray(data)) return '';
+      if (data.length === 0) return '';
+
+      const { align = 'left' } = options;
+      const lines = [];
+
+      if (typeof data[0] === 'object' && data[0] !== null) {
+        const headers = Object.keys(data[0]);
+
+        // Header row
+        lines.push('| ' + headers.join(' | ') + ' |');
+
+        // Separator row
+        const separators = headers.map(() => {
+          switch (align) {
+            case 'center': return ':---:';
+            case 'right': return '---:';
+            default: return '---';
+          }
+        });
+        lines.push('| ' + separators.join(' | ') + ' |');
+
+        // Data rows
+        for (const row of data) {
+          const values = headers.map(h => String(row[h] || '').replace(/\|/g, '\\|'));
+          lines.push('| ' + values.join(' | ') + ' |');
+        }
+      }
+
+      return lines.join('\n');
     }
   };
+
+  return allFilters;
 }
 
+/**
+ * Register all filters with Nunjucks environment
+ * @param {Object} env - Nunjucks environment
+ * @param {Object} options - Filter options
+ */
+export function registerFilters(env, options = {}) {
+  const filters = createCustomFilters(options);
+
+  for (const [name, filter] of Object.entries(filters)) {
+    env.addFilter(name, filter);
+  }
+
+  return env;
+}
+
+/**
+ * Get all available filter names
+ * @param {Object} options - Filter options
+ * @returns {Array} Array of filter names
+ */
+export function getFilterNames(options = {}) {
+  return Object.keys(createCustomFilters(options));
+}
+
+/**
+ * Export individual filter collections
+ */
+export { textFilters, arrayFilters, dataFilters, rdfFilters };
+
+/**
+ * Export default function
+ */
 export default createCustomFilters;

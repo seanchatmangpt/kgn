@@ -12,6 +12,9 @@ import crypto from 'crypto';
 
 import { success, error, output, getDeterministicTimestamp } from '../../utils/output.js';
 import { loadKgenConfig, validateTurtleFile, hashContent } from '../../utils/config.js';
+import { prompt, isInteractive, autoComplete, confirm } from '../../utils/prompts.js';
+import { ValidationError, validateExists, validateDestination } from '../../utils/validation.js';
+import { showHelp } from '../../utils/help.js';
 
 export default defineCommand({
   meta: {
@@ -49,6 +52,17 @@ export default defineCommand({
       description: 'Preview generation without writing files',
       alias: 'dry'
     },
+    force: {
+      type: 'boolean',
+      description: 'Overwrite existing files without confirmation',
+      alias: 'F'
+    },
+    interactive: {
+      type: 'boolean',
+      description: 'Use interactive prompts for missing arguments',
+      default: true,
+      alias: 'i'
+    },
     format: {
       type: 'string',
       description: 'Output format (json)',
@@ -58,27 +72,132 @@ export default defineCommand({
   },
   async run({ args }) {
     try {
-      // Use fallback approach if dependencies are missing
-      if (!args.graph && !args.template) {
-        throw new Error('Either --graph or --template is required');
+      // Interactive prompts for missing required arguments
+      let graph = args.graph;
+      let template = args.template;
+
+      // Check if we need interactive prompts
+      const needsInteraction = (!graph || !template) && isInteractive() && args.interactive !== false;
+
+      if (needsInteraction) {
+        console.log('🎯 Interactive artifact generation\n');
+
+        if (!graph) {
+          graph = await prompt('Knowledge graph file path', {
+            required: true,
+            validate: (value) => {
+              if (!existsSync(value)) {
+                return `File not found: ${value}. Please provide a valid .ttl, .rdf, or .owl file.`;
+              }
+              const ext = value.toLowerCase();
+              if (!['.ttl', '.rdf', '.owl'].some(e => ext.endsWith(e))) {
+                return 'Please provide a knowledge graph file (.ttl, .rdf, .owl)';
+              }
+              return true;
+            },
+            helpText: 'Path to your knowledge graph file (TTL, RDF, or OWL format)'
+          });
+          autoComplete.addToHistory('graph', graph);
+        }
+
+        if (!template) {
+          template = await prompt('Template name or path', {
+            required: true,
+            validate: (value) => {
+              // Try to find template in common locations
+              const possiblePaths = [
+                value,
+                `_templates/${value}`,
+                `_templates/${value}.njk`,
+                `templates/${value}`,
+                `templates/${value}.njk`
+              ];
+
+              const found = possiblePaths.find(p => existsSync(p));
+              if (!found) {
+                return `Template not found. Tried: ${possiblePaths.join(', ')}`;
+              }
+              return true;
+            },
+            helpText: 'Template name (from _templates/) or path to template file'
+          });
+          autoComplete.addToHistory('template', template);
+        }
+
+        // Optional output directory
+        if (!args.output) {
+          const outputDir = await prompt('Output directory', {
+            default: './generated',
+            helpText: 'Directory where generated artifacts will be written'
+          });
+          args.output = outputDir || './generated';
+        }
+
+        console.log(); // Add spacing
+      } else if (!graph || !template) {
+        // Non-interactive mode - show helpful error
+        const missing = [];
+        if (!graph) missing.push('--graph <file>');
+        if (!template) missing.push('--template <name>');
+
+        throw new ValidationError(
+          `Missing required arguments: ${missing.join(', ')}`,
+          [
+            'Provide both graph file and template',
+            'Example: kgen artifact generate --graph api.ttl --template rest-service',
+            'Use --help for more information'
+          ],
+          'MISSING_REQUIRED_ARGS'
+        );
       }
 
+      // Update args with interactive values
+      args.graph = graph;
+      args.template = template;
+
       const outputDir = args.output || './generated';
-      const templatePath = args.template ? resolve(args.template) : null;
+
+      // Validate and resolve template path
+      let templatePath = null;
+      const possiblePaths = [
+        args.template,
+        `_templates/${args.template}`,
+        `_templates/${args.template}.njk`,
+        `templates/${args.template}`,
+        `templates/${args.template}.njk`
+      ];
+
+      for (const path of possiblePaths) {
+        if (existsSync(path)) {
+          templatePath = resolve(path);
+          break;
+        }
+      }
+
+      if (!templatePath) {
+        throw new ValidationError(
+          `Template not found: ${args.template}`,
+          [
+            'Check template name and path',
+            'List available templates: kgen generators list',
+            `Tried locations: ${possiblePaths.join(', ')}`
+          ],
+          'TEMPLATE_NOT_FOUND'
+        );
+      }
       
       // Basic context with fallback
       let context = {};
       
-      // Load graph context if provided
-      if (args.graph && existsSync(args.graph)) {
-        const graphContent = readFileSync(args.graph, 'utf8');
-        context.graph = {
-          content: graphContent,
-          hash: crypto.createHash('sha256').update(graphContent).digest('hex'),
-          size: graphContent.length,
-          path: resolve(args.graph)
-        };
-      }
+      // Validate and load graph context
+      validateExists(args.graph, 'file');
+      const graphContent = readFileSync(args.graph, 'utf8');
+      context.graph = {
+        content: graphContent,
+        hash: crypto.createHash('sha256').update(graphContent).digest('hex'),
+        size: graphContent.length,
+        path: resolve(args.graph)
+      };
       
       // Basic template processing
       let outputPath;
@@ -98,8 +217,34 @@ export default defineCommand({
         contentHash = crypto.createHash('sha256').update(deterministicContent).digest('hex');
         outputPath = join(outputDir, basename(templatePath) + '.generated');
         
-        // Write files unless dry run
-        if (!args.dryRun) {
+        // Show dry run preview or confirm generation
+        if (args.dryRun) {
+          console.log('🔍 Dry run preview:');
+          console.log(`   Output: ${outputPath}`);
+          console.log(`   Content hash: ${contentHash}`);
+          console.log(`   Size: ${deterministicContent.length} bytes`);
+          console.log('\n📄 Generated content preview:');
+          console.log(deterministicContent.slice(0, 500) + (deterministicContent.length > 500 ? '...' : ''));
+        } else {
+          // Validate destination before writing
+          await validateDestination(outputPath);
+
+          // Confirm if file exists and not using force
+          if (existsSync(outputPath) && !args.force && isInteractive()) {
+            const shouldOverwrite = await confirm(
+              `File already exists: ${outputPath}`,
+              {
+                files: [{ path: outputPath, action: 'overwrite' }],
+                warnings: ['Existing content will be lost']
+              }
+            );
+
+            if (!shouldOverwrite) {
+              console.log('❌ Generation cancelled by user');
+              process.exit(130);
+            }
+          }
+
           writeFileSync(outputPath, deterministicContent, 'utf8');
           
           // Generate attestation if requested
@@ -144,14 +289,35 @@ export default defineCommand({
       return result;
       
     } catch (err) {
-      const result = error('artifact:generate', 'GENERATION_FAILED', err.message, {
-        graph: args.graph,
-        template: args.template
-      });
-      
-      output(result, args.format);
+      // Enhanced error handling with help
+      let errorResult;
+
+      if (err instanceof ValidationError) {
+        errorResult = error('artifact:generate', err.code, err.message, {
+          graph: args.graph,
+          template: args.template,
+          suggestions: err.suggestions
+        });
+
+        // Show contextual help for validation errors
+        if (isInteractive()) {
+          showHelp({ error: err, command: 'artifact', subCommand: 'generate' });
+        }
+      } else {
+        errorResult = error('artifact:generate', 'GENERATION_FAILED', err.message, {
+          graph: args.graph,
+          template: args.template,
+          suggestions: [
+            'Check that graph file exists and is valid',
+            'Verify template exists and is accessible',
+            'Use --verbose for more details'
+          ]
+        });
+      }
+
+      output(errorResult, args.format);
       process.exitCode = 1;
-      return result;
+      return errorResult;
     }
   }
 });

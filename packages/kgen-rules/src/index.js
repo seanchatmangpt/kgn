@@ -117,15 +117,5 @@ export async function runGovernanceCheck(processes, frameworks = ['ronr', 'scrum
   return results;
 }
 
-export default {
-  RuleEngine,
-  RuleValidator,
-  ConflictDetector,
-  createRuleEngine,
-  runComplianceCheck,
-  runGovernanceCheck,
-  RULE_CATEGORIES,
-  COMPLIANCE_STANDARDS,
-  GOVERNANCE_FRAMEWORKS,
-  SEVERITY_LEVELS
-};
+// Remove default export to fix mixed export warning
+// All exports are now named exports only

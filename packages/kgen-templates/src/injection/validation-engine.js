@@ -355,8 +355,9 @@ export class ValidationEngine {
 
   _validateJavaScript(content) {
     try {
-      // Basic syntax check - in production use a proper parser
-      new Function(content);
+      // Basic syntax check - validate without executing
+      const wrappedContent = `(function() { ${content} })`;
+      new Function(wrappedContent);
       return { valid: true };
     } catch (error) {
       return {

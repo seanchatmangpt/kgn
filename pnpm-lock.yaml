@@ -73,6 +73,9 @@ importers:
       '@kgen/core':
         specifier: workspace:*
         version: link:../kgen-core
+      '@kgen/templates':
+        specifier: workspace:*
+        version: link:../kgen-templates
       '@kgen/test-utils':
         specifier: workspace:*
         version: link:../test-utils

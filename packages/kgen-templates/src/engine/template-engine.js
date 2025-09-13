@@ -273,17 +273,125 @@ export class TemplateEngine {
   }
 
   /**
+   * Check if template has inheritance features
+   */
+  async hasInheritanceFeatures(templatePath) {
+    try {
+      const content = await this.readTemplate(templatePath);
+
+      // Check for inheritance keywords
+      const hasExtends = /\{%\s*extends\s+/.test(content);
+      const hasBlocks = /\{%\s*block\s+/.test(content);
+      const hasMacros = /\{%\s*macro\s+/.test(content);
+      const hasIncludes = /\{%\s*include\s+/.test(content);
+      const hasSuper = /\{\{\s*super\(\)\s*\}\}/.test(content);
+
+      return hasExtends || hasBlocks || hasMacros || hasIncludes || hasSuper;
+    } catch (error) {
+      return false; // Assume no inheritance if can't read template
+    }
+  }
+
+  /**
+   * Clear all caches
+   */
+  async clearCache() {
+    if (this.enableInheritance && this.inheritanceEngine) {
+      await this.inheritanceEngine.clearCache();
+    }
+    // Clear Nunjucks cache if needed
+    if (this.env.cache) {
+      this.env.cache.clear();
+    }
+  }
+
+  /**
    * Get engine statistics
    */
   getStats() {
-    return {
+    const baseStats = {
       templatesDir: this.templatesDir,
       enableCache: this.enableCache,
       strictMode: this.strictMode,
       deterministicMode: this.deterministicMode,
+      enableInheritance: this.enableInheritance,
       filterCount: Object.keys(this.env.filters).length
+    };
+
+    if (this.enableInheritance && this.inheritanceEngine) {
+      return {
+        ...baseStats,
+        inheritance: this.inheritanceEngine.getStats()
+      };
+    }
+
+    return baseStats;
+  }
+}
+
+/**
+ * Enhanced Template Engine with Inheritance
+ * Wrapper that provides both basic and inheritance-enabled rendering
+ */
+export class EnhancedTemplateEngine extends TemplateEngine {
+  constructor(options = {}) {
+    super({
+      ...options,
+      enableInheritance: true // Always enable inheritance
+    });
+  }
+
+  /**
+   * Render with automatic inheritance detection
+   */
+  async render(templatePath, context = {}, options = {}) {
+    const result = await super.render(templatePath, context, options);
+
+    // Add inheritance-specific metadata
+    if (result.success && result.inheritance) {
+      result.enhanced = true;
+      result.features = {
+        inheritance: result.inheritance.used,
+        deterministic: this.deterministicMode,
+        cached: result.inheritance.cacheHit || false
+      };
+    }
+
+    return result;
+  }
+
+  /**
+   * Force inheritance mode (skip detection)
+   */
+  async renderWithInheritance(templatePath, context = {}, options = {}) {
+    return await super.renderWithInheritance(templatePath, context, options);
+  }
+
+  /**
+   * Force basic mode (skip inheritance)
+   */
+  async renderBasic(templatePath, context = {}, options = {}) {
+    return await super.renderBasic(templatePath, context, options);
+  }
+
+  /**
+   * Get detailed performance metrics
+   */
+  getPerformanceStats() {
+    const stats = this.getStats();
+
+    return {
+      ...stats,
+      performance: {
+        inheritanceEnabled: this.enableInheritance,
+        cacheEnabled: this.enableCache,
+        deterministicMode: this.deterministicMode,
+        avgProcessingTime: stats.inheritance?.templatesProcessed > 0
+          ? stats.inheritance.avgProcessingTime
+          : 'N/A'
+      }
     };
   }
 }
 
-export default TemplateEngine;
+export default EnhancedTemplateEngine;

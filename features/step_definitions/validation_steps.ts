@@ -1,6 +1,6 @@
 import { Given, When, Then } from '@amiceli/vitest-cucumber';
 import { expect } from 'vitest';
-import { KgenWorld } from '../support/world';
+import { KgenWorld } from '../../tests/worlds/KgenWorld.js';
 
 /**
  * Validation and Compliance BDD Step Definitions

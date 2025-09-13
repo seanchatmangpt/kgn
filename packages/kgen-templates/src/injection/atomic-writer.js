@@ -6,7 +6,6 @@
  */
 
 import { promises as fs } from 'fs';
-import { createWriteStream, createReadStream } from 'fs';
 import { join, dirname, basename, extname } from 'path';
 import { createHash } from 'crypto';
 import { pipeline } from 'stream/promises';

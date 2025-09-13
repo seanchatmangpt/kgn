@@ -1,0 +1,20 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Default Title{% endblock %}</title>
+</head>
+<body>
+    <header>
+        <h1>{{ site.name }}</h1>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        {% block footer %}
+        <p>&copy; {{ now().getFullYear() }} {{ site.name }}</p>
+        {% endblock %}
+    </footer>
+</body>
+</html>

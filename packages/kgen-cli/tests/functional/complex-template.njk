@@ -1,0 +1,14 @@
+
+# Report for {{ user.name }}
+
+## Summary
+- Total items: {{ items | length }}
+- Active items: {{ items | selectattr('active') | list | length }}
+- Categories: {{ items | map(attribute='category') | unique | list | join(', ') }}
+
+## Items
+{% for item in items | sort(attribute='priority', reverse=true) %}
+- **{{ item.name }}** ({{ item.category }})
+  - Priority: {{ item.priority }}
+  - Status: {{ item.active | ternary('Active', 'Inactive') }}
+{% endfor %}

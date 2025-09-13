@@ -1,0 +1,21 @@
+
+{% extends "base.njk" %}
+
+{% block title %}{{ page.title }} - {{ super() }}{% endblock %}
+
+{% block content %}
+<article>
+    <h2>{{ page.title }}</h2>
+    <div class="content">
+        {{ page.content | markdown | safe }}
+    </div>
+
+    {% if page.tags %}
+    <div class="tags">
+        {% for tag in page.tags %}
+        <span class="tag">{{ tag }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+</article>
+{% endblock %}

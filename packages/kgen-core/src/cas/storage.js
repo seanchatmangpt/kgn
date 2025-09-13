@@ -1,5 +1,5 @@
 import { promises as fs } from 'fs'
-import { createReadStream, createWriteStream, constants } from 'fs'
+import { createReadStream, constants } from 'fs'
 import path from 'path'
 import { createHash } from 'crypto'
 import { pipeline } from 'stream/promises'

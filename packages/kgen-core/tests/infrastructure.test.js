@@ -28,13 +28,41 @@ class TestWorld {
 }
 
 class ProjectBuilder {
-  withName() { return this; }
-  withDescription() { return this; }
-  minimal() { return this; }
-  async build() { return { name: 'mock', path: 'mock', configPath: 'mock' }; }
+  constructor() {
+    this.projectName = null;
+    this.projectDescription = null;
+    this.isMinimal = false;
+  }
+
+  withName(name) {
+    this.projectName = name;
+    return this;
+  }
+
+  withDescription(desc) {
+    this.projectDescription = desc;
+    return this;
+  }
+
+  minimal() {
+    this.isMinimal = true;
+    return this;
+  }
+
+  async build() {
+    return {
+      name: this.projectName || 'mock',
+      path: this.projectName || 'mock',
+      configPath: this.projectName ? `${this.projectName}/config.json` : 'mock/config.json'
+    };
+  }
 }
 
-const pathExists = () => Promise.resolve(true);
+const pathExists = (path) => {
+  // Mock implementation that returns false for specific test paths
+  if (path === '/nonexistent/path') return Promise.resolve(false);
+  return Promise.resolve(true);
+};
 
 // Basic infrastructure tests enabled
 describe('Test Infrastructure', () => {
