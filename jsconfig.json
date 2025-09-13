@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "baseUrl": ".",
+    "paths": {
+      "@kgen/core": ["./packages/kgen-core/src"],
+      "@kgen/cli": ["./packages/kgen-cli/src"],
+      "@kgen/rules": ["./packages/kgen-rules/src"],
+      "@kgen/templates": ["./packages/kgen-templates/src"]
+    },
+    "checkJs": true,
+    "allowJs": true
+  },
+  "include": [
+    "packages/**/*",
+    "examples/**/*",
+    "vitest.config.js"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/*.spec.js",
+    "**/*.test.js"
+  ]
+}

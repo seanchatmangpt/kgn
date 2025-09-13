@@ -1,0 +1,14 @@
+---
+to: output/invalid-{{ name }}.js
+---
+/**
+ * This template has invalid Nunjucks syntax
+ */
+export const invalid = {{ unclosed_variable;
+
+// Missing closing braces and semicolon errors
+function badFunction() {
+  return "{{ another.unclosed.variable
+}
+
+export default {{ unfinished

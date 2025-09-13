@@ -18,7 +18,9 @@
     "test:deterministic": "vitest run --grep='@deterministic' --config=vitest-cucumber.config.js",
     "test:performance": "vitest run --grep='@performance' --config=vitest-cucumber.config.js",
     "test:compliance": "vitest run --grep='@compliance' --config=vitest-cucumber.config.js",
-    "validate:features": "node scripts/validate-feature-files.js"
+    "validate:features": "node scripts/validate-feature-files.js",
+    "lint": "eslint scripts/ --ext .js,.mjs",
+    "lint:fix": "eslint scripts/ --ext .js,.mjs --fix"
   },
   "dependencies": {
     "@amiceli/vitest-cucumber": "^0.14.0"
@@ -27,8 +29,7 @@
     "vitest": "^1.0.0",
     "@vitest/ui": "^1.0.0",
     "@vitest/coverage-v8": "^1.0.0",
-    "typescript": "^5.0.0",
-    "@types/node": "^20.0.0"
+    "eslint": "^8.0.0"
   },
   "keywords": [
     "bdd",

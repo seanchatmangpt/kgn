@@ -1,0 +1,27 @@
+---
+to: {{ name }}-README.md
+inject: false  
+---
+# {{ name }}
+
+**Version:** {{ version }}  
+**Author:** {{ author }}  
+**License:** {{ license }}  
+**Created:** {{ created }}
+
+## Description
+{{ description }}
+
+## Dependencies
+{% if dependencies %}
+- Framework: {{ dependencies.hasFramework }}
+- Language: {{ dependencies.hasLibrary }}
+- Testing: {{ dependencies.hasTestFramework }}
+{% endif %}
+
+## Generated Information
+- Generated on: {{ timestamp }}
+- KGEN Version: {{ kgenVersion | default('1.0.0') }}
+
+---
+*This README was generated automatically by KGEN from RDF knowledge graphs.*

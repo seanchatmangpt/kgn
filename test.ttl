@@ -1,1 +1,1 @@
-@prefix ex: <http://example.org/> . ex:test ex:hasValue 'test' .
+@prefix kgen: <http://example.org/kgen#> . kgen:test kgen:property 'value' .

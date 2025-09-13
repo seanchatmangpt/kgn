@@ -1,0 +1,386 @@
+---
+to: presentations/{{ projectName | kebabCase }}-{{ presentationType || 'overview' }}.pptx
+inject: false
+skipIf: false
+variables:
+  - projectName: string
+  - presentationType: string
+  - presenter: string
+  - presentationDate: string
+  - projectData: object
+  - milestones: array
+  - teamMembers: array
+  - budget: object
+  - risks: array
+filters:
+  - title
+  - capitalize
+  - kebabCase
+  - formatDate
+  - currency
+  - percentage
+---
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+               xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+               xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  
+  <p:sldMasterIdLst>
+    <p:sldMasterId id="2147483648" r:id="rId1"/>
+  </p:sldMasterIdLst>
+  
+  <p:sldIdLst>
+    <!-- Title Slide -->
+    <p:sldId id="256" r:id="rId2"/>
+    <!-- Project Overview -->
+    <p:sldId id="257" r:id="rId3"/>
+    <!-- Timeline & Milestones -->
+    <p:sldId id="258" r:id="rId4"/>
+    <!-- Team & Resources -->
+    <p:sldId id="259" r:id="rId5"/>
+    <!-- Budget Overview -->
+    <p:sldId id="260" r:id="rId6"/>
+    {% if risks and risks.length > 0 %}
+    <!-- Risk Assessment -->
+    <p:sldId id="261" r:id="rId7"/>
+    {% endif %}
+    <!-- Next Steps -->
+    <p:sldId id="262" r:id="rId{{ risks and risks.length > 0 ? '8' : '7' }}"/>
+  </p:sldIdLst>
+  
+  <p:sldSz cx="9144000" cy="6858000" type="screen4x3"/>
+  <p:notesSz cx="6858000" cy="9144000"/>
+  
+  <p:defaultTextStyle>
+    <a:defPPr>
+      <a:defRPr lang="en-US" sz="1800" kern="1200">
+        <a:solidFill>
+          <a:schemeClr val="tx1"/>
+        </a:solidFill>
+        <a:latin typeface="+mn-lt"/>
+        <a:ea typeface="+mn-ea"/>
+        <a:cs typeface="+mn-cs"/>
+      </a:defRPr>
+    </a:defPPr>
+  </p:defaultTextStyle>
+</p:presentation>
+
+<!-- Title Slide -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+       xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr>
+        <p:cNvPr id="1" name=""/>
+        <p:cNvGrpSpPr/>
+        <p:nvPr/>
+      </p:nvGrpSpPr>
+      
+      <p:grpSpPr>
+        <a:xfrm>
+          <a:off x="0" y="0"/>
+          <a:ext cx="0" cy="0"/>
+          <a:chOff x="0" y="0"/>
+          <a:chExt cx="0" cy="0"/>
+        </a:xfrm>
+      </p:grpSpPr>
+      
+      <!-- Title Shape -->
+      <p:sp>
+        <p:nvSpPr>
+          <p:cNvPr id="2" name="Title"/>
+          <p:cNvSpPr>
+            <a:spLocks noGrp="1"/>
+          </p:cNvSpPr>
+          <p:nvPr>
+            <p:ph type="ctrTitle"/>
+          </p:nvPr>
+        </p:nvSpPr>
+        
+        <p:spPr>
+          <a:xfrm>
+            <a:off x="685800" y="2130425"/>
+            <a:ext cx="7772400" cy="1470025"/>
+          </a:xfrm>
+        </p:spPr>
+        
+        <p:txBody>
+          <a:bodyPr/>
+          <a:lstStyle/>
+          <a:p>
+            <a:pPr algn="ctr"/>
+            <a:r>
+              <a:rPr lang="en-US" sz="5400" b="1">
+                <a:solidFill>
+                  <a:schemeClr val="tx1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>{{ projectName | title }}</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      
+      <!-- Subtitle Shape -->
+      <p:sp>
+        <p:nvSpPr>
+          <p:cNvPr id="3" name="Subtitle"/>
+          <p:cNvSpPr>
+            <a:spLocks noGrp="1"/>
+          </p:cNvSpPr>
+          <p:nvPr>
+            <p:ph type="subTitle" idx="1"/>
+          </p:nvPr>
+        </p:nvSpPr>
+        
+        <p:spPr>
+          <a:xfrm>
+            <a:off x="1371600" y="3886200"/>
+            <a:ext cx="6400800" cy="1752600"/>
+          </a:xfrm>
+        </p:spPr>
+        
+        <p:txBody>
+          <a:bodyPr/>
+          <a:lstStyle/>
+          <a:p>
+            <a:pPr algn="ctr"/>
+            <a:r>
+              <a:rPr lang="en-US" sz="2400">
+                <a:solidFill>
+                  <a:schemeClr val="tx1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>{{ presentationType | title }} Presentation</a:t>
+            </a:r>
+            <a:br/>
+            <a:r>
+              <a:rPr lang="en-US" sz="1800">
+                <a:solidFill>
+                  <a:srgbClr val="666666"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>Presented by: {{ presenter }}</a:t>
+            </a:r>
+            <a:br/>
+            <a:r>
+              <a:rPr lang="en-US" sz="1800">
+                <a:solidFill>
+                  <a:srgbClr val="666666"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>{{ presentationDate | formatDate('MMMM DD, YYYY') }}</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  
+  <p:clrMapOvr>
+    <a:masterClrMapping/>
+  </p:clrMapOvr>
+</p:sld>
+
+<!-- Project Overview Slide -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+       xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr>
+        <p:cNvPr id="1" name=""/>
+        <p:cNvGrpSpPr/>
+        <p:nvPr/>
+      </p:nvGrpSpPr>
+      
+      <p:grpSpPr>
+        <a:xfrm>
+          <a:off x="0" y="0"/>
+          <a:ext cx="0" cy="0"/>
+          <a:chOff x="0" y="0"/>
+          <a:chExt cx="0" cy="0"/>
+        </a:xfrm>
+      </p:grpSpPr>
+      
+      <!-- Title -->
+      <p:sp>
+        <p:nvSpPr>
+          <p:cNvPr id="2" name="Title"/>
+          <p:cNvSpPr>
+            <a:spLocks noGrp="1"/>
+          </p:cNvSpPr>
+          <p:nvPr>
+            <p:ph type="title"/>
+          </p:nvPr>
+        </p:nvSpPr>
+        
+        <p:spPr>
+          <a:xfrm>
+            <a:off x="457200" y="274637"/>
+            <a:ext cx="8229600" cy="1143000"/>
+          </a:xfrm>
+        </p:spPr>
+        
+        <p:txBody>
+          <a:bodyPr/>
+          <a:lstStyle/>
+          <a:p>
+            <a:r>
+              <a:rPr lang="en-US" sz="4400" b="1">
+                <a:solidFill>
+                  <a:schemeClr val="accent1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>Project Overview</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      
+      <!-- Content -->
+      <p:sp>
+        <p:nvSpPr>
+          <p:cNvPr id="3" name="Content"/>
+          <p:cNvSpPr>
+            <a:spLocks noGrp="1"/>
+          </p:cNvSpPr>
+          <p:nvPr>
+            <p:ph type="body" idx="1"/>
+          </p:nvPr>
+        </p:nvSpPr>
+        
+        <p:spPr>
+          <a:xfrm>
+            <a:off x="457200" y="1600200"/>
+            <a:ext cx="8229600" cy="4525963"/>
+          </a:xfrm>
+        </p:spPr>
+        
+        <p:txBody>
+          <a:bodyPr/>
+          <a:lstStyle/>
+          
+          <!-- Project Description -->
+          <a:p>
+            <a:pPr lvl="0"/>
+            <a:r>
+              <a:rPr lang="en-US" sz="2800" b="1">
+                <a:solidFill>
+                  <a:schemeClr val="tx1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>Project Description</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+          
+          <a:p>
+            <a:pPr lvl="1"/>
+            <a:r>
+              <a:rPr lang="en-US" sz="2000">
+                <a:solidFill>
+                  <a:schemeClr val="tx1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>{{ projectData.description }}</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+          
+          <!-- Key Objectives -->
+          <a:p>
+            <a:pPr lvl="0"/>
+            <a:r>
+              <a:rPr lang="en-US" sz="2800" b="1">
+                <a:solidFill>
+                  <a:schemeClr val="tx1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>Key Objectives</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+          
+          {% for objective in projectData.objectives %}
+          <a:p>
+            <a:pPr lvl="1"/>
+            <a:r>
+              <a:rPr lang="en-US" sz="2000">
+                <a:solidFill>
+                  <a:schemeClr val="tx1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>{{ objective }}</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+          {% endfor %}
+          
+          <!-- Project Timeline -->
+          <a:p>
+            <a:pPr lvl="0"/>
+            <a:r>
+              <a:rPr lang="en-US" sz="2800" b="1">
+                <a:solidFill>
+                  <a:schemeClr val="tx1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>Timeline</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+          
+          <a:p>
+            <a:pPr lvl="1"/>
+            <a:r>
+              <a:rPr lang="en-US" sz="2000">
+                <a:solidFill>
+                  <a:schemeClr val="tx1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>Start Date: {{ projectData.startDate | formatDate('MMMM DD, YYYY') }}</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+          
+          <a:p>
+            <a:pPr lvl="1"/>
+            <a:r>
+              <a:rPr lang="en-US" sz="2000">
+                <a:solidFill>
+                  <a:schemeClr val="tx1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>Target Completion: {{ projectData.endDate | formatDate('MMMM DD, YYYY') }}</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+          
+          <a:p>
+            <a:pPr lvl="1"/>
+            <a:r>
+              <a:rPr lang="en-US" sz="2000">
+                <a:solidFill>
+                  <a:schemeClr val="tx1"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>Duration: {{ projectData.durationWeeks }} weeks</a:t>
+            </a:r>
+            <a:endParaRPr lang="en-US"/>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  
+  <p:clrMapOvr>
+    <a:masterClrMapping/>
+  </p:clrMapOvr>
+</p:sld>

@@ -1,0 +1,241 @@
+---
+to: dashboards/{{ dashboardName || 'sales-dashboard' }}-{{ period }}.xlsx
+inject: false
+skipIf: false
+variables:
+  - dashboardName: string
+  - period: string
+  - companyName: string
+  - generatedDate: string
+  - salesData: object
+  - performanceMetrics: object
+  - regionalData: array
+  - productLines: array
+filters:
+  - currency
+  - percentage
+  - number
+  - formatDate
+  - round
+---
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+          xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  
+  <fileVersion appName="KGEN" lastEdited="7" lowestEdited="7" rupBuild="24816"/>
+  <workbookPr defaultThemeVersion="166925" date1904="false"/>
+  
+  <sheets>
+    <sheet name="Executive Summary" sheetId="1" r:id="rId1"/>
+    <sheet name="Regional Performance" sheetId="2" r:id="rId2"/>
+    <sheet name="Product Analysis" sheetId="3" r:id="rId3"/>
+    <sheet name="Trends &amp; Forecast" sheetId="4" r:id="rId4"/>
+  </sheets>
+  
+  <definedNames>
+    <definedName name="TotalRevenue">Dashboard!$C$4</definedName>
+    <definedName name="GrowthRate">Dashboard!$C$5</definedName>
+    <definedName name="TopRegion">Dashboard!$C$8</definedName>
+  </definedNames>
+  
+  <calcPr calcId="191029" concurrentCalc="0"/>
+</workbook>
+
+<!-- Executive Summary Worksheet -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+           xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  
+  <sheetPr>
+    <tabColor rgb="FF2E75B6"/>
+  </sheetPr>
+  
+  <sheetViews>
+    <sheetView tabSelected="1" workbookViewId="0">
+      <selection activeCell="A1" sqref="A1"/>
+    </sheetView>
+  </sheetViews>
+  
+  <sheetFormatPr defaultRowHeight="15" defaultColWidth="11.140625"/>
+  
+  <cols>
+    <col min="1" max="1" width="25" customWidth="1"/>
+    <col min="2" max="2" width="20" customWidth="1"/>
+    <col min="3" max="3" width="18" customWidth="1"/>
+    <col min="4" max="4" width="15" customWidth="1"/>
+    <col min="5" max="5" width="12" customWidth="1"/>
+  </cols>
+  
+  <sheetData>
+    <!-- Header -->
+    <row r="1">
+      <c r="A1" t="inlineStr" s="3">
+        <is><t>{{ companyName }} Sales Dashboard - {{ period }}</t></is>
+      </c>
+    </row>
+    
+    <row r="2">
+      <c r="A2" t="inlineStr" s="4">
+        <is><t>Generated: {{ generatedDate | formatDate('MMMM DD, YYYY') }}</t></is>
+      </c>
+    </row>
+    
+    <row r="3"/>
+    
+    <!-- Key Performance Indicators -->
+    <row r="4">
+      <c r="A4" t="inlineStr" s="1">
+        <is><t>Total Revenue</t></is>
+      </c>
+      <c r="B4" t="inlineStr" s="2">
+        <is><t>{{ salesData.totalRevenue | currency }}</t></is>
+      </c>
+      <c r="C4" t="inlineStr" s="5">
+        <is><t>{{ ((salesData.totalRevenue - salesData.previousRevenue) / salesData.previousRevenue * 100) | round(1) }}% vs last {{ period }}</t></is>
+      </c>
+    </row>
+    
+    <row r="5">
+      <c r="A5" t="inlineStr" s="1">
+        <is><t>Units Sold</t></is>
+      </c>
+      <c r="B5" s="2">
+        <v>{{ salesData.unitsSold }}</v>
+      </c>
+      <c r="C5" t="inlineStr" s="5">
+        <is><t>{{ ((salesData.unitsSold - salesData.previousUnits) / salesData.previousUnits * 100) | round(1) }}% vs last {{ period }}</t></is>
+      </c>
+    </row>
+    
+    <row r="6">
+      <c r="A6" t="inlineStr" s="1">
+        <is><t>Average Order Value</t></is>
+      </c>
+      <c r="B6" t="inlineStr" s="2">
+        <is><t>{{ (salesData.totalRevenue / salesData.totalOrders) | currency }}</t></is>
+      </c>
+      <c r="C6" t="inlineStr" s="5">
+        <is><t>{{ performanceMetrics.aovChange | round(1) }}% vs last {{ period }}</t></is>
+      </c>
+    </row>
+    
+    <row r="7">
+      <c r="A7" t="inlineStr" s="1">
+        <is><t>Customer Acquisition Cost</t></is>
+      </c>
+      <c r="B7" t="inlineStr" s="2">
+        <is><t>{{ performanceMetrics.customerAcquisitionCost | currency }}</t></is>
+      </c>
+      <c r="C7" t="inlineStr" s="5">
+        <is><t>{{ performanceMetrics.cacChange | round(1) }}% vs last {{ period }}</t></is>
+      </c>
+    </row>
+    
+    <row r="8"/>
+    
+    <!-- Regional Performance Summary -->
+    <row r="9">
+      <c r="A9" t="inlineStr" s="6">
+        <is><t>Top Performing Regions</t></is>
+      </c>
+    </row>
+    
+    <row r="10">
+      <c r="A10" t="inlineStr" s="1">
+        <is><t>Region</t></is>
+      </c>
+      <c r="B10" t="inlineStr" s="1">
+        <is><t>Revenue</t></is>
+      </c>
+      <c r="C10" t="inlineStr" s="1">
+        <is><t>Growth %</t></is>
+      </c>
+      <c r="D10" t="inlineStr" s="1">
+        <is><t>Market Share</t></is>
+      </c>
+    </row>
+    
+    {% for region in regionalData | sort(attribute='revenue', reverse=true) | slice(0, 5) %}
+    <row r="{{ 11 + loop.index0 }}">
+      <c r="A{{ 11 + loop.index0 }}" t="inlineStr">
+        <is><t>{{ region.name }}</t></is>
+      </c>
+      <c r="B{{ 11 + loop.index0 }}" t="inlineStr" s="2">
+        <is><t>{{ region.revenue | currency }}</t></is>
+      </c>
+      <c r="C{{ 11 + loop.index0 }}" t="inlineStr" s="5">
+        <is><t>{{ region.growth | round(1) }}%</t></is>
+      </c>
+      <c r="D{{ 11 + loop.index0 }}" t="inlineStr">
+        <is><t>{{ (region.marketShare * 100) | round(1) }}%</t></is>
+      </c>
+    </row>
+    {% endfor %}
+    
+    <row r="17"/>
+    
+    <!-- Product Line Performance -->
+    <row r="18">
+      <c r="A18" t="inlineStr" s="6">
+        <is><t>Product Line Performance</t></is>
+      </c>
+    </row>
+    
+    <row r="19">
+      <c r="A19" t="inlineStr" s="1">
+        <is><t>Product Line</t></is>
+      </c>
+      <c r="B19" t="inlineStr" s="1">
+        <is><t>Revenue</t></is>
+      </c>
+      <c r="C19" t="inlineStr" s="1">
+        <is><t>Units</t></is>
+      </c>
+      <c r="D19" t="inlineStr" s="1">
+        <is><t>Profit Margin</t></is>
+      </c>
+    </row>
+    
+    {% for product in productLines %}
+    <row r="{{ 20 + loop.index0 }}">
+      <c r="A{{ 20 + loop.index0 }}" t="inlineStr">
+        <is><t>{{ product.name }}</t></is>
+      </c>
+      <c r="B{{ 20 + loop.index0 }}" t="inlineStr" s="2">
+        <is><t>{{ product.revenue | currency }}</t></is>
+      </c>
+      <c r="C{{ 20 + loop.index0 }}" s="2">
+        <v>{{ product.unitsSold }}</v>
+      </c>
+      <c r="D{{ 20 + loop.index0 }}" t="inlineStr">
+        <is><t>{{ (product.profitMargin * 100) | round(1) }}%</t></is>
+      </c>
+    </row>
+    {% endfor %}
+    
+    <!-- Summary Calculations -->
+    <row r="{{ 25 + productLines.length }}">
+      <c r="A{{ 25 + productLines.length }}" t="inlineStr" s="1">
+        <is><t>TOTAL</t></is>
+      </c>
+      <c r="B{{ 25 + productLines.length }}" s="7">
+        <f>SUM(B20:B{{ 19 + productLines.length }})</f>
+      </c>
+      <c r="C{{ 25 + productLines.length }}" s="7">
+        <f>SUM(C20:C{{ 19 + productLines.length }})</f>
+      </c>
+      <c r="D{{ 25 + productLines.length }}" s="7">
+        <f>AVERAGE(D20:D{{ 19 + productLines.length }})</f>
+      </c>
+    </row>
+  </sheetData>
+  
+  <autoFilter ref="A19:D{{ 19 + productLines.length }}"/>
+  
+  <pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+  
+  <headerFooter>
+    <oddHeader>&amp;C&amp;12&amp;B{{ companyName }} Sales Dashboard</oddHeader>
+    <oddFooter>&amp;L&amp;8Generated: {{ generatedDate | formatDate('MM/DD/YYYY') }}&amp;R&amp;8Page &amp;P of &amp;N</oddFooter>
+  </headerFooter>
+</worksheet>

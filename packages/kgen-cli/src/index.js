@@ -7,7 +7,7 @@
  * All commands output JSON for autonomous agent consumption.
  */
 
-import { defineCommand } from 'citty';
+import { defineCommand, runMain } from 'citty';
 
 // Import command groups
 import artifactCommands from './commands/artifact/index.js';
@@ -17,7 +17,7 @@ import validateCommands from './commands/validate/index.js';
 import cacheCommands from './commands/cache/index.js';
 import initCommand from './commands/init.js';
 
-export const main = defineCommand({
+const main = defineCommand({
   meta: {
     name: 'kgen',
     version: '1.0.0',
@@ -100,3 +100,9 @@ export const main = defineCommand({
     return result;
   }
 });
+
+// Export the main command and run it if called directly
+export { main };
+
+// Auto-run when executed directly
+runMain(main);

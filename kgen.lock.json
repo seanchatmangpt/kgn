@@ -1,0 +1,117 @@
+{
+  "version": "1.0.0",
+  "timestamp": "2025-09-12T23:48:42.831Z",
+  "directory": "/Users/sac/kgen",
+  "files": {
+    "/Users/sac/kgen/examples/workshop/knowledge/sample.ttl": {
+      "hash": "cdfa1e1888f8b3e13f9fbdcdbb2ecd34e7886d26b1c15eb54dfebce58a8fe2ae",
+      "size": 6399,
+      "modified": "2025-09-12T23:16:39.015Z"
+    },
+    "/Users/sac/kgen/examples/workshop/knowledge/shapes.ttl": {
+      "hash": "bab30aa1c216343bdfeb9c53ee9d498ce0f0f54fbe2205cc7519109a1ba15658",
+      "size": 8412,
+      "modified": "2025-09-12T23:16:39.015Z"
+    },
+    "/Users/sac/kgen/examples/workshop/rdf/kgen-shapes.ttl": {
+      "hash": "4902c6eb0cdc9e21d31ed7d5bf5fa0ba31b43f9ad664551daf13977f645317be",
+      "size": 10757,
+      "modified": "2025-09-12T23:06:52.044Z"
+    },
+    "/Users/sac/kgen/examples/workshop/rdf/workshop.ttl": {
+      "hash": "18d954388a58c7bdbc601a5d904ff6926f112007e835bac272926efbff9f4004",
+      "size": 9482,
+      "modified": "2025-09-12T23:06:52.044Z"
+    },
+    "/Users/sac/kgen/examples/workshop/rules/governance.n3": {
+      "hash": "369866d88bc085fc01c72adfbf9cf90b59cf6da262b69c6f12cbc6d7eb601811",
+      "size": 10813,
+      "modified": "2025-09-12T23:16:39.017Z"
+    },
+    "/Users/sac/kgen/examples/workshop/rules/validation.n3": {
+      "hash": "51655fb162aa268d94595ba06a65e28e142c0fb095c7ada6ca2b07b11c9ff44c",
+      "size": 8100,
+      "modified": "2025-09-12T23:16:39.016Z"
+    },
+    "/Users/sac/kgen/examples/workshop/validation/validation-report.ttl": {
+      "hash": "13c487570ee7205bfbb208124c2ee14db17851695977ee1eed56dfbcd73d2d3f",
+      "size": 212,
+      "modified": "2025-09-12T23:06:52.045Z"
+    },
+    "/Users/sac/kgen/ontologies/attest.ttl": {
+      "hash": "c1292b9a04860ab58ca41940b1d001d530e6078c8b875fb3fc628c9cf1039d83",
+      "size": 7491,
+      "modified": "2025-09-12T22:43:00.979Z"
+    },
+    "/Users/sac/kgen/ontologies/cli.ttl": {
+      "hash": "2e77734798c9606d96c2f6f20674433122fc19142f21addf24dcffff34a885b6",
+      "size": 6321,
+      "modified": "2025-09-12T22:43:00.893Z"
+    },
+    "/Users/sac/kgen/ontologies/shacl/artifact-shapes.ttl": {
+      "hash": "4ac252fc3d79b7cc16829410bc63c568eb8cbd77a89dd1724c84fa60379f2833",
+      "size": 17839,
+      "modified": "2025-09-12T22:46:35.468Z"
+    },
+    "/Users/sac/kgen/ontologies/shacl/attest-shapes.ttl": {
+      "hash": "c47ca2ac60e657b2d499a408926bfe54c2d32ded0c49213f87fb7535d13ba8f0",
+      "size": 8517,
+      "modified": "2025-09-12T22:44:16.080Z"
+    },
+    "/Users/sac/kgen/ontologies/shacl/cli-shapes.ttl": {
+      "hash": "b77c02711fd81be9d86874e052f59a010a201fb92d36094fe76a603c850a54c3",
+      "size": 5624,
+      "modified": "2025-09-12T22:44:15.979Z"
+    },
+    "/Users/sac/kgen/packages/kgen-core/test-data/sample1.ttl": {
+      "hash": "eece426de82a66bc78ceb334ba692572bf95892afc8dc5ba6269d25746034545",
+      "size": 550,
+      "modified": "2025-09-12T23:17:24.113Z"
+    },
+    "/Users/sac/kgen/packages/kgen-core/test-data/sample2.ttl": {
+      "hash": "3b94797947252016de3abbdedb12b16c06a773babf86cbf11192271481c83bc9",
+      "size": 666,
+      "modified": "2025-09-12T23:17:24.185Z"
+    },
+    "/Users/sac/kgen/packages/kgen-rules/src/compliance/gdpr.n3": {
+      "hash": "93aaa668a34af5cea9d278f45ca466911c00e0a22d784818b8a6d0dc3fa2b942",
+      "size": 4162,
+      "modified": "2025-09-12T22:40:17.167Z"
+    },
+    "/Users/sac/kgen/packages/kgen-rules/src/compliance/hipaa.n3": {
+      "hash": "50c922958e67adc0289ddfdb2c7bfb5902debf831ca83ee3aed2957933b33df1",
+      "size": 4072,
+      "modified": "2025-09-12T22:40:17.292Z"
+    },
+    "/Users/sac/kgen/packages/kgen-rules/src/compliance/sox.n3": {
+      "hash": "ec748f32d7d8cc482ee408cb8befbb8edae8a12918a8a1eb3e0ba831d876df6a",
+      "size": 2881,
+      "modified": "2025-09-12T22:40:17.042Z"
+    },
+    "/Users/sac/kgen/packages/kgen-rules/src/governance/ronr.n3": {
+      "hash": "d5d67c3340317026750d81e8ae09a9fa836b7a34a04b713236f1c10e1657c432",
+      "size": 4004,
+      "modified": "2025-09-12T22:40:17.423Z"
+    },
+    "/Users/sac/kgen/packages/kgen-rules/src/governance/scrum-at-scale.n3": {
+      "hash": "0eec3442243cb9bb04d31f4ba6103275f08cd58f60de4ecca003714bda138967",
+      "size": 4423,
+      "modified": "2025-09-12T22:40:17.551Z"
+    },
+    "/Users/sac/kgen/test.ttl": {
+      "hash": "8a776b1c6e52c5d92d0e8f925bd6dc51e6d14b060fb066e4b8733707f63ef206",
+      "size": 77,
+      "modified": "2025-09-12T23:48:40.236Z"
+    },
+    "/Users/sac/kgen/tests/test-data/sample-project.ttl": {
+      "hash": "766e4d32286cec522549eb5ce0cf5ff31e496181cf62a1c12989ccc7f338c5d2",
+      "size": 2959,
+      "modified": "2025-09-12T23:31:30.172Z"
+    },
+    "/Users/sac/kgen/tests/test-data/sample-shacl.ttl": {
+      "hash": "ac3f45f894169cacb563acf152d46301b18ed1c3a79a95d3ec5f5a7ce2218673",
+      "size": 4635,
+      "modified": "2025-09-12T23:31:30.209Z"
+    }
+  }
+}

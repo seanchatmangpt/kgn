@@ -1,0 +1,34 @@
+---
+to: src/components/{{ name | lower }}.js
+inject: false
+---
+/**
+ * Generated {{ type }} component: {{ name }}
+ * Description: {{ description }}
+ * Generated at: {{ timestamp }}
+ * KGEN Test Template
+ */
+
+export class {{ name }} {
+  constructor() {
+    this.name = '{{ name }}';
+    this.type = '{{ type }}';
+    this.description = '{{ description }}';
+    this.props = '{{ props }}';
+  }
+
+  render() {
+    return `<div class="{{ name | lower }}-component">
+      <span class="component-name">${this.name}</span>
+      <span class="component-description">${this.description}</span>
+    </div>`;
+  }
+
+  getDefaultProps() {
+    return {
+      {% if defaultText %}text: '{{ defaultText }}'{% endif %}
+    };
+  }
+}
+
+export default {{ name }};

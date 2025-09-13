@@ -17,13 +17,16 @@
     "test:cucumber": "vitest --config ../../vitest.cucumber.config.js",
     "test:cucumber:watch": "vitest --config ../../vitest.cucumber.config.js --watch",
     "test:watch": "vitest --watch",
-    "lint": "eslint src/ --ext .js",
+    "lint": "eslint src/ --ext .js,.mjs",
+    "lint:fix": "eslint src/ --ext .js,.mjs --fix",
     "dev": "node --watch bin/kgen",
     "build": "echo 'No build step required for pure ES modules'"
   },
   "dependencies": {
+    "@kgen/kgen-core": "workspace:*",
     "citty": "^0.1.5",
-    "c12": "^1.4.2"
+    "c12": "^1.4.2",
+    "consola": "^3.2.3"
   },
   "devDependencies": {
     "eslint": "^8.0.0",

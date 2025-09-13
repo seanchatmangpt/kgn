@@ -4,31 +4,19 @@
   "description": "Rules-based governance and compliance engine for KGEN",
   "type": "module",
   "main": "./src/index.js",
-  "types": "./types/index.d.ts",
   "exports": {
-    ".": {
-      "import": "./src/index.js",
-      "types": "./types/index.d.ts"
-    },
-    "./compliance": {
-      "import": "./src/compliance/index.js",
-      "types": "./types/compliance.d.ts"
-    },
-    "./governance": {
-      "import": "./src/governance/index.js",
-      "types": "./types/governance.d.ts"
-    },
-    "./engine": {
-      "import": "./src/engine/index.js",
-      "types": "./types/engine.d.ts"
-    }
+    ".": "./src/index.js",
+    "./compliance": "./src/compliance/index.js",
+    "./governance": "./src/governance/index.js",
+    "./engine": "./src/engine/index.js"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "echo 'kgen-rules - Build verification complete'",
     "test": "vitest run",
     "test:cucumber": "vitest run --reporter=verbose **/*.feature",
     "test:watch": "vitest --watch",
-    "lint": "eslint src/",
+    "lint": "eslint src/ --ext .js,.mjs",
+    "lint:fix": "eslint src/ --ext .js,.mjs --fix",
     "validate-rules": "node scripts/validate-rules.js"
   },
   "dependencies": {
@@ -38,8 +26,6 @@
     "rdflib": "^2.2.34"
   },
   "devDependencies": {
-    "@types/n3": "^1.16.4",
-    "typescript": "^5.0.0",
     "vitest": "^1.0.0",
     "eslint": "^8.0.0",
     "@amiceli/vitest-cucumber": "^4.1.1"

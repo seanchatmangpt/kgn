@@ -1,0 +1,393 @@
+---
+to: reports/{{ reportType || 'financial' }}-report-{{ quarter }}.docx
+inject: false
+skipIf: false
+variables:
+  - reportType: string
+  - quarter: string
+  - companyName: string
+  - fiscalYear: number
+  - reportDate: string
+  - executiveSummary: object
+  - financialData: object
+  - riskFactors: array
+  - outlook: object
+filters:
+  - title
+  - currency
+  - percentage
+  - formatDate
+  - capitalize
+---
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+            xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  
+  <w:body>
+    <!-- Document Header -->
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Title"/>
+        <w:jc w:val="center"/>
+        <w:spacing w:after="480"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:sz w:val="36"/>
+          <w:szCs w:val="36"/>
+          <w:b/>
+          <w:color w:val="1F4E79"/>
+        </w:rPr>
+        <w:t>{{ companyName }} {{ reportType | title }} Report</w:t>
+      </w:r>
+    </w:p>
+    
+    <w:p>
+      <w:pPr>
+        <w:jc w:val="center"/>
+        <w:spacing w:after="240"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:sz w:val="24"/>
+          <w:szCs w:val="24"/>
+          <w:color w:val="404040"/>
+        </w:rPr>
+        <w:t>{{ quarter }} {{ fiscalYear }} Results</w:t>
+      </w:r>
+    </w:p>
+    
+    <w:p>
+      <w:pPr>
+        <w:jc w:val="center"/>
+        <w:spacing w:after="720"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:sz w:val="18"/>
+          <w:color w:val="666666"/>
+        </w:rPr>
+        <w:t>Report Date: {{ reportDate | formatDate('MMMM DD, YYYY') }}</w:t>
+      </w:r>
+    </w:p>
+    
+    <!-- Executive Summary -->
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Heading1"/>
+        <w:spacing w:before="480" w:after="240"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:sz w:val="24"/>
+          <w:szCs w:val="24"/>
+          <w:b/>
+          <w:color w:val="1F4E79"/>
+        </w:rPr>
+        <w:t>Executive Summary</w:t>
+      </w:r>
+    </w:p>
+    
+    <w:p>
+      <w:pPr>
+        <w:spacing w:after="180"/>
+      </w:pPr>
+      <w:r>
+        <w:t>{{ executiveSummary.overview }}</w:t>
+      </w:r>
+    </w:p>
+    
+    <!-- Key Financial Metrics -->
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Heading2"/>
+        <w:spacing w:before="360" w:after="180"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:sz w:val="20"/>
+          <w:b/>
+        </w:rPr>
+        <w:t>Key Financial Metrics</w:t>
+      </w:r>
+    </w:p>
+    
+    <w:tbl>
+      <w:tblPr>
+        <w:tblStyle w:val="TableGrid"/>
+        <w:tblW w:w="0" w:type="auto"/>
+        <w:tblBorders>
+          <w:top w:val="single" w:sz="4" w:space="0" w:color="auto"/>
+          <w:left w:val="single" w:sz="4" w:space="0" w:color="auto"/>
+          <w:bottom w:val="single" w:sz="4" w:space="0" w:color="auto"/>
+          <w:right w:val="single" w:sz="4" w:space="0" w:color="auto"/>
+          <w:insideH w:val="single" w:sz="4" w:space="0" w:color="auto"/>
+          <w:insideV w:val="single" w:sz="4" w:space="0" w:color="auto"/>
+        </w:tblBorders>
+      </w:tblPr>
+      
+      <!-- Table Header -->
+      <w:tr>
+        <w:tc>
+          <w:tcPr>
+            <w:shd w:val="clear" w:color="auto" w:fill="4472C4"/>
+            <w:tcW w:w="2000" w:type="dxa"/>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:b/>
+                <w:color w:val="FFFFFF"/>
+              </w:rPr>
+              <w:t>Metric</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:tcPr>
+            <w:shd w:val="clear" w:color="auto" w:fill="4472C4"/>
+            <w:tcW w:w="1500" w:type="dxa"/>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:b/>
+                <w:color w:val="FFFFFF"/>
+              </w:rPr>
+              <w:t>Current Quarter</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:tcPr>
+            <w:shd w:val="clear" w:color="auto" w:fill="4472C4"/>
+            <w:tcW w:w="1500" w:type="dxa"/>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:b/>
+                <w:color w:val="FFFFFF"/>
+              </w:rPr>
+              <w:t>Previous Quarter</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:tcPr>
+            <w:shd w:val="clear" w:color="auto" w:fill="4472C4"/>
+            <w:tcW w:w="1200" w:type="dxa"/>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:b/>
+                <w:color w:val="FFFFFF"/>
+              </w:rPr>
+              <w:t>Change %</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+      </w:tr>
+      
+      <!-- Revenue Row -->
+      <w:tr>
+        <w:tc>
+          <w:p>
+            <w:r><w:t>Revenue</w:t></w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:p>
+            <w:pPr>
+              <w:jc w:val="right"/>
+            </w:pPr>
+            <w:r><w:t>{{ financialData.revenue.current | currency }}</w:t></w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:p>
+            <w:pPr>
+              <w:jc w:val="right"/>
+            </w:pPr>
+            <w:r><w:t>{{ financialData.revenue.previous | currency }}</w:t></w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:p>
+            <w:pPr>
+              <w:jc w:val="right"/>
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:color w:val="{{ 'green' if financialData.revenue.change > 0 else 'red' }}"/>
+              </w:rPr>
+              <w:t>{{ financialData.revenue.change | percentage }}%</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+      </w:tr>
+      
+      <!-- Profit Row -->
+      <w:tr>
+        <w:tc>
+          <w:p>
+            <w:r><w:t>Net Profit</w:t></w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:p>
+            <w:pPr>
+              <w:jc w:val="right"/>
+            </w:pPr>
+            <w:r><w:t>{{ financialData.netProfit.current | currency }}</w:t></w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:p>
+            <w:pPr>
+              <w:jc w:val="right"/>
+            </w:pPr>
+            <w:r><w:t>{{ financialData.netProfit.previous | currency }}</w:t></w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:p>
+            <w:pPr>
+              <w:jc w:val="right"/>
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:color w:val="{{ 'green' if financialData.netProfit.change > 0 else 'red' }}"/>
+              </w:rPr>
+              <w:t>{{ financialData.netProfit.change | percentage }}%</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+      </w:tr>
+    </w:tbl>
+    
+    <!-- Risk Factors -->
+    {% if riskFactors and riskFactors.length > 0 %}
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Heading1"/>
+        <w:spacing w:before="480" w:after="240"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:sz w:val="24"/>
+          <w:b/>
+          <w:color w:val="1F4E79"/>
+        </w:rPr>
+        <w:t>Risk Factors</w:t>
+      </w:r>
+    </w:p>
+    
+    {% for risk in riskFactors %}
+    <w:p>
+      <w:pPr>
+        <w:numPr>
+          <w:ilvl w:val="0"/>
+          <w:numId w:val="1"/>
+        </w:numPr>
+        <w:spacing w:after="120"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:b/>
+        </w:rPr>
+        <w:t>{{ risk.title }}: </w:t>
+      </w:r>
+      <w:r>
+        <w:t>{{ risk.description }}</w:t>
+      </w:r>
+    </w:p>
+    {% endfor %}
+    {% endif %}
+    
+    <!-- Outlook -->
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Heading1"/>
+        <w:spacing w:before="480" w:after="240"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:sz w:val="24"/>
+          <w:b/>
+          <w:color w:val="1F4E79"/>
+        </w:rPr>
+        <w:t>Forward-Looking Outlook</w:t>
+      </w:r>
+    </w:p>
+    
+    <w:p>
+      <w:pPr>
+        <w:spacing w:after="180"/>
+      </w:pPr>
+      <w:r>
+        <w:t>{{ outlook.summary }}</w:t>
+      </w:r>
+    </w:p>
+    
+    {% if outlook.targets %}
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Heading2"/>
+        <w:spacing w:before="240" w:after="120"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:sz w:val="18"/>
+          <w:b/>
+        </w:rPr>
+        <w:t>Key Targets for Next Quarter</w:t>
+      </w:r>
+    </w:p>
+    
+    {% for target in outlook.targets %}
+    <w:p>
+      <w:pPr>
+        <w:numPr>
+          <w:ilvl w:val="0"/>
+          <w:numId w:val="2"/>
+        </w:numPr>
+        <w:spacing w:after="80"/>
+      </w:pPr>
+      <w:r>
+        <w:t>{{ target.metric }}: {{ target.value }}</w:t>
+      </w:r>
+    </w:p>
+    {% endfor %}
+    {% endif %}
+    
+    <!-- Document Footer -->
+    <w:p>
+      <w:pPr>
+        <w:spacing w:before="720"/>
+        <w:jc w:val="center"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:sz w:val="16"/>
+          <w:color w:val="808080"/>
+        </w:rPr>
+        <w:t>This report was generated automatically from RDF data sources on {{ "now" | formatDate('MMMM DD, YYYY [at] HH:mm') }}</w:t>
+      </w:r>
+    </w:p>
+  </w:body>
+</w:document>

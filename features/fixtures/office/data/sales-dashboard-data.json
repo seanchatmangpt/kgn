@@ -1,0 +1,129 @@
+{
+  "dashboardName": "enterprise-sales",
+  "period": "Q4-2024",
+  "companyName": "TechCorp Industries",
+  "generatedDate": "2025-01-15",
+  "salesData": {
+    "totalRevenue": 8500000,
+    "previousRevenue": 6800000,
+    "unitsSold": 12450,
+    "previousUnits": 9800,
+    "totalOrders": 1840,
+    "averageOrderValue": 4619.57,
+    "conversionRate": 0.142
+  },
+  "performanceMetrics": {
+    "customerAcquisitionCost": 380,
+    "cacChange": -8.5,
+    "customerLifetimeValue": 15600,
+    "cltv": 15600,
+    "churnRate": 0.034,
+    "aovChange": 12.3,
+    "salesEfficiency": 2.8,
+    "leadConversionRate": 0.186
+  },
+  "regionalData": [
+    {
+      "name": "North America",
+      "revenue": 4250000,
+      "growth": 22.5,
+      "marketShare": 0.385,
+      "customerCount": 720,
+      "avgDealSize": 5902
+    },
+    {
+      "name": "Europe",
+      "revenue": 2890000,
+      "growth": 31.2,
+      "marketShare": 0.285,
+      "customerCount": 580,
+      "avgDealSize": 4983
+    },
+    {
+      "name": "Asia Pacific",
+      "revenue": 1360000,
+      "growth": 45.7,
+      "marketShare": 0.125,
+      "customerCount": 340,
+      "avgDealSize": 4000
+    },
+    {
+      "name": "Latin America",
+      "revenue": 890000,
+      "growth": 18.3,
+      "marketShare": 0.095,
+      "customerCount": 180,
+      "avgDealSize": 4944
+    },
+    {
+      "name": "Middle East & Africa",
+      "revenue": 420000,
+      "growth": 62.8,
+      "marketShare": 0.055,
+      "customerCount": 120,
+      "avgDealSize": 3500
+    }
+  ],
+  "productLines": [
+    {
+      "name": "Cloud Infrastructure",
+      "revenue": 3200000,
+      "unitsSold": 4800,
+      "profitMargin": 0.425,
+      "growth": 28.5,
+      "customerSegment": "Enterprise"
+    },
+    {
+      "name": "AI/ML Platform",
+      "revenue": 2800000,
+      "unitsSold": 2100,
+      "profitMargin": 0.385,
+      "growth": 55.2,
+      "customerSegment": "Technology"
+    },
+    {
+      "name": "Data Analytics Suite",
+      "revenue": 1900000,
+      "unitsSold": 3200,
+      "profitMargin": 0.315,
+      "growth": 18.7,
+      "customerSegment": "Mid-Market"
+    },
+    {
+      "name": "Security Solutions",
+      "revenue": 600000,
+      "unitsSold": 2350,
+      "profitMargin": 0.355,
+      "growth": 8.3,
+      "customerSegment": "SMB"
+    }
+  ],
+  "salesTeamMetrics": {
+    "totalReps": 85,
+    "quotaAttainment": 0.112,
+    "avgDealCycle": 67,
+    "pipelineValue": 24500000,
+    "pipelineVelocity": 1.85,
+    "winRate": 0.31
+  },
+  "competitiveAnalysis": {
+    "marketPosition": 3,
+    "competitiveWins": 142,
+    "competitiveLosses": 89,
+    "primaryCompetitors": ["CloudTech Corp", "DataFlow Systems", "SecureCloud Inc"],
+    "winRateVsCompetition": 0.615
+  },
+  "customerSatisfaction": {
+    "npsScore": 68,
+    "customerSatisfactionRating": 4.3,
+    "supportTicketResolution": 0.94,
+    "renewalRate": 0.89,
+    "expansionRevenue": 1200000
+  },
+  "forecastData": {
+    "nextQuarterProjection": 9800000,
+    "confidence": 0.85,
+    "riskFactors": ["Economic uncertainty", "Competitive pressure", "Talent acquisition"],
+    "opportunities": ["New market expansion", "Product line extension", "Strategic partnerships"]
+  }
+}

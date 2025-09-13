@@ -68,18 +68,56 @@ kgen drift check --baseline main
 - **[Project Charter](docs/KGEN-v1-Charter.md)** - Project scope and objectives
 - **[Contributing Guide](docs/CONTRIBUTING.md)** - Development and contribution guidelines
 
+## 🧪 Testing
+
+KGEN uses a comprehensive testing strategy combining **vitest-cucumber** for behavior-driven development (BDD) with **vitest** for unit testing.
+
+### Quick Test Commands
+
+```bash
+# Run all BDD scenarios (primary testing)
+npm run test:cucumber
+
+# Run unit tests (implementation details)
+npm test
+
+# Run both test suites
+npm run test:all
+
+# Continuous testing during development
+npm run test:cucumber:watch
+
+# Generate comprehensive coverage report
+npm run test:cucumber:coverage
+```
+
+### Testing Framework
+
+- **Primary**: [vitest-cucumber](https://vitest-cucumber.miceli.click/) for BDD testing with Gherkin scenarios
+- **Secondary**: [vitest](https://vitest.dev/) for unit testing and mocking
+- **Coverage**: c8/v8 with HTML and LCOV reporting
+- **Performance**: Built-in benchmarking scenarios
+
+See [docs/VITEST_CUCUMBER_GUIDE.md](docs/VITEST_CUCUMBER_GUIDE.md) for comprehensive testing documentation.
+
 ## 🎓 Examples
 
 ### Academic Paper Generation
 ```bash
 cd examples/academic-paper
 kgen generate paper.njk --data research.ttl --format pdf
+
+# Test the example with BDD scenarios
+npm run test:cucumber -- tests/features/examples/academic-paper.feature
 ```
 
 ### API Documentation
 ```bash
 cd examples/api-service  
 kgen generate openapi.njk --data api-spec.ttl --format json
+
+# Verify deterministic generation
+npm run test:cucumber -- --testNamePattern="API Documentation Generation"
 ```
 
 ### Workshop Tutorial
@@ -88,6 +126,9 @@ Complete self-hosting demonstration:
 cd examples/workshop
 node bootstrap/kgen-bootstrap.js
 # Generates all documentation from RDF data
+
+# Run workshop validation scenarios
+npm run test:cucumber -- tests/features/examples/workshop.feature
 ```
 
 ## 🤝 Community & Support
@@ -100,10 +141,25 @@ node bootstrap/kgen-bootstrap.js
 ### Contributing
 We welcome contributions! See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidelines.
 
-- **🐛 Bug Reports**: Use issue templates
-- **✨ Feature Requests**: Describe use cases
+- **🐛 Bug Reports**: Use issue templates with BDD scenarios
+- **✨ Feature Requests**: Describe use cases with Gherkin scenarios
 - **📖 Documentation**: Improve guides and examples
-- **🧪 Testing**: Add test cases and examples
+- **🧪 Testing**: Add BDD scenarios and unit test cases
+
+### Testing Contributions
+
+All contributions must include:
+1. **Gherkin scenarios** describing the behavior in `tests/features/`
+2. **Step definitions** implementing the test automation
+3. **Unit tests** for implementation details and edge cases
+
+```bash
+# Before submitting PRs, ensure all tests pass
+npm run test:all
+
+# Run critical scenarios for quality gate
+npm run test:cucumber -- --grep="@critical"
+```
 
 ## 📄 License
 

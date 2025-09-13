@@ -17,9 +17,9 @@
     "test:cucumber:coverage": "vitest --config vitest.cucumber.config.js --coverage",
     "test:cli": "pnpm test:cucumber",
     "test:all": "pnpm test && pnpm test:cucumber",
-    "lint": "eslint packages/**/*.{js,ts,tsx}",
-    "lint:fix": "eslint packages/**/*.{js,ts,tsx} --fix",
-    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint packages/**/*.js",
+    "lint:fix": "eslint packages/**/*.js --fix",
+    "typecheck": "echo 'KGEN - JavaScript validation not configured'",
     "dev": "pnpm -r dev",
     "clean": "pnpm -r clean && rm -rf node_modules",
     "changeset": "changeset",
@@ -33,7 +33,7 @@
     "semantic-web",
     "cli",
     "dsl",
-    "typescript"
+    "javascript"
   ],
   "author": "DfLLSS Project",
   "license": "MIT",
@@ -48,14 +48,10 @@
   "devDependencies": {
     "@amiceli/vitest-cucumber": "4.1.1",
     "@changesets/cli": "^2.27.1",
-    "@types/node": "^20.11.0",
-    "@typescript-eslint/eslint-plugin": "^6.18.1",
-    "@typescript-eslint/parser": "^6.18.1",
     "@vitest/coverage-v8": "^1.2.0",
     "@vitest/ui": "^1.2.0",
     "concurrently": "^8.2.2",
     "eslint": "^8.56.0",
-    "typescript": "^5.3.3",
     "vitest": "^1.2.0"
   },
   "engines": {

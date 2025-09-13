@@ -16,6 +16,7 @@ export interface KgenTestContext {
   lastOutput?: string;
   lastError?: string;
   lastExitCode?: number;
+  kgenCliPath?: string;
   
   // File system context
   workingDirectory?: string;
@@ -30,6 +31,26 @@ export interface KgenTestContext {
   attestationFile?: string;
   lockFile?: string;
   gitCommit?: string;
+  validationResult?: {
+    command: string;
+    exitCode: number;
+    output: string;
+    success: boolean;
+  };
+  
+  // KGEN-specific operation results
+  initResult?: {
+    command: string;
+    exitCode: number;
+    output: string;
+    success: boolean;
+  };
+  driftResult?: {
+    command: string;
+    exitCode: number;
+    output: string;
+    success: boolean;
+  };
   
   // RDF/SPARQL context
   rdfGraph?: string;
@@ -189,6 +210,30 @@ export class KgenWorld extends World<KgenTestContext> {
     return Object.entries(this.context.templateVariables)
       .map(([key, value]) => `--${key} "${value}"`)
       .join(' ');
+  }
+
+  /**
+   * Parse JSON output from KGEN CLI, filtering out trace messages
+   */
+  parseKgenOutput(output: string): any {
+    if (!output) return null;
+    
+    // KGEN CLI outputs trace messages to stdout, filter them out
+    const lines = output.split('\n');
+    const jsonLine = lines.find(line => {
+      const trimmed = line.trim();
+      return trimmed.startsWith('{') && trimmed.endsWith('}');
+    });
+    
+    if (jsonLine) {
+      try {
+        return JSON.parse(jsonLine);
+      } catch (err) {
+        return null;
+      }
+    }
+    
+    return null;
   }
 }
 
