@@ -1,6 +1,6 @@
-# KGEN Workshop
+# KGEN Workshop (@kgen/workshop-examples)
 
-Welcome to the KGEN Workshop! Learn Knowledge Generation through practical examples and hands-on tutorials.
+Welcome to the KGEN Workshop! Learn Knowledge Generation through practical examples and hands-on tutorials. This package is now a first-class workspace member with full integration to other KGEN packages.
 
 ## 🎯 What You'll Learn
 
@@ -20,9 +20,26 @@ Welcome to the KGEN Workshop! Learn Knowledge Generation through practical examp
 - Basic knowledge of templates and JSON
 
 ### Installation
+
+#### As Part of KGEN Monorepo
 ```bash
-# Install KGEN CLI
+# Install all workspace dependencies
+pnpm install
+
+# Build workspace packages
+pnpm build
+
+# Run workshop examples
+pnpm --filter @kgen/workshop-examples run examples:all
+```
+
+#### Standalone Installation
+```bash
+# Install KGEN CLI globally
 npm install -g @kgen/cli
+
+# Or use workspace package
+pnpm --filter @kgen/cli run build && pnpm --filter @kgen/cli run link
 
 # Verify installation
 kgen version

@@ -19,4 +19,4 @@ export { default as GraphOperations } from './rdf/graph-operations.js';
 
 // Version info
 export const VERSION = '1.0.0';
-export const NAME = '@kgen/kgen-core';
+export const NAME = '@kgen/core';

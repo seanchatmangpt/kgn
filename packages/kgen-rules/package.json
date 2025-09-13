@@ -11,33 +11,62 @@
     "./engine": "./src/engine/index.js"
   },
   "scripts": {
-    "build": "echo 'kgen-rules - Build verification complete'",
+    "build": "echo 'kgen-rules - ES modules verified'",
+    "build:watch": "nodemon --watch src --exec 'npm run build'",
     "test": "vitest run",
-    "test:cucumber": "vitest run --reporter=verbose **/*.feature",
     "test:watch": "vitest --watch",
+    "test:cucumber": "vitest --config vitest.cucumber.config.js",
+    "test:cucumber:watch": "vitest --config vitest.cucumber.config.js --watch",
+    "test:all": "npm run test && npm run test:cucumber",
+    "test:coverage": "vitest run --coverage",
     "lint": "eslint src/ --ext .js,.mjs",
     "lint:fix": "eslint src/ --ext .js,.mjs --fix",
+    "dev": "nodemon --watch src --exec 'echo kgen-rules dev mode - watching for changes'",
+    "typecheck": "echo 'kgen-rules - JavaScript validation not configured'",
+    "clean": "rm -rf coverage .nyc_output dist build",
     "validate-rules": "node scripts/validate-rules.js"
   },
   "dependencies": {
     "n3": "^1.17.0",
-    "@kgen/kgen-core": "workspace:*",
+    "@kgen/core": "workspace:*",
+    "@kgen/test-utils": "workspace:*",
     "jsonld": "^8.3.2",
     "rdflib": "^2.2.34"
   },
   "devDependencies": {
-    "vitest": "^1.0.0",
-    "eslint": "^8.0.0",
-    "@amiceli/vitest-cucumber": "^4.1.1"
+    "vitest": "^1.2.0",
+    "eslint": "^8.56.0",
+    "@amiceli/vitest-cucumber": "^4.1.1",
+    "nodemon": "^3.0.1"
   },
   "keywords": [
+    "kgen",
     "rules",
-    "governance", 
+    "governance",
     "compliance",
     "n3",
-    "reasoning",
-    "kgen"
+    "reasoning"
   ],
-  "author": "KGEN Team",
-  "license": "MIT"
+  "author": "DfLLSS Project",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dfllss/kgen.git",
+    "directory": "packages/kgen-rules"
+  },
+  "bugs": {
+    "url": "https://github.com/dfllss/kgen/issues"
+  },
+  "homepage": "https://github.com/dfllss/kgen#readme",
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

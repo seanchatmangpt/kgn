@@ -394,3 +394,4 @@ export function generateTemplateVariations(baseTemplate, variations) {
     return result;
   });
 }
+

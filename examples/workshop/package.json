@@ -1,0 +1,91 @@
+{
+  "name": "@kgen/workshop-examples",
+  "version": "1.0.0",
+  "description": "KGEN Workshop Examples - Hands-on learning materials for knowledge graph code generation",
+  "type": "module",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "bootstrap": "node bootstrap/kgen-bootstrap.js",
+    "validate": "node validate-workshop.js",
+    "test": "node test-workshop.js",
+    "test:templates": "node test-templates.js",
+    "test:template-output": "node test-template-output.js",
+    "test:self-hosting": "node validation/test-self-hosting.js",
+    "clean": "rm -rf output validation/*.json",
+    "examples:all": "npm run bootstrap && npm run validate && npm run test",
+    "examples:nextjs": "cd _templates/nextjs-app && npm run generate",
+    "examples:api": "cd _templates/api-service && npm run generate",
+    "examples:office": "cd _templates/office-report && npm run generate",
+    "tutorials:start": "echo 'Starting with Tutorial 01: Getting Started' && cat tutorials/01-getting-started.md",
+    "tutorials:deterministic": "echo 'Tutorial 02: Deterministic Generation' && cat tutorials/02-deterministic-generation.md",
+    "tutorials:drift": "echo 'Tutorial 03: Drift Detection' && cat tutorials/03-drift-detection.md",
+    "dev": "npm run examples:all",
+    "start": "npm run tutorials:start"
+  },
+  "dependencies": {
+    "@kgen/cli": "workspace:*",
+    "@kgen/core": "workspace:*",
+    "@kgen/rules": "workspace:*",
+    "@kgen/templates": "workspace:*",
+    "@kgen/test-utils": "workspace:*"
+  },
+  "devDependencies": {
+    "fs-extra": "^11.3.1"
+  },
+  "exports": {
+    ".": {
+      "import": "./index.js",
+      "types": "./index.d.ts"
+    },
+    "./bootstrap": {
+      "import": "./bootstrap/kgen-bootstrap.js"
+    },
+    "./templates/*": {
+      "import": "./_templates/*/index.js"
+    },
+    "./validation": {
+      "import": "./validation/test-self-hosting.js"
+    },
+    "./tutorials/*": {
+      "import": "./tutorials/*"
+    }
+  },
+  "files": [
+    "bootstrap/",
+    "_templates/",
+    "knowledge/",
+    "rules/",
+    "rdf/",
+    "tutorials/",
+    "validation/",
+    "materials/",
+    "test-*.js",
+    "validate-*.js",
+    "index.js",
+    "README.md"
+  ],
+  "keywords": [
+    "kgen",
+    "workshop",
+    "examples",
+    "knowledge-graph",
+    "code-generation",
+    "tutorials",
+    "learning",
+    "rdf",
+    "shacl",
+    "templates"
+  ],
+  "author": "KGEN Development Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dfllss/kgen.git",
+    "directory": "examples/workshop"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "packageManager": "pnpm@8.15.1"
+}

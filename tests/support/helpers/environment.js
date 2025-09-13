@@ -118,3 +118,4 @@ export function restoreEnvVars() {
   delete process.env.KGEN_TELEMETRY_DISABLED;
   delete process.env.NO_COLOR;
 }
+

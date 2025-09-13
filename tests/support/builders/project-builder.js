@@ -300,3 +300,4 @@ const {{ projectName }} = require('{{ projectName }}');
     await writeFile(join(templatesPath, "docs", "readme.njk"), readmeTemplate);
   }
 }
+

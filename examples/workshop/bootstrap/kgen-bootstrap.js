@@ -18,6 +18,7 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { createProcessors, getWorkspaceStatus } from '../utils/workspace.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,10 +30,14 @@ class KGENBootstrap {
         this.templatesDir = path.join(this.workshopDir, 'templates');
         this.outputDir = path.join(this.workshopDir, 'output');
         this.validationDir = path.join(this.workshopDir, 'validation');
-        
+
+        // Workspace-aware processors
+        this.processors = createProcessors();
+        this.workspaceStatus = getWorkspaceStatus();
+
         // Simple template engine without nunjucks dependency
         this.templateEngine = this.createSimpleTemplateEngine();
-        
+
         this.initializeDirectories();
     }
 
@@ -82,6 +87,11 @@ class KGENBootstrap {
                 fs.mkdirSync(dir, { recursive: true });
             }
         });
+    }
+
+    getDeterministicDate() {
+        // Return a consistent date for deterministic generation
+        return new Date('2025-01-12T00:00:00.000Z');
     }
 
     log(message, level = 'INFO') {

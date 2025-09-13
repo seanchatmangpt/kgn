@@ -51,3 +51,4 @@ export function generateFixtureVariations(baseFixture, variations) {
     ...variation,
   }));
 }
+

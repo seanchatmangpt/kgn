@@ -448,3 +448,4 @@ export function generateShaclVariations(baseShacl, variations) {
     return result;
   });
 }
+

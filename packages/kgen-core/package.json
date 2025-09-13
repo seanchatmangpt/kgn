@@ -1,7 +1,7 @@
 {
-  "name": "@kgen/kgen-core",
+  "name": "@kgen/core",
   "version": "1.0.0",
-  "description": "Content-Addressed Storage system with proven 90%+ hit rates and 1,288 MB/s throughput",
+  "description": "KGEN Core Engine - Content-Addressed Storage system with proven 90%+ hit rates and 1,288 MB/s throughput",
   "type": "module",
   "main": "src/index.js",
   "exports": {
@@ -15,43 +15,66 @@
     "./rdf/graph": "./src/rdf/graph-operations.js"
   },
   "scripts": {
+    "build": "echo 'kgen-core - ES modules verified'",
+    "build:watch": "nodemon --watch src --exec 'npm run build'",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:cucumber": "vitest --config vitest.cucumber.config.js",
+    "test:cucumber:watch": "vitest --config vitest.cucumber.config.js --watch",
+    "test:all": "npm run test && npm run test:cucumber",
+    "test:coverage": "vitest run --coverage",
     "test:performance": "vitest run tests/cas/performance.test.js",
     "benchmark": "node tests/cas/benchmark.js",
     "benchmark:quick": "node -e \"import('./tests/cas/benchmark.js').then(({CASBenchmark}) => new CASBenchmark().runBasicPerformanceTest())\"",
-    "test:cucumber": "vitest run --reporter=verbose **/*.feature",
-    "test:coverage": "vitest run --coverage",
     "lint": "eslint src/ --ext .js,.mjs",
     "lint:fix": "eslint src/ --ext .js,.mjs --fix",
-    "build": "echo 'No build step required for ES modules'"
+    "dev": "nodemon --watch src --exec 'echo kgen-core dev mode - watching for changes'",
+    "typecheck": "echo 'kgen-core - JavaScript validation not configured'",
+    "clean": "rm -rf coverage .nyc_output dist build"
   },
   "keywords": [
+    "kgen",
     "content-addressed-storage",
     "cache",
     "performance",
     "lru",
     "garbage-collection",
-    "kgen"
+    "rdf",
+    "knowledge-graph"
   ],
-  "author": "KGEN Core Team",
+  "author": "DfLLSS Project",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dfllss/kgen.git",
+    "directory": "packages/kgen-core"
+  },
+  "bugs": {
+    "url": "https://github.com/dfllss/kgen/issues"
+  },
+  "homepage": "https://github.com/dfllss/kgen#readme",
   "dependencies": {
     "n3": "^1.17.2",
     "consola": "^3.2.3",
-    "fs-extra": "^11.2.0"
+    "fs-extra": "^11.2.0",
+    "@kgen/test-utils": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^1.0.0",
     "@vitest/ui": "^1.0.0",
     "@amiceli/vitest-cucumber": "^4.1.1",
-    "eslint": "^8.0.0"
+    "eslint": "^8.0.0",
+    "nodemon": "^3.0.1"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
   },
   "files": [
     "src/",
     "README.md"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

@@ -558,3 +558,4 @@ export function generateArtifactVariations(baseArtifact, variations) {
     return result;
   });
 }
+

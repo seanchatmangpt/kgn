@@ -1,46 +1,13 @@
+# KGEN Monorepo Workspace Configuration
 packages:
-  - 'packages/*'
-  - 'examples/*'
+  # Core packages
+  - "packages/*"
 
-# Catalog for dependency management
-catalog:
-  # Core dependencies
-  typescript: ^5.3.3
-  '@types/node': ^20.11.0
-  vitest: ^1.2.0
-  
-  # CLI dependencies
-  commander: ^11.1.0
-  chalk: ^5.3.0
-  ora: ^8.0.1
-  inquirer: ^9.2.12
-  
-  # Ontology and RDF
-  n3: ^1.17.2
-  rdf-ext: ^2.5.0
-  '@tpluscode/rdf-ns-builders': ^4.1.0
-  
-  # Template processing
-  handlebars: ^4.7.8
-  '@handlebars/allow-prototype-access': ^1.0.5
-  
-  # Validation
-  ajv: ^8.12.0
-  joi: ^17.11.0
-  
-  # File system utilities
-  fs-extra: ^11.2.0
-  glob: ^10.3.10
-  
-  # Testing
-  '@vitest/coverage-v8': ^1.2.0
-  
-  # Build tools
-  tsup: ^8.0.1
-  unbuild: ^2.0.0
+  # Examples and workshops
+  - "examples/*"
 
-# Shared fields for all packages
-shared:
-  engines:
-    node: '>=18.0.0'
-  packageManager: 'pnpm@8.15.1'
+  # Test utilities and features
+  - "tests/features"
+
+  # Vendor packages
+  - "vendors/*"

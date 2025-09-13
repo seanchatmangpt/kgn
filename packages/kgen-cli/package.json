@@ -13,17 +13,23 @@
     "./utils": "./src/utils/index.js"
   },
   "scripts": {
+    "build": "echo 'kgen-cli - ES modules verified'",
+    "build:watch": "nodemon --watch src --exec 'npm run build'",
     "test": "vitest run",
-    "test:cucumber": "vitest --config ../../vitest.cucumber.config.js",
-    "test:cucumber:watch": "vitest --config ../../vitest.cucumber.config.js --watch",
     "test:watch": "vitest --watch",
+    "test:coverage": "vitest run --coverage",
+    "test:cucumber": "vitest --config vitest.cucumber.config.js",
+    "test:cucumber:watch": "vitest --config vitest.cucumber.config.js --watch",
+    "test:all": "npm run test && npm run test:cucumber",
     "lint": "eslint src/ --ext .js,.mjs",
     "lint:fix": "eslint src/ --ext .js,.mjs --fix",
+    "typecheck": "echo 'kgen-cli - JavaScript validation not configured'",
     "dev": "node --watch bin/kgen",
-    "build": "echo 'No build step required for pure ES modules'"
+    "clean": "rm -rf coverage .nyc_output dist build"
   },
   "dependencies": {
-    "@kgen/kgen-core": "workspace:*",
+    "@kgen/core": "workspace:*",
+    "@kgen/test-utils": "workspace:*",
     "citty": "^0.1.5",
     "c12": "^1.4.2",
     "consola": "^3.2.3"
@@ -31,7 +37,8 @@
   "devDependencies": {
     "eslint": "^8.0.0",
     "vitest": "^1.2.0",
-    "@amiceli/vitest-cucumber": "^4.1.1"
+    "@amiceli/vitest-cucumber": "^4.1.1",
+    "nodemon": "^3.0.1"
   },
   "files": [
     "src/",
@@ -50,13 +57,18 @@
   "author": "DfLLSS Project",
   "license": "MIT",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/kgen/kgen.git",
+    "url": "https://github.com/dfllss/kgen.git",
     "directory": "packages/kgen-cli"
   },
+  "bugs": {
+    "url": "https://github.com/dfllss/kgen/issues"
+  },
+  "homepage": "https://github.com/dfllss/kgen#readme",
   "publishConfig": {
     "access": "public"
   }

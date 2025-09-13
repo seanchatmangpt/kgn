@@ -1,43 +1,26 @@
-import { defineConfig } from 'vitest/config'
+import { createBaseConfig } from './vitest.config.base.js'
 import { resolve } from 'path'
 
-export default defineConfig({
-  test: {
-    globals: true,
-    environment: 'node',
-    setupFiles: ['./tests/setup.js'],
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'json', 'html'],
-      exclude: [
-        'node_modules/',
-        'dist/',
-        'coverage/',
-        '**/*.d.ts',
-        '**/*.config.{js,ts}',
-        '**/tests/**',
-        '**/examples/**'
-      ]
-    },
-    // Test file patterns
-    include: [
-      'packages/**/*.{test,spec}.{js,ts}',
-      'tests/**/*.{test,spec}.{js,ts}'
-    ],
-    exclude: [
-      'node_modules/',
-      'dist/',
-      'coverage/',
-      'features/**', // Cucumber feature tests handled by separate config
-      '**/features/**/*.spec.{js,ts}' // Cucumber step definitions
-    ]
-  },
-  resolve: {
-    alias: {
-      '@kgen/core': resolve(__dirname, 'packages/kgen-core/src'),
-      '@kgen/cli': resolve(__dirname, 'packages/kgen-cli/src'),
-      '@kgen/rules': resolve(__dirname, 'packages/kgen-rules/src'),
-      '@kgen/templates': resolve(__dirname, 'packages/kgen-templates/src')
-    }
-  }
+/**
+ * Root-level Vitest configuration for KGEN monorepo
+ * Extends base configuration with monorepo-specific settings
+ */
+export default createBaseConfig({
+  packageDir: process.cwd(),
+  packageName: 'root',
+  testIncludes: [
+    // Include all package tests when running from root
+    'packages/**/*.{test,spec}.{js,ts}',
+    'tests/**/*.{test,spec}.{js,ts}'
+  ],
+  additionalExcludes: [
+    // Exclude vendor packages and temporary files
+    '**/vendors/**',
+    '**/.lh/**',
+    '**/node_modules/**'
+  ],
+  setupFiles: [
+    // Additional root-level setup files
+    resolve(process.cwd(), 'tests/monorepo-setup.js')
+  ]
 })

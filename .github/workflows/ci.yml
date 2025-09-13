@@ -37,11 +37,11 @@ jobs:
       - name: Lint
         run: pnpm lint
         
-      - name: Build
+      - name: Build packages with optimized dependency order
         run: pnpm build
         
-      - name: Run unit tests with coverage
-        run: pnpm test --coverage
+      - name: Run unit tests with coverage (parallel)
+        run: pnpm test:unit:coverage
         
       - name: Upload unit test coverage
         uses: codecov/codecov-action@v3
@@ -75,9 +75,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
         
-      - name: Build packages
+      - name: Build packages for cucumber tests
         run: pnpm build
-        
+
       - name: Run cucumber tests with coverage
         run: pnpm test:cucumber:coverage
         
@@ -121,11 +121,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
         
-      - name: Build packages
+      - name: Build packages for benchmarks
         run: pnpm build
-        
+
       - name: Run unit test benchmarks
-        run: pnpm benchmark > benchmark-unit.txt
+        run: pnpm benchmark:ci > benchmark-unit.txt
         
       - name: Run cucumber test benchmarks
         run: pnpm benchmark:cucumber > benchmark-cucumber.txt
@@ -160,9 +160,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
         
-      - name: Build packages
+      - name: Build packages for validation
         run: pnpm build
-        
+
       - name: Validate ontologies with SHACL
         run: |
           for ontology in ontologies/*.ttl; do
