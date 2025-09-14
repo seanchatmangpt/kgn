@@ -8,8 +8,8 @@
 import { DIContainer, Lifecycle } from './container.js';
 import { createProductionAdapters } from './adapters.js';
 import { validatePortInterface } from './ports.js';
-import { CASManager } from '../cas/manager.js';
-// Note: KGenTemplateEngine import removed to avoid cross-package dependency during tests
+import CASManager from '../cas/manager.js';
+// Note: Using CAS manager correctly now
 
 /**
  * Create KGEN instance with dependency injection

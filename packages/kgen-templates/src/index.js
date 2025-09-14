@@ -19,6 +19,9 @@ export { VariableExtractor } from './parser/variables.js';
 export { TemplateLinter } from './linter/determinism.js';
 export { DeterministicRenderer } from './renderer/deterministic.js';
 
+// Base template system
+export * as BaseTemplates from './base/index.js';
+
 // Template packs
 export * as NextJSTemplates from './templates/nextjs/index.js';
 export * as OfficeTemplates from './templates/office/index.js';

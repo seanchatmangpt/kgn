@@ -272,8 +272,30 @@ export class KGenRenderer {
 
         // Apply filters in sequence
         for (let i = 1; i < parts.length; i++) {
-          const filterExpr = parts[i];
-          const [filterName, ...filterArgs] = filterExpr.split(/\s+/);
+          const filterExpr = parts[i].trim();
+
+          // Parse filter with parentheses: filter(arg1, arg2) or filter arg1 arg2
+          let filterName, filterArgs = [];
+
+          if (filterExpr.includes('(')) {
+            // Handle filter(arg1, arg2) syntax
+            const match = filterExpr.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\((.*)\)$/);
+            if (match) {
+              filterName = match[1];
+              const argsStr = match[2].trim();
+              if (argsStr) {
+                // Split arguments by comma, respecting quotes
+                filterArgs = this.parseFilterArguments(argsStr);
+              }
+            } else {
+              throw new Error(`Invalid filter syntax: ${filterExpr}`);
+            }
+          } else {
+            // Handle filter arg1 arg2 syntax
+            const parts = filterExpr.split(/\s+/);
+            filterName = parts[0];
+            filterArgs = parts.slice(1);
+          }
 
           // Parse filter arguments
           const parsedArgs = filterArgs.map(arg => this.parseArgument(arg, context));
@@ -351,6 +373,41 @@ export class KGenRenderer {
     }
 
     return value !== undefined ? value : '';
+  }
+
+  /**
+   * Parse filter arguments from a comma-separated string, respecting quotes
+   */
+  parseFilterArguments(argsStr) {
+    const args = [];
+    let current = '';
+    let inQuotes = false;
+    let quoteChar = null;
+
+    for (let i = 0; i < argsStr.length; i++) {
+      const char = argsStr[i];
+
+      if ((char === '"' || char === "'") && !inQuotes) {
+        inQuotes = true;
+        quoteChar = char;
+        current += char;
+      } else if (char === quoteChar && inQuotes) {
+        inQuotes = false;
+        quoteChar = null;
+        current += char;
+      } else if (char === ',' && !inQuotes) {
+        args.push(current.trim());
+        current = '';
+      } else {
+        current += char;
+      }
+    }
+
+    if (current.trim()) {
+      args.push(current.trim());
+    }
+
+    return args;
   }
 
   /**

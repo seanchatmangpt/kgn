@@ -8,6 +8,8 @@
  * - Reproducible array ordering where applicable
  */
 
+import { createHash } from 'node:crypto';
+
 export class StableJSONStringify {
   constructor(options = {}) {
     this.options = {
@@ -289,9 +291,8 @@ export class StableJSONStringify {
    * Calculate deterministic hash of JSON value
    */
   hash(value, algorithm = 'sha256') {
-    const crypto = require('crypto');
     const canonical = this.stringify(value);
-    return crypto.createHash(algorithm).update(canonical).digest('hex');
+    return createHash(algorithm).update(canonical).digest('hex');
   }
 
   /**

@@ -20,7 +20,7 @@ import { ERROR_CODES, DEFAULT_CONFIG } from './constants.js';
 export class TargetResolver {
   constructor(config = {}) {
     this.config = { ...DEFAULT_CONFIG, ...config };
-    this.projectRoot = process.cwd();
+    this.projectRoot = config.projectRoot || process.cwd();
   }
 
   /**

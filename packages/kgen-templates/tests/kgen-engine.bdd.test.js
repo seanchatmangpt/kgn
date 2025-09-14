@@ -152,7 +152,7 @@ feature('KGEN Native Template Engine', () => {
 
     scenario('Replace filter', async () => {
       await given('I have a template with replace filter', () => {
-        template = '{{ text | replace "world" "kgen" }}';
+        template = '{{ text | replace("world", "kgen") }}';
         context = { text: 'hello world' };
       });
 
@@ -167,7 +167,7 @@ feature('KGEN Native Template Engine', () => {
 
     scenario('Split and join filters', async () => {
       await given('I have a template with split and join filters', () => {
-        template = '{{ text | split " " | join "-" }}';
+        template = '{{ text | split(" ") | join("-") }}';
         context = { text: 'hello world kgen' };
       });
 
@@ -199,7 +199,7 @@ feature('KGEN Native Template Engine', () => {
   feature('Data Filters', () => {
     scenario('Default filter', async () => {
       await given('I have a template with default filter', () => {
-        template = '{{ missing | default "fallback" }}';
+        template = '{{ missing | default("fallback") }}';
         context = {};
       });
 
@@ -214,7 +214,7 @@ feature('KGEN Native Template Engine', () => {
 
     scenario('Unique filter', async () => {
       await given('I have a template with unique filter', () => {
-        template = '{{ items | unique | join "," }}';
+        template = '{{ items | unique | join(",") }}';
         context = { items: [1, 2, 2, 3, 1] };
       });
 
@@ -229,7 +229,7 @@ feature('KGEN Native Template Engine', () => {
 
     scenario('Sort filter', async () => {
       await given('I have a template with sort filter', () => {
-        template = '{{ items | sort | join "," }}';
+        template = '{{ items | sort | join(",") }}';
         context = { items: [3, 1, 2] };
       });
 
@@ -244,7 +244,7 @@ feature('KGEN Native Template Engine', () => {
 
     scenario('GroupBy filter', async () => {
       await given('I have a template with groupby filter', () => {
-        template = '{% for category, items in (products | groupby "category") %}{{ category }}: {{ items | count }}{% endfor %}';
+        template = '{% for category, items in (products | groupBy("category")) %}{{ category }}: {{ items | length }}{% endfor %}';
         context = {
           products: [
             { name: 'Apple', category: 'fruit' },
@@ -266,7 +266,7 @@ feature('KGEN Native Template Engine', () => {
 
     scenario('Map filter', async () => {
       await given('I have a template with map filter', () => {
-        template = '{{ products | map "name" | join ", " }}';
+        template = '{{ products | map("name") | join(", ") }}';
         context = {
           products: [
             { name: 'Apple', price: 1.00 },
@@ -286,7 +286,7 @@ feature('KGEN Native Template Engine', () => {
 
     scenario('Sum filter', async () => {
       await given('I have a template with sum filter', () => {
-        template = 'Total: {{ products | sum "price" }}';
+        template = 'Total: {{ products | sum("price") }}';
         context = {
           products: [
             { name: 'Apple', price: 1.00 },

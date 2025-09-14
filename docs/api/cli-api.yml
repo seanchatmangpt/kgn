@@ -1,0 +1,1233 @@
+openapi: 3.0.3
+info:
+  title: KGEN CLI API
+  version: 1.0.0
+  description: |
+    Complete OpenAPI specification for KGEN CLI commands.
+
+    KGEN CLI follows a noun-verb pattern: `kgen <tool> <verb> [options]`
+
+    ## Available Tools
+    - **artifact** - Generate, validate, and explain artifacts
+    - **graph** - Process and analyze knowledge graphs
+    - **project** - Project lifecycle management
+    - **validate** - Validate graphs, artifacts, and compliance
+    - **cache** - Manage content-addressed cache
+    - **generators** - Discover, select, and execute code generators
+    - **template** - Render templates with deterministic output
+    - **init** - Initialize new KGEN project
+    - **completion** - Install shell completion support
+
+    ## Output Formats
+    - **JSON**: Machine-readable output (default for automation)
+    - **YAML**: Human-readable structured output
+    - **Text**: Terminal-friendly output with colors and formatting
+
+  contact:
+    name: KGEN Development Team
+    url: https://github.com/kgen-dev/kgen
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: 'CLI'
+    description: Command-line interface (no HTTP server)
+
+paths:
+  /kgen:
+    get:
+      summary: Display general help and available tools
+      description: Shows overview of KGEN capabilities and available command tools
+      parameters:
+        - $ref: '#/components/parameters/ConfigParam'
+        - $ref: '#/components/parameters/VerboseParam'
+        - $ref: '#/components/parameters/FormatParam'
+        - $ref: '#/components/parameters/InteractiveParam'
+      responses:
+        '200':
+          description: Help information displayed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelpResponse'
+              example:
+                success: true
+                operation: help
+                data:
+                  name: kgen
+                  version: "1.0.0"
+                  description: "Knowledge Graph to Artifact Compilation Tool for Autonomous Agents"
+                  tools:
+                    - name: artifact
+                      description: "Generate, validate, and explain artifacts from knowledge graphs"
+                      verbs: ["generate", "drift", "explain"]
+
+  /kgen/init:
+    post:
+      summary: Initialize new KGEN project
+      description: Sets up KGEN project structure with templates, configurations, and examples
+      parameters:
+        - name: directory
+          in: query
+          description: Target directory for initialization
+          schema:
+            type: string
+            default: "."
+        - name: template
+          in: query
+          description: Project template to use
+          schema:
+            type: string
+            enum: ["basic", "advanced", "enterprise"]
+            default: "basic"
+        - name: force
+          in: query
+          description: Overwrite existing files
+          schema:
+            type: boolean
+            default: false
+        - $ref: '#/components/parameters/FormatParam'
+      responses:
+        '200':
+          description: Project initialized successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InitResponse'
+
+  /kgen/artifact/generate:
+    post:
+      summary: Generate artifacts from knowledge graph
+      description: |
+        Generate code and documentation artifacts from RDF knowledge graphs using templates.
+        Supports interactive prompts when required arguments are missing.
+      parameters:
+        - name: graph
+          in: query
+          description: Path to RDF knowledge graph file (.ttl, .n3, .rdf)
+          required: true
+          schema:
+            type: string
+            format: path
+        - name: template
+          in: query
+          description: Template name or path to use for generation
+          required: true
+          schema:
+            type: string
+        - name: output
+          in: query
+          description: Output directory for generated artifacts
+          schema:
+            type: string
+            format: path
+            default: "./generated"
+        - name: variables
+          in: query
+          description: JSON string with template variables
+          schema:
+            type: string
+            format: json
+        - name: variables-file
+          in: query
+          description: Path to JSON file containing template variables
+          schema:
+            type: string
+            format: path
+        - name: dry-run
+          in: query
+          description: Preview generation without creating files
+          schema:
+            type: boolean
+            default: false
+        - name: force
+          in: query
+          description: Overwrite existing files
+          schema:
+            type: boolean
+            default: false
+        - name: cache
+          in: query
+          description: Enable template caching
+          schema:
+            type: boolean
+            default: true
+        - name: deterministic
+          in: query
+          description: Enable deterministic generation mode
+          schema:
+            type: boolean
+            default: true
+        - name: parallel
+          in: query
+          description: Enable parallel template processing
+          schema:
+            type: boolean
+            default: false
+        - $ref: '#/components/parameters/InteractiveParam'
+        - $ref: '#/components/parameters/FormatParam'
+        - $ref: '#/components/parameters/VerboseParam'
+      responses:
+        '200':
+          description: Artifacts generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtifactGenerateResponse'
+        '400':
+          description: Invalid parameters or template errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /kgen/artifact/drift:
+    get:
+      summary: Check for artifact drift
+      description: |
+        Analyze differences between expected and actual artifacts to detect drift
+        in generated code or documentation.
+      parameters:
+        - name: directory
+          in: query
+          description: Directory containing artifacts to check
+          required: true
+          schema:
+            type: string
+            format: path
+        - name: baseline
+          in: query
+          description: Baseline directory or commit for comparison
+          schema:
+            type: string
+        - name: threshold
+          in: query
+          description: Drift threshold percentage (0-100)
+          schema:
+            type: number
+            minimum: 0
+            maximum: 100
+            default: 5
+        - name: exit-code
+          in: query
+          description: Exit with non-zero code if drift detected
+          schema:
+            type: boolean
+            default: false
+        - name: detailed
+          in: query
+          description: Include detailed diff information
+          schema:
+            type: boolean
+            default: false
+        - $ref: '#/components/parameters/FormatParam'
+      responses:
+        '200':
+          description: Drift analysis completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriftResponse'
+
+  /kgen/artifact/explain:
+    get:
+      summary: Explain artifact provenance
+      description: |
+        Provide detailed explanation of how an artifact was generated,
+        including template, variables, and knowledge graph used.
+      parameters:
+        - name: artifact
+          in: query
+          description: Path to artifact to explain
+          required: true
+          schema:
+            type: string
+            format: path
+        - name: detailed
+          in: query
+          description: Include detailed provenance information
+          schema:
+            type: boolean
+            default: false
+        - name: trace
+          in: query
+          description: Include generation trace information
+          schema:
+            type: boolean
+            default: false
+        - $ref: '#/components/parameters/FormatParam'
+      responses:
+        '200':
+          description: Artifact explanation provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExplainResponse'
+
+  /kgen/generators/discover:
+    get:
+      summary: Discover available generators
+      description: |
+        Scan templates directory to discover available code generators
+        and their capabilities.
+      parameters:
+        - name: templates-dir
+          in: query
+          description: Templates directory path
+          schema:
+            type: string
+            format: path
+            default: "./templates"
+        - name: cached
+          in: query
+          description: Use cached results if available
+          schema:
+            type: boolean
+            default: true
+        - name: ontology
+          in: query
+          description: Filter by ontology dependency
+          schema:
+            type: string
+        - name: capability
+          in: query
+          description: Filter by capability
+          schema:
+            type: string
+        - name: max-complexity
+          in: query
+          description: Maximum complexity level
+          schema:
+            type: string
+            enum: ["low", "medium", "high"]
+        - name: verify-integrity
+          in: query
+          description: Verify generator integrity
+          schema:
+            type: boolean
+            default: false
+        - name: nested
+          in: query
+          description: Include nested generators
+          schema:
+            type: boolean
+            default: true
+        - $ref: '#/components/parameters/FormatParam'
+        - $ref: '#/components/parameters/VerboseParam'
+      responses:
+        '200':
+          description: Generator discovery completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoverResponse'
+
+  /kgen/generators/list:
+    get:
+      summary: List generators with filtering
+      description: |
+        List available generators with advanced filtering, sorting,
+        and pagination options.
+      parameters:
+        - name: templates-dir
+          in: query
+          description: Templates directory path
+          schema:
+            type: string
+            format: path
+            default: "./templates"
+        - name: detailed
+          in: query
+          description: Show detailed generator information
+          schema:
+            type: boolean
+            default: false
+        - name: minimal
+          in: query
+          description: Show only generator names
+          schema:
+            type: boolean
+            default: false
+        - name: ontology
+          in: query
+          description: Filter by ontology dependency
+          schema:
+            type: string
+        - name: capability
+          in: query
+          description: Filter by capability
+          schema:
+            type: string
+        - name: search
+          in: query
+          description: Search generators by name or description
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: Sort criteria
+          schema:
+            type: string
+            enum: ["name", "version", "modified", "size"]
+            default: "name"
+        - name: limit
+          in: query
+          description: Limit number of results
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+        - name: offset
+          in: query
+          description: Skip number of results
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - $ref: '#/components/parameters/FormatParam'
+        - $ref: '#/components/parameters/VerboseParam'
+      responses:
+        '200':
+          description: Generators listed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListResponse'
+
+  /kgen/generators/select:
+    get:
+      summary: Select generator with intelligent matching
+      description: |
+        Select the most appropriate generator based on criteria
+        with intelligent matching and recommendations.
+      parameters:
+        - name: generator
+          in: query
+          description: Generator name or selection criteria
+          schema:
+            type: string
+        - name: interactive
+          in: query
+          description: Interactive selection mode
+          schema:
+            type: boolean
+            default: false
+        - name: ontology
+          in: query
+          description: Filter by ontology requirement
+          schema:
+            type: string
+        - name: capability
+          in: query
+          description: Filter by capability requirement
+          schema:
+            type: string
+        - name: context-aware
+          in: query
+          description: Enable context-aware recommendations
+          schema:
+            type: boolean
+            default: true
+        - name: auto-select-best
+          in: query
+          description: Auto-select best match when ambiguous
+          schema:
+            type: boolean
+            default: false
+        - name: max-complexity
+          in: query
+          description: Maximum complexity level
+          schema:
+            type: string
+            enum: ["low", "medium", "high"]
+        - name: min-version
+          in: query
+          description: Minimum version requirement
+          schema:
+            type: string
+        - $ref: '#/components/parameters/FormatParam'
+      responses:
+        '200':
+          description: Generator selected successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SelectResponse'
+
+  /kgen/generators/execute:
+    post:
+      summary: Execute generator with variables
+      description: |
+        Execute a specific generator with provided variables and options.
+        Supports atomic operations with rollback capabilities.
+      parameters:
+        - name: generator
+          in: query
+          description: Generator name to execute
+          required: true
+          schema:
+            type: string
+        - name: variables-file
+          in: query
+          description: JSON file containing variables
+          schema:
+            type: string
+            format: path
+        - name: variables-json
+          in: query
+          description: JSON string with variables
+          schema:
+            type: string
+            format: json
+        - name: output-dir
+          in: query
+          description: Output directory for generated files
+          schema:
+            type: string
+            format: path
+            default: "."
+        - name: dry-run
+          in: query
+          description: Preview without creating files
+          schema:
+            type: boolean
+            default: false
+        - name: force
+          in: query
+          description: Overwrite existing files
+          schema:
+            type: boolean
+            default: false
+        - name: atomic
+          in: query
+          description: Use atomic operations with rollback
+          schema:
+            type: boolean
+            default: true
+        - name: hooks
+          in: query
+          description: Enable pre/post generation hooks
+          schema:
+            type: boolean
+            default: false
+        - name: parallel
+          in: query
+          description: Enable parallel template processing
+          schema:
+            type: boolean
+            default: false
+        - name: store-cas
+          in: query
+          description: Store artifacts in content-addressed storage
+          schema:
+            type: boolean
+            default: false
+        - name: deterministic
+          in: query
+          description: Enable deterministic mode
+          schema:
+            type: boolean
+            default: true
+        - name: metrics
+          in: query
+          description: Include performance metrics
+          schema:
+            type: boolean
+            default: false
+        - $ref: '#/components/parameters/FormatParam'
+      responses:
+        '200':
+          description: Generator executed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecuteResponse'
+
+  /kgen/validate/graph:
+    get:
+      summary: Validate RDF knowledge graph
+      description: |
+        Validate RDF knowledge graphs against SHACL shapes
+        and check for consistency and completeness.
+      parameters:
+        - name: graph
+          in: query
+          description: Path to RDF graph file
+          required: true
+          schema:
+            type: string
+            format: path
+        - name: shapes
+          in: query
+          description: Path to SHACL shapes file
+          schema:
+            type: string
+            format: path
+        - name: format
+          in: query
+          description: RDF format
+          schema:
+            type: string
+            enum: ["turtle", "n3", "rdf", "jsonld"]
+            default: "turtle"
+        - name: strict
+          in: query
+          description: Enable strict validation mode
+          schema:
+            type: boolean
+            default: false
+        - name: detailed
+          in: query
+          description: Include detailed validation report
+          schema:
+            type: boolean
+            default: false
+        - $ref: '#/components/parameters/FormatParam'
+      responses:
+        '200':
+          description: Graph validation completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResponse'
+
+  /kgen/cache/stats:
+    get:
+      summary: Display cache statistics
+      description: |
+        Show detailed statistics about content-addressed storage
+        including size, utilization, and performance metrics.
+      parameters:
+        - name: detailed
+          in: query
+          description: Show detailed statistics
+          schema:
+            type: boolean
+            default: false
+        - name: human-readable
+          in: query
+          description: Format sizes in human-readable format
+          schema:
+            type: boolean
+            default: true
+        - $ref: '#/components/parameters/FormatParam'
+      responses:
+        '200':
+          description: Cache statistics retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CacheStatsResponse'
+
+  /kgen/cache/gc:
+    post:
+      summary: Run garbage collection
+      description: |
+        Clean up unused entries from content-addressed storage
+        based on age and reference criteria.
+      parameters:
+        - name: max-age
+          in: query
+          description: Maximum age in milliseconds
+          schema:
+            type: integer
+            minimum: 0
+            default: 86400000
+        - name: dry-run
+          in: query
+          description: Show what would be deleted without deleting
+          schema:
+            type: boolean
+            default: false
+        - name: force
+          in: query
+          description: Force deletion without confirmation
+          schema:
+            type: boolean
+            default: false
+        - $ref: '#/components/parameters/FormatParam'
+      responses:
+        '200':
+          description: Garbage collection completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GCResponse'
+
+  /kgen/template/render:
+    post:
+      summary: Render template with deterministic output
+      description: |
+        Render Nunjucks templates with KGEN's deterministic engine
+        and rich filter system.
+      parameters:
+        - name: template
+          in: query
+          description: Template file path or template string
+          required: true
+          schema:
+            type: string
+        - name: variables
+          in: query
+          description: JSON string with template variables
+          schema:
+            type: string
+            format: json
+        - name: variables-file
+          in: query
+          description: Path to JSON variables file
+          schema:
+            type: string
+            format: path
+        - name: output
+          in: query
+          description: Output file path
+          schema:
+            type: string
+            format: path
+        - name: deterministic
+          in: query
+          description: Enable deterministic mode
+          schema:
+            type: boolean
+            default: true
+        - name: filters
+          in: query
+          description: Path to custom filters directory
+          schema:
+            type: string
+            format: path
+        - name: inheritance
+          in: query
+          description: Enable template inheritance
+          schema:
+            type: boolean
+            default: true
+        - $ref: '#/components/parameters/FormatParam'
+      responses:
+        '200':
+          description: Template rendered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RenderResponse'
+
+components:
+  parameters:
+    ConfigParam:
+      name: config
+      in: query
+      description: Path to kgen.config.js file
+      schema:
+        type: string
+        format: path
+    VerboseParam:
+      name: verbose
+      in: query
+      description: Enable verbose output for debugging
+      schema:
+        type: boolean
+        default: false
+    FormatParam:
+      name: format
+      in: query
+      description: Output format
+      schema:
+        type: string
+        enum: ["json", "yaml", "text", "auto"]
+        default: "auto"
+    InteractiveParam:
+      name: interactive
+      in: query
+      description: Force interactive mode on/off
+      schema:
+        type: boolean
+
+  schemas:
+    HelpResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+        data:
+          type: object
+          properties:
+            name:
+              type: string
+            version:
+              type: string
+            description:
+              type: string
+            tools:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  description:
+                    type: string
+                  verbs:
+                    type: array
+                    items:
+                      type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    InitResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "init"
+        data:
+          type: object
+          properties:
+            directory:
+              type: string
+            template:
+              type: string
+            filesCreated:
+              type: array
+              items:
+                type: string
+            projectStructure:
+              type: object
+
+    ArtifactGenerateResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "artifact:generate"
+        data:
+          type: object
+          properties:
+            artifacts:
+              type: array
+              items:
+                type: object
+                properties:
+                  path:
+                    type: string
+                  hash:
+                    type: string
+                  size:
+                    type: integer
+                  contentType:
+                    type: string
+            metadata:
+              type: object
+              properties:
+                template:
+                  type: string
+                variables:
+                  type: object
+                generationTime:
+                  type: number
+                deterministic:
+                  type: boolean
+        timestamp:
+          type: string
+          format: date-time
+
+    DriftResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "artifact:drift"
+        data:
+          type: object
+          properties:
+            driftDetected:
+              type: boolean
+            driftPercentage:
+              type: number
+            affectedFiles:
+              type: array
+              items:
+                type: object
+                properties:
+                  path:
+                    type: string
+                  driftType:
+                    type: string
+                    enum: ["content", "metadata", "missing", "extra"]
+                  severity:
+                    type: string
+                    enum: ["low", "medium", "high", "critical"]
+            summary:
+              type: object
+              properties:
+                totalFiles:
+                  type: integer
+                changedFiles:
+                  type: integer
+                thresholdExceeded:
+                  type: boolean
+
+    ExplainResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "artifact:explain"
+        data:
+          type: object
+          properties:
+            artifact:
+              type: object
+              properties:
+                path:
+                  type: string
+                hash:
+                  type: string
+                contentType:
+                  type: string
+            provenance:
+              type: object
+              properties:
+                template:
+                  type: string
+                templateHash:
+                  type: string
+                variables:
+                  type: object
+                knowledgeGraph:
+                  type: string
+                generatedAt:
+                  type: string
+                  format: date-time
+                generatedBy:
+                  type: string
+            trace:
+              type: array
+              items:
+                type: object
+                properties:
+                  step:
+                    type: string
+                  operation:
+                    type: string
+                  timestamp:
+                    type: string
+                    format: date-time
+
+    DiscoverResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "generators:discover"
+        data:
+          type: object
+          properties:
+            generators:
+              type: array
+              items:
+                $ref: '#/components/schemas/Generator'
+            discoveryMetadata:
+              type: object
+              properties:
+                totalFound:
+                  type: integer
+                scanDuration:
+                  type: number
+                directoriesScanned:
+                  type: integer
+
+    ListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "generators:list"
+        data:
+          type: object
+          properties:
+            generators:
+              type: array
+              items:
+                $ref: '#/components/schemas/Generator'
+            pagination:
+              type: object
+              properties:
+                total:
+                  type: integer
+                offset:
+                  type: integer
+                limit:
+                  type: integer
+
+    SelectResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "generators:select"
+        data:
+          type: object
+          properties:
+            selectedGenerator:
+              $ref: '#/components/schemas/Generator'
+            matchScore:
+              type: number
+            alternatives:
+              type: array
+              items:
+                type: object
+                properties:
+                  generator:
+                    $ref: '#/components/schemas/Generator'
+                  matchScore:
+                    type: number
+
+    ExecuteResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "generators:execute"
+        data:
+          type: object
+          properties:
+            generator:
+              type: string
+            executionId:
+              type: string
+            results:
+              type: object
+              properties:
+                filesGenerated:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      path:
+                        type: string
+                      hash:
+                        type: string
+                      size:
+                        type: integer
+                operations:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                      target:
+                        type: string
+                      status:
+                        type: string
+            metrics:
+              type: object
+              properties:
+                executionTime:
+                  type: number
+                templatesProcessed:
+                  type: integer
+                cacheHits:
+                  type: integer
+
+    ValidationResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "validate:graph"
+        data:
+          type: object
+          properties:
+            valid:
+              type: boolean
+            conforms:
+              type: boolean
+            results:
+              type: array
+              items:
+                type: object
+                properties:
+                  severity:
+                    type: string
+                    enum: ["violation", "warning", "info"]
+                  constraint:
+                    type: string
+                  message:
+                    type: string
+                  focusNode:
+                    type: string
+                  path:
+                    type: string
+            statistics:
+              type: object
+              properties:
+                totalTriples:
+                  type: integer
+                validationTime:
+                  type: number
+
+    CacheStatsResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "cache:stats"
+        data:
+          type: object
+          properties:
+            totalEntries:
+              type: integer
+            totalSize:
+              type: integer
+            averageEntrySize:
+              type: number
+            hitRate:
+              type: number
+            missRate:
+              type: number
+            lastGC:
+              type: string
+              format: date-time
+            storageUtilization:
+              type: number
+
+    GCResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "cache:gc"
+        data:
+          type: object
+          properties:
+            entriesRemoved:
+              type: integer
+            spaceFree:
+              type: integer
+            duration:
+              type: number
+            dryRun:
+              type: boolean
+
+    RenderResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        operation:
+          type: string
+          example: "template:render"
+        data:
+          type: object
+          properties:
+            output:
+              type: string
+            outputFile:
+              type: string
+            metadata:
+              type: object
+              properties:
+                template:
+                  type: string
+                variables:
+                  type: object
+                renderTime:
+                  type: number
+                deterministic:
+                  type: boolean
+
+    Generator:
+      type: object
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+        description:
+          type: string
+        path:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        ontologies:
+          type: array
+          items:
+            type: string
+        complexity:
+          type: string
+          enum: ["low", "medium", "high"]
+        variables:
+          type: object
+        templates:
+          type: array
+          items:
+            type: string
+        metadata:
+          type: object
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        operation:
+          type: string
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+        timestamp:
+          type: string
+          format: date-time
+
+tags:
+  - name: Core
+    description: Core KGEN operations
+  - name: Artifacts
+    description: Artifact generation and management
+  - name: Generators
+    description: Code generator discovery and execution
+  - name: Validation
+    description: Graph and artifact validation
+  - name: Cache
+    description: Content-addressed storage operations
+  - name: Templates
+    description: Template rendering operations
+  - name: Project
+    description: Project lifecycle management

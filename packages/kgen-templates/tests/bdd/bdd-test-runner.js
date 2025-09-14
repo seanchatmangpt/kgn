@@ -228,7 +228,8 @@ export class BDDTestRunner {
     const template = 'Hello {{ name }}! Welcome to {{ project }}.';
     const data = { name: 'KGEN', project: 'Template System' };
 
-    const result = await this.templateEngine.render(template, data);
+    const renderResult = await this.templateEngine.renderString(template, data);
+    const result = renderResult.success ? renderResult.content : '';
     const expected = 'Hello KGEN! Welcome to Template System.';
 
     return {
@@ -254,9 +255,10 @@ variables:
 {{ greeting }} {{ audience }}! This is {{ title }} v{{ version }}.`;
 
     try {
-      const parsed = await this.templateEngine.parseWithFrontmatter(templateWithFrontmatter);
+      const parsed = this.templateEngine.frontmatterParser.parse(templateWithFrontmatter);
       const renderData = { ...parsed.frontmatter, ...parsed.frontmatter.variables };
-      const result = await this.templateEngine.render(parsed.content, renderData);
+      const renderResult = await this.templateEngine.renderString(parsed.content, renderData);
+      const result = renderResult.success ? renderResult.content : '';
 
       return {
         passed: result.includes('Hello World!') && result.includes('Test Document v1.0'),
@@ -287,7 +289,8 @@ variables:
     const data = { name: 'test', count: 5 };
 
     try {
-      const result = await this.templateEngine.render(template, data);
+      const renderResult = await this.templateEngine.renderString(template, data);
+      const result = renderResult.success ? renderResult.content : '';
       const expected = 'TSET - 15';
 
       return {
@@ -317,7 +320,8 @@ variables:
 
     const renders = [];
     for (let i = 0; i < 5; i++) {
-      const result = await this.templateEngine.render(template, data);
+      const renderResult = await this.templateEngine.renderString(template, data);
+      const result = renderResult.success ? renderResult.content : '';
       renders.push(result);
     }
 
@@ -338,14 +342,14 @@ variables:
     const latexData = this.testDataFactory.latexDocuments.researchPaper;
 
     const template = `\\documentclass{article}
-\\title{${latexData.title}}
-\\author{${latexData.authors.join(' \\and ')}}
+\\title{{{ title }}}
+\\author{{{ authors | join(' \\and ') }}}
 
 \\begin{document}
 \\maketitle
 
 \\section{Abstract}
-${latexData.abstract}
+{{ abstract }}
 
 \\section{Results}
 \\begin{tabular}{|l|c|c|}
@@ -353,18 +357,19 @@ ${latexData.abstract}
 Parameter & Value & Unit \\\\
 \\hline
 {% for result in results %}
-${result.name} & ${result.value} & ${result.unit} \\\\
+{{ result.name }} & {{ result.value }} & {{ result.unit }} \\\\
 {% endfor %}
 \\hline
 \\end{tabular}
 \\end{document}`;
 
     try {
-      const result = await this.templateEngine.render(template, latexData);
+      const renderResult = await this.templateEngine.renderString(template, { ...latexData, results: latexData.results || [] });
+      const content = renderResult.success ? renderResult.content : '';
 
       return {
-        passed: result.includes('\\documentclass{article}') && result.includes(latexData.title),
-        result,
+        passed: content.includes('\\documentclass{article}') && content.includes(latexData.title),
+        result: content,
         template,
         data: latexData
       };
@@ -498,7 +503,8 @@ export const {{ componentName }} = ({ {{ props.join(', ') }} }) => {
 
     try {
       // Render template
-      const result = await this.templateEngine.render(template, data);
+      const renderResult = await this.templateEngine.renderString(template, data);
+      const result = renderResult.success ? renderResult.content : '';
 
       // Store in mock CAS
       const casResult = await this.mocks.cas.store(result, {

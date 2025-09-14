@@ -29,6 +29,9 @@ export { DeterministicTarPacker } from './canonical/tar-canonicalizer.js';
 export { MetadataNormalizer } from './canonical/metadata-normalizer.js';
 export { CanonicalValidator } from './canonical/validator.js';
 
+// Export ports functionality
+export * from './ports/index.js';
+
 // Default export for convenience
 export { default as CASManager } from './cas/manager.js';
 export { default as GraphOperations } from './rdf/graph-operations.js';

@@ -1,22 +1,26 @@
 /**
- * Immutable Content-Addressed Storage (CAS) System
+ * Content-Addressed Storage (CAS) System
  *
- * Main exports for the KGEN CAS system:
- * - ImmutableCAS: Core storage engine
- * - AppendOnlyLog: Operation logging system
- * - GitNotesReceipts: Git integration for audit trail
- * - ConcurrencyHandler: Native JS concurrency control
- * - Existing retrieval, GC, and management systems
+ * Main exports for the KGEN CAS system
  */
 
-// Core immutable CAS implementation
+// Import classes for internal factory function use
+import { ImmutableCAS, CASEvent } from './storage.js'
+import { AppendOnlyLog, LogLevel, LogOperation } from './append-only-log.js'
+import { GitNotesReceipts } from './git-notes-receipts.js'
+import { ConcurrencyHandler, NativeSemaphore, NativeMutex, NativeRateLimiter } from './concurrency-handler.js'
+import Retrieval from './retrieval.js'
+import GarbageCollector from './gc.js'
+import CASManager from './manager.js'
+
+// Core CAS implementation
 export { ImmutableCAS, CASEvent } from './storage.js'
 
 // Append-only logging system
 export { AppendOnlyLog, LogLevel, LogOperation } from './append-only-log.js'
 
 // Git notes receipt system
-export { GitNotesReceipts, ReceiptType } from './git-notes-receipts.js'
+export { GitNotesReceipts } from './git-notes-receipts.js'
 
 // Native JavaScript concurrency handling
 export {
@@ -28,7 +32,7 @@ export {
 
 // Existing CAS components
 export { default as Retrieval } from './retrieval.js'
-export { default as GarbageCollector, GCStrategy, CollectionPriority } from './gc.js'
+export { default as GarbageCollector } from './gc.js'
 export { default as CASManager } from './manager.js'
 
 /**
@@ -319,6 +323,108 @@ export async function createImmutableCAS(options = {}) {
   }
 
   return enhancedCAS
+}
+
+/**
+ * Backward-Compatible CAS Class
+ * Wraps the new ImmutableCAS architecture for test compatibility
+ */
+export class CAS {
+  constructor(options = {}) {
+    this._immutableCAS = null;
+    this._options = options;
+    this._initialized = false;
+  }
+
+  async init() {
+    if (!this._initialized) {
+      this._immutableCAS = await createImmutableCAS(this._options);
+      this._initialized = true;
+    }
+    return this;
+  }
+
+  // Alias for test compatibility
+  async initialize() {
+    return this.init();
+  }
+
+  // Delegate all methods to ImmutableCAS instance
+  async store(...args) {
+    await this.init();
+    return this._immutableCAS.store(...args);
+  }
+
+  async retrieve(...args) {
+    await this.init();
+    return this._immutableCAS.retrieve(...args);
+  }
+
+  async has(...args) {
+    await this.init();
+    return this._immutableCAS.has(...args);
+  }
+
+  async getHashByKey(...args) {
+    await this.init();
+    return this._immutableCAS.getHashByKey(...args);
+  }
+
+  async getAllEntries(...args) {
+    await this.init();
+    return this._immutableCAS.getAllEntries(...args);
+  }
+
+  async remove(...args) {
+    await this.init();
+    return this._immutableCAS.remove(...args);
+  }
+
+  async getStats(...args) {
+    await this.init();
+    return this._immutableCAS.getStats(...args);
+  }
+
+  async generateDiff(...args) {
+    await this.init();
+    return this._immutableCAS.generateDiff(...args);
+  }
+
+  async applyDiff(...args) {
+    await this.init();
+    return this._immutableCAS.applyDiff(...args);
+  }
+
+  async shutdown(...args) {
+    if (this._immutableCAS) {
+      return this._immutableCAS.shutdown(...args);
+    }
+  }
+
+  // Access to subsystems for advanced usage
+  get retrieval() {
+    return this._immutableCAS?.retrieval;
+  }
+
+  get gc() {
+    return this._immutableCAS?.gc;
+  }
+
+  get manager() {
+    return this._immutableCAS?.manager;
+  }
+
+  get log() {
+    return this._immutableCAS?.log;
+  }
+
+  get receipts() {
+    return this._immutableCAS?.receipts;
+  }
+
+  get concurrency() {
+    return this._immutableCAS?.concurrency;
+  }
 }
 
 // Default export

@@ -48,11 +48,13 @@ export class AppendOnlyLog {
     this.currentLogFile = join(this.options.logDir, 'operations.log')
     this.metadataFile = join(this.options.logDir, 'log-metadata.json')
 
-    // Write queue for atomic operations
+    // Write queue for atomic operations with better concurrency handling
     this.writeQueue = []
     this.isWriting = false
     this.writeBuffer = []
     this.lastFlush = Date.now()
+    this.writeMutex = Promise.resolve() // Serialization mutex
+    this.pendingWrites = new Map() // Track pending write operations
 
     // Operation tracking
     this.operationId = 0
@@ -114,30 +116,104 @@ export class AppendOnlyLog {
   }
 
   /**
-   * Append entry to log - immutable operation
+   * Append entry to log - immutable operation with improved error handling
    */
   async append(entry, signal = null) {
     this.requireInitialized()
 
-    // Create log entry with metadata
-    const logEntry = this.createLogEntry(entry)
-
-    // Add to write buffer for batching
-    this.writeBuffer.push(logEntry)
-
-    // Update statistics
-    this.updateStats(logEntry)
-
-    // Flush if buffer is full or signal is aborted
-    if (this.writeBuffer.length >= 100 || (signal && signal.aborted)) {
-      await this.flush()
+    // Check for abort signal before processing
+    if (signal && signal.aborted) {
+      throw new Error('Append operation aborted')
     }
 
-    return {
-      sequenceId: logEntry.sequenceId,
-      operationId: logEntry.operationId,
-      timestamp: logEntry.timestamp
+    try {
+      // Create log entry with metadata
+      const logEntry = this.createLogEntry(entry)
+
+      // Validate entry before adding to buffer
+      this.validateLogEntry(logEntry)
+
+      // Add to write buffer for batching
+      this.writeBuffer.push(logEntry)
+
+      // Update statistics
+      this.updateStats(logEntry)
+
+      // Auto-flush conditions with better logic
+      const shouldFlush = this.shouldTriggerFlush(signal)
+      if (shouldFlush) {
+        await this.flush()
+      }
+
+      return {
+        sequenceId: logEntry.sequenceId,
+        operationId: logEntry.operationId,
+        timestamp: logEntry.timestamp,
+        hash: logEntry.hash
+      }
+
+    } catch (error) {
+      // Log the error but don't break the append operation
+      await this.append({
+        level: LogLevel.ERROR,
+        operation: LogOperation.ERROR,
+        message: `Failed to append log entry: ${error.message}`,
+        details: { originalEntry: entry, error: error.message }
+      })
+      throw error
     }
+  }
+
+  /**
+   * Validate log entry before processing
+   */
+  validateLogEntry(logEntry) {
+    if (!logEntry.sequenceId || logEntry.sequenceId <= 0) {
+      throw new Error('Invalid sequence ID')
+    }
+
+    if (!logEntry.timestamp || logEntry.timestamp <= 0) {
+      throw new Error('Invalid timestamp')
+    }
+
+    if (!logEntry.level || !Object.values(LogLevel).includes(logEntry.level)) {
+      throw new Error(`Invalid log level: ${logEntry.level}`)
+    }
+
+    if (!logEntry.operation || !Object.values(LogOperation).includes(logEntry.operation)) {
+      throw new Error(`Invalid log operation: ${logEntry.operation}`)
+    }
+
+    // Check for excessive entry size
+    const entrySize = JSON.stringify(logEntry).length
+    if (entrySize > 1024 * 1024) { // 1MB limit
+      throw new Error(`Log entry too large: ${entrySize} bytes`)
+    }
+  }
+
+  /**
+   * Determine if flush should be triggered
+   */
+  shouldTriggerFlush(signal) {
+    // Immediate flush conditions
+    if (signal && signal.aborted) return true
+    if (this.writeBuffer.length >= 100) return true
+
+    // Time-based flush (5 seconds since last flush)
+    const timeSinceFlush = Date.now() - this.lastFlush
+    if (timeSinceFlush >= 5000 && this.writeBuffer.length > 0) return true
+
+    // Memory pressure flush
+    const bufferMemory = this.writeBuffer.length * 1000 // Rough estimate
+    if (bufferMemory > 1024 * 1024) return true // 1MB buffer
+
+    // Critical entries should flush immediately
+    const hascritical = this.writeBuffer.some(entry =>
+      entry.level === LogLevel.ERROR || entry.operation === LogOperation.ERROR
+    )
+    if (hascritical) return true
+
+    return false
   }
 
   /**
@@ -165,54 +241,128 @@ export class AppendOnlyLog {
   }
 
   /**
-   * Force flush write buffer to disk
+   * Force flush write buffer to disk with improved concurrency handling
    */
   async flush() {
-    if (this.writeBuffer.length === 0 || this.isWriting) {
-      return
-    }
-
-    this.isWriting = true
-
-    try {
-      // Prepare entries for writing
-      const entries = [...this.writeBuffer]
-      this.writeBuffer = []
-
-      // Check if log rotation is needed
-      await this.checkLogRotation()
-
-      // Write entries atomically
-      const content = entries.map(entry => JSON.stringify(entry)).join('\\n') + '\\n'
-
-      // Use atomic write with temporary file
-      const tempFile = `${this.currentLogFile}.tmp.${Date.now()}`
-
-      try {
-        await fs.appendFile(this.currentLogFile, content, 'utf8')
-
-        this.stats.totalBytes += Buffer.byteLength(content, 'utf8')
-        this.lastFlush = Date.now()
-
-      } catch (error) {
-        // If append fails, try atomic write
-        await fs.writeFile(tempFile, content, 'utf8')
-        await fs.rename(tempFile, this.currentLogFile)
+    // Use mutex to prevent concurrent flush operations
+    return this.writeMutex = this.writeMutex.then(async () => {
+      if (this.writeBuffer.length === 0) {
+        return { flushed: 0 }
       }
 
-    } finally {
-      this.isWriting = false
+      // Take snapshot of current buffer and clear it immediately
+      const entries = [...this.writeBuffer]
+      this.writeBuffer = []
+      const flushId = Date.now() + Math.random()
+
+      try {
+        // Check if log rotation is needed before writing
+        await this.checkLogRotation()
+
+        // Prepare content for writing
+        const content = entries.map(entry => JSON.stringify(entry)).join('\n') + '\n'
+        const contentBytes = Buffer.byteLength(content, 'utf8')
+
+        // Track this write operation
+        const writePromise = this.performAtomicWrite(content, flushId)
+        this.pendingWrites.set(flushId, writePromise)
+
+        // Perform the write
+        await writePromise
+
+        // Update statistics
+        this.stats.totalBytes += contentBytes
+        this.lastFlush = Date.now()
+
+        return { flushed: entries.length, bytes: contentBytes }
+
+      } catch (error) {
+        // On error, re-add entries to buffer (they weren't written)
+        this.writeBuffer.unshift(...entries)
+        throw new Error(`Log flush failed: ${error.message}`)
+      } finally {
+        // Clean up pending write tracking
+        this.pendingWrites.delete(flushId)
+      }
+    })
+  }
+
+  /**
+   * Perform atomic write operation with retries
+   */
+  async performAtomicWrite(content, flushId, retries = 3) {
+    const tempFile = `${this.currentLogFile}.tmp.${flushId}`
+
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      try {
+        // First, try direct append (most efficient)
+        await fs.appendFile(this.currentLogFile, content, 'utf8')
+        return { method: 'append', attempt }
+
+      } catch (appendError) {
+        // If append fails, use atomic write via temp file
+        try {
+          // Read existing content if file exists
+          let existingContent = ''
+          try {
+            const stat = await fs.stat(this.currentLogFile)
+            if (stat.isFile()) {
+              existingContent = await fs.readFile(this.currentLogFile, 'utf8')
+            }
+          } catch {
+            // File doesn't exist or isn't readable, start fresh
+            existingContent = ''
+          }
+
+          // Write combined content to temp file
+          const fullContent = existingContent + content
+          await fs.writeFile(tempFile, fullContent, 'utf8')
+
+          // Verify temp file was written correctly
+          const tempStat = await fs.stat(tempFile)
+          if (tempStat.size === 0) {
+            throw new Error('Temp file written with zero bytes')
+          }
+
+          // Atomic rename (this is the critical atomic operation)
+          await fs.rename(tempFile, this.currentLogFile)
+          return { method: 'atomic', attempt }
+
+        } catch (atomicError) {
+          // Clean up temp file if it exists
+          try {
+            await fs.unlink(tempFile)
+          } catch {}
+
+          // If this is the last attempt, throw the error
+          if (attempt === retries) {
+            throw new Error(
+              `Failed to write to log after ${retries} attempts. ` +
+              `Append error: ${appendError.message}. ` +
+              `Atomic error: ${atomicError.message}`
+            )
+          }
+
+          // Wait before retry with exponential backoff
+          await new Promise(resolve => setTimeout(resolve, attempt * 100))
+        }
+      }
     }
   }
 
   /**
-   * Query log entries by criteria
+   * Query log entries by criteria with better error handling and performance
    */
   async query(criteria = {}) {
     this.requireInitialized()
 
     if (!this.options.enableQuerying) {
       throw new Error('Querying disabled in log configuration')
+    }
+
+    // Ensure pending writes are flushed first
+    if (this.writeBuffer.length > 0) {
+      await this.flush()
     }
 
     const {
@@ -222,34 +372,60 @@ export class AppendOnlyLog {
       endTime,
       operationId,
       limit = 1000,
-      offset = 0
+      offset = 0,
+      sortOrder = 'desc' // newest first by default
     } = criteria
+
+    // Validate criteria
+    if (limit > 10000) {
+      throw new Error('Query limit cannot exceed 10000 entries')
+    }
+
+    if (startTime && endTime && startTime > endTime) {
+      throw new Error('Start time cannot be after end time')
+    }
 
     const entries = []
     const logFiles = await this.getLogFiles()
 
-    for (const logFile of logFiles.reverse()) { // Start with newest
+    // Sort files by modification time (newest first for desc, oldest first for asc)
+    const sortedFiles = sortOrder === 'desc' ? logFiles.reverse() : logFiles
+    let totalRead = 0
+    let totalSkipped = 0
+
+    for (const logFile of sortedFiles) {
       try {
+        // Check file accessibility first
+        await fs.access(logFile)
+
         const content = await fs.readFile(logFile, 'utf8')
-        const lines = content.split('\\n').filter(line => line.trim())
+        const lines = content.split('\n').filter(line => line.trim())
 
         for (const line of lines) {
+          totalRead++
+
           try {
             const entry = JSON.parse(line)
 
-            // Apply filters
-            if (operation && entry.operation !== operation) continue
-            if (level && entry.level !== level) continue
-            if (startTime && entry.timestamp < startTime) continue
-            if (endTime && entry.timestamp > endTime) continue
-            if (operationId && entry.operationId !== operationId) continue
+            // Validate entry integrity
+            if (!this.validateEntryIntegrity(entry)) {
+              totalSkipped++
+              continue
+            }
+
+            // Apply filters with short-circuit evaluation
+            if (!this.matchesCriteria(entry, criteria)) {
+              totalSkipped++
+              continue
+            }
 
             entries.push(entry)
 
-            // Apply limit
+            // Apply limit with offset
             if (entries.length >= (limit + offset)) break
-          } catch (error) {
-            console.warn(`Invalid log entry: ${line}`)
+          } catch (parseError) {
+            console.warn(`Invalid log entry in ${logFile}: ${line.substring(0, 100)}...`)
+            totalSkipped++
           }
         }
 
@@ -259,8 +435,53 @@ export class AppendOnlyLog {
       }
     }
 
-    // Apply offset and return
-    return entries.slice(offset, offset + limit)
+    // Sort entries by sequence ID for consistent ordering
+    entries.sort((a, b) => {
+      return sortOrder === 'desc' ? b.sequenceId - a.sequenceId : a.sequenceId - b.sequenceId
+    })
+
+    const result = entries.slice(offset, offset + limit)
+
+    return {
+      entries: result,
+      totalFound: entries.length,
+      totalRead,
+      totalSkipped,
+      hasMore: entries.length > (offset + limit)
+    }
+  }
+
+  /**
+   * Validate entry integrity
+   */
+  validateEntryIntegrity(entry) {
+    // Check required fields
+    if (!entry.sequenceId || !entry.timestamp || !entry.level || !entry.operation) {
+      return false
+    }
+
+    // Verify hash if present
+    if (entry.hash) {
+      const expectedHash = this.hashLogEntry(entry)
+      return entry.hash === expectedHash
+    }
+
+    return true
+  }
+
+  /**
+   * Check if entry matches query criteria
+   */
+  matchesCriteria(entry, criteria) {
+    const { operation, level, startTime, endTime, operationId } = criteria
+
+    if (operation && entry.operation !== operation) return false
+    if (level && entry.level !== level) return false
+    if (startTime && entry.timestamp < startTime) return false
+    if (endTime && entry.timestamp > endTime) return false
+    if (operationId && entry.operationId !== operationId) return false
+
+    return true
   }
 
   /**
@@ -447,7 +668,25 @@ export class AppendOnlyLog {
       const metadata = JSON.parse(content)
 
       this.logSequence = metadata.lastSequence || 0
-      this.stats = { ...this.stats, ...metadata.stats }
+
+      // Carefully merge stats while preserving Map types
+      if (metadata.stats) {
+        this.stats = {
+          ...this.stats,
+          ...metadata.stats,
+          // Ensure Maps are properly reconstructed from JSON
+          operationCounts: metadata.stats.operationCounts ?
+            (Array.isArray(metadata.stats.operationCounts) ?
+              new Map(metadata.stats.operationCounts) :
+              new Map(Object.entries(metadata.stats.operationCounts))) :
+            new Map(),
+          errorCounts: metadata.stats.errorCounts ?
+            (Array.isArray(metadata.stats.errorCounts) ?
+              new Map(metadata.stats.errorCounts) :
+              new Map(Object.entries(metadata.stats.errorCounts))) :
+            new Map()
+        }
+      }
     } catch (error) {
       // File doesn't exist or is corrupt - start fresh
       this.logSequence = 0
@@ -459,10 +698,29 @@ export class AppendOnlyLog {
       lastSequence: this.logSequence,
       lastUpdate: Date.now(),
       currentLogFile: this.currentLogFile,
-      stats: this.stats
+      stats: {
+        ...this.stats,
+        // Convert Maps to objects for JSON serialization
+        operationCounts: Object.fromEntries(this.stats.operationCounts),
+        errorCounts: Object.fromEntries(this.stats.errorCounts)
+      },
+      options: this.options,
+      version: '1.0.0'
     }
 
-    await fs.writeFile(this.metadataFile, JSON.stringify(metadata, null, 2), 'utf8')
+    // Use atomic write for metadata
+    const tempMetadataFile = `${this.metadataFile}.tmp.${Date.now()}`
+
+    try {
+      await fs.writeFile(tempMetadataFile, JSON.stringify(metadata, null, 2), 'utf8')
+      await fs.rename(tempMetadataFile, this.metadataFile)
+    } catch (error) {
+      // Clean up temp file on error
+      try {
+        await fs.unlink(tempMetadataFile)
+      } catch {}
+      throw new Error(`Failed to save metadata: ${error.message}`)
+    }
   }
 
   async initializeLogFile() {
@@ -558,39 +816,75 @@ export class AppendOnlyLog {
   }
 
   /**
-   * Shutdown log system
+   * Shutdown log system with proper cleanup
    */
-  async shutdown() {
-    if (!this.initialized) return
+  async shutdown(gracefulTimeout = 30000) {
+    if (!this.initialized) return { shutdown: 'already_shutdown' }
 
-    // Stop auto-flush timer
-    if (this.flushTimer) {
-      clearInterval(this.flushTimer)
-      this.flushTimer = null
-    }
+    const shutdownStart = Date.now()
 
-    // Final flush
-    await this.flush()
+    try {
+      // Stop accepting new entries
+      this.initialized = false
 
-    // Save metadata
-    await this.saveMetadata()
+      // Stop auto-flush timer
+      if (this.flushTimer) {
+        clearInterval(this.flushTimer)
+        this.flushTimer = null
+      }
 
-    // Log shutdown
-    await this.append({
-      level: LogLevel.SYSTEM,
-      operation: LogOperation.SYSTEM,
-      message: 'Append-only log shutdown',
-      details: {
+      // Wait for pending writes to complete
+      const pendingWrites = Array.from(this.pendingWrites.values())
+      if (pendingWrites.length > 0) {
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Pending writes timeout')), gracefulTimeout)
+        )
+
+        await Promise.race([
+          Promise.all(pendingWrites),
+          timeoutPromise
+        ])
+      }
+
+      // Final flush of any remaining entries
+      await this.flush()
+
+      // Save metadata with shutdown timestamp
+      await this.saveMetadata()
+
+      const shutdownStats = {
         totalEntries: this.stats.totalEntries,
         totalBytes: this.stats.totalBytes,
-        uptime: Date.now() - this.stats.startTime
+        uptime: Date.now() - this.stats.startTime,
+        shutdownDuration: Date.now() - shutdownStart
       }
-    })
 
-    // Final flush after shutdown log
-    await this.flush()
+      // Re-enable briefly to log shutdown (if graceful)
+      if (Date.now() - shutdownStart < gracefulTimeout) {
+        this.initialized = true
+        await this.append({
+          level: LogLevel.SYSTEM,
+          operation: LogOperation.SYSTEM,
+          message: 'Append-only log shutdown completed',
+          details: shutdownStats
+        })
 
-    this.initialized = false
+        // Final flush after shutdown log
+        await this.flush()
+        this.initialized = false
+      }
+
+      return { shutdown: 'completed', stats: shutdownStats }
+
+    } catch (error) {
+      // Force shutdown even if cleanup fails
+      this.initialized = false
+      return {
+        shutdown: 'forced',
+        error: error.message,
+        duration: Date.now() - shutdownStart
+      }
+    }
   }
 }
 

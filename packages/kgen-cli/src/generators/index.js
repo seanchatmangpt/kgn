@@ -35,7 +35,7 @@ export class GeneratorManager {
     this.discovery = new GeneratorDiscovery(this.config);
     this.selection = new GeneratorSelection(this.config);
     this.execution = new GeneratorExecution(this.config);
-    this.help = new GeneratorHelp(this.config);
+    this.helpManager = new GeneratorHelp(this.config);
   }
 
   /**
@@ -71,9 +71,9 @@ export class GeneratorManager {
    */
   async help(generatorName = null, options = {}) {
     if (generatorName) {
-      return await this.help.getGeneratorHelp(generatorName, { ...this.config, ...options });
+      return await this.helpManager.getGeneratorHelp(generatorName, { ...this.config, ...options });
     } else {
-      return await this.help.getGeneralHelp({ ...this.config, ...options });
+      return await this.helpManager.getGeneralHelp({ ...this.config, ...options });
     }
   }
 
@@ -81,14 +81,14 @@ export class GeneratorManager {
    * Search help content
    */
   async searchHelp(query, options = {}) {
-    return await this.help.searchHelp(query, { ...this.config, ...options });
+    return await this.helpManager.searchHelp(query, { ...this.config, ...options });
   }
 
   /**
    * Get contextual recommendations
    */
   async getContextualHelp(options = {}) {
-    return await this.help.getContextualHelp({ ...this.config, ...options });
+    return await this.helpManager.getContextualHelp({ ...this.config, ...options });
   }
 
   /**

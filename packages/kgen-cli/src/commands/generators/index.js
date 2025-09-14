@@ -81,9 +81,10 @@ export default defineCommand({
         }
       },
       async run({ args, parent }) {
+        const parentArgs = parent?.args || {};
         const manager = new GeneratorManager({
-          templatesDir: parent.args.templatesDir,
-          verbose: parent.args.verbose
+          templatesDir: parentArgs.templatesDir || "./templates",
+          verbose: parentArgs.verbose || false
         });
 
         const result = await manager.discover({
@@ -92,10 +93,10 @@ export default defineCommand({
           capability: args.capability,
           maxComplexity: args.maxComplexity,
           verifyIntegrity: args.verifyIntegrity,
-          verbose: parent.args.verbose
+          verbose: parentArgs.verbose || false
         });
 
-        if (parent.args.format === 'json') {
+        if ((parentArgs.format || "json") === "json") {
           console.log(JSON.stringify(result, null, 2));
         } else {
           // Table format output
@@ -163,9 +164,10 @@ export default defineCommand({
         }
       },
       async run({ args, parent }) {
+        const parentArgs = parent?.args || {};
         const manager = new GeneratorManager({
-          templatesDir: parent.args.templatesDir,
-          verbose: parent.args.verbose
+          templatesDir: parentArgs.templatesDir || "./templates",
+          verbose: parentArgs.verbose || false
         });
 
         const result = await manager.list({
@@ -178,7 +180,7 @@ export default defineCommand({
           offset: args.offset
         });
 
-        if (parent.args.format === 'json') {
+        if ((parentArgs.format || "json") === "json") {
           console.log(JSON.stringify(result, null, 2));
         } else if (args.minimal && result.success) {
           // Minimal output - just names
@@ -251,9 +253,10 @@ export default defineCommand({
         }
       },
       async run({ args, parent }) {
+        const parentArgs = parent?.args || {};
         const manager = new GeneratorManager({
-          templatesDir: parent.args.templatesDir,
-          verbose: parent.args.verbose
+          templatesDir: parentArgs.templatesDir || "./templates",
+          verbose: parentArgs.verbose || false
         });
 
         let criteria = args.generator;
@@ -351,9 +354,10 @@ export default defineCommand({
         }
       },
       async run({ args, parent }) {
+        const parentArgs = parent?.args || {};
         const manager = new GeneratorManager({
-          templatesDir: parent.args.templatesDir,
-          verbose: parent.args.verbose,
+          templatesDir: parentArgs.templatesDir || "./templates",
+          verbose: parentArgs.verbose || false,
           deterministic: args.deterministic,
           atomic: args.atomic
         });
@@ -440,9 +444,10 @@ export default defineCommand({
         }
       },
       async run({ args, parent }) {
+        const parentArgs = parent?.args || {};
         const manager = new GeneratorManager({
-          templatesDir: parent.args.templatesDir,
-          verbose: parent.args.verbose
+          templatesDir: parentArgs.templatesDir || "./templates",
+          verbose: parentArgs.verbose || false
         });
 
         let result;
@@ -471,7 +476,7 @@ export default defineCommand({
             interactive: args.interactive,
             focus: args.focus,
             examples: args.examples,
-            verbose: parent.args.verbose
+            verbose: parentArgs.verbose || false
           });
         }
 

@@ -424,6 +424,7 @@ export const pick = (obj, ...keys) => {
 export const dataFilters = {
   json,
   parseJson,
+  defaultValue,
   default: defaultValue,
   typeOf,
   isEmpty,

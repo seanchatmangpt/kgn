@@ -137,6 +137,7 @@ export class KGenParser {
    */
   extractVariables(content) {
     const variables = new Set();
+    const optionalVariables = new Set();
     let match;
 
     // Reset regex state
@@ -146,15 +147,30 @@ export class KGenParser {
       const variableExpr = match[1].trim();
 
       // Handle filtered variables: {{ variable | filter }}
-      const [variableName] = variableExpr.split('|')[0].trim().split('.');
+      const parts = variableExpr.split('|');
+      const [variableName] = parts[0].trim().split('.');
 
       // Skip loop variables and built-ins
       if (!this.isBuiltinVariable(variableName)) {
         variables.add(variableName);
+
+        // Check if variable has default filter (makes it optional)
+        if (parts.length > 1) {
+          const filters = parts.slice(1);
+          for (const filterExpr of filters) {
+            const filterName = filterExpr.trim().split(/[\s(]/)[0];
+            if (filterName === 'default') {
+              optionalVariables.add(variableName);
+              break;
+            }
+          }
+        }
       }
     }
 
-    return Array.from(variables);
+    // Return only required variables (excluding optional ones)
+    const required = Array.from(variables).filter(v => !optionalVariables.has(v));
+    return required;
   }
 
   /**

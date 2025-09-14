@@ -3,7 +3,7 @@
  * Validates all implemented filters for compatibility and deterministic behavior
  */
 
-const { createCustomFilters } = require('../src/filters/index.js');
+import { createCustomFilters } from '../src/filters/index.js';
 
 describe('KGEN Filters', () => {
   let filters;

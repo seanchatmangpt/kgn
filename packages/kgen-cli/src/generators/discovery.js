@@ -422,15 +422,17 @@ export class GeneratorDiscovery {
       metadata.variables = await this._extractVariablesFromTemplates(templateFiles);
     }
 
+    const templates = await Promise.all(templateFiles.map(async f => ({
+      name: relative(generatorPath, f),
+      path: f,
+      size: (await stat(f)).size
+    })));
+
     return {
       ...metadata,
       path: generatorPath,
       relativePath: relative(process.cwd(), generatorPath),
-      templates: templateFiles.map(f => ({
-        name: relative(generatorPath, f),
-        path: f,
-        size: (await stat(f)).size
-      })),
+      templates,
       contentHash,
       lastModified: stats.mtime.toISOString(),
       size: await this._calculateDirectorySize(generatorPath),

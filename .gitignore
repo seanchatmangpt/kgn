@@ -80,3 +80,32 @@ claude-flow
 claude-flow.bat
 claude-flow.ps1
 hive-mind-prompt-*.txt
+
+# KGen specific generated files and directories
+cas-logs/
+cas-storage/
+memory/shared/
+memory/*.json
+!memory/README.md
+
+# Performance and benchmark files
+performance-benchmarker-summary.md
+*-performance-*.json
+*-benchmark-*.json
+*-optimization-*.md
+*-analysis-*.json
+
+
+
+
+
+
+# Generated configuration files
+packages/kgen-templates/eslint.config.js
+
+# Vendors directory (if not needed in version control)
+vendors/
+
+
+
+

@@ -368,12 +368,23 @@ export const max = (arr) => {
 };
 
 /**
- * Sum all numeric values in array
+ * Sum all numeric values in array, optionally by property
  * @param {any} arr - Input array
+ * @param {string} key - Optional property key to sum by
  * @returns {number} Sum of values
  */
-export const sum = (arr) => {
+export const sum = (arr, key = null) => {
   if (!Array.isArray(arr)) return 0;
+
+  if (key) {
+    // Sum by property
+    return arr
+      .map(item => item && typeof item === 'object' ? item[key] : 0)
+      .filter(x => typeof x === 'number' && !isNaN(x))
+      .reduce((sum, val) => sum + val, 0);
+  }
+
+  // Sum numeric values directly
   return arr
     .filter(x => typeof x === 'number' && !isNaN(x))
     .reduce((sum, val) => sum + val, 0);
@@ -404,6 +415,7 @@ export const arrayFilters = {
   filterBy,
   groupBy,
   mapBy,
+  map: mapBy, // Alias for compatibility
   sortBy,
   chunk,
   flatten,

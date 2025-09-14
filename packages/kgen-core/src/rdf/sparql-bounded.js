@@ -576,17 +576,51 @@ export class BoundedSPARQLEngine {
    */
   execute(queryString, schema = null) {
     const startTime = performance.now();
-    
+
+    // Enforce query bounds at execution time
+    if (schema && schema.maxExecutionTime) {
+      const timeoutId = setTimeout(() => {
+        throw new Error(`Query execution timeout after ${schema.maxExecutionTime}ms`);
+      }, schema.maxExecutionTime);
+
+      try {
+        const compiled = this.compileQuery(queryString, schema);
+        const results = this.executeCompiledQuery(compiled);
+
+        clearTimeout(timeoutId);
+        const executionTime = performance.now() - startTime;
+
+        return {
+          results,
+          executionTime,
+          compileTime: compiled.compileTime,
+          totalTime: executionTime + compiled.compileTime,
+          bounded: true,
+          constraints: {
+            maxPathLength: this.maxPathLength,
+            maxExecutionTime: schema.maxExecutionTime
+          }
+        };
+      } catch (error) {
+        clearTimeout(timeoutId);
+        throw error;
+      }
+    }
+
     const compiled = this.compileQuery(queryString, schema);
     const results = this.executeCompiledQuery(compiled);
-    
+
     const executionTime = performance.now() - startTime;
-    
+
     return {
       results,
       executionTime,
       compileTime: compiled.compileTime,
-      totalTime: executionTime + compiled.compileTime
+      totalTime: executionTime + compiled.compileTime,
+      bounded: true,
+      constraints: {
+        maxPathLength: this.maxPathLength
+      }
     };
   }
 
@@ -705,16 +739,501 @@ export class BoundedSPARQLEngine {
   }
 
   /**
-   * Get performance metrics
+   * Execute bounded query with enhanced resource limits and monitoring
    */
-  getMetrics() {
+  async executeBounded(queryString, options = {}) {
+    const {
+      maxResults = 10000,
+      maxExecutionTime = 5000,
+      maxMemoryUsage = 100 * 1024 * 1024, // 100MB
+      enableTimeouts = true,
+      enableProgressCallback = false,
+      progressCallback = null,
+      enableQueryOptimization = true,
+      maxQueryComplexity = 100
+    } = options;
+
+    // Validate query complexity before execution
+    if (enableQueryOptimization) {
+      const complexity = this.analyzeQueryComplexity(queryString);
+      if (complexity.score > maxQueryComplexity) {
+        throw new Error(
+          `Query complexity too high: ${complexity.score} (max: ${maxQueryComplexity}). ` +
+          `Complexity factors: ${JSON.stringify(complexity.factors)}`
+        );
+      }
+    }
+
+    const executionId = `exec_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const startTime = performance.now();
+    const startMemory = process.memoryUsage().heapUsed;
+
+    // Enhanced resource monitoring
+    const resourceMonitor = {
+      timeoutId: null,
+      memoryCheckInterval: null,
+      progressInterval: null
+    };
+
+    // Set up timeout with more precise timing
+    if (enableTimeouts && maxExecutionTime > 0) {
+      resourceMonitor.timeoutId = setTimeout(() => {
+        const error = new Error(
+          `Query execution timeout after ${maxExecutionTime}ms (ID: ${executionId})`
+        );
+        error.type = 'EXECUTION_TIMEOUT';
+        error.executionId = executionId;
+        throw error;
+      }, maxExecutionTime);
+    }
+
+    // Set up memory monitoring
+    let memoryExceeded = false;
+    if (maxMemoryUsage > 0) {
+      resourceMonitor.memoryCheckInterval = setInterval(() => {
+        const currentMemory = process.memoryUsage().heapUsed;
+        const memoryUsed = currentMemory - startMemory;
+
+        if (memoryUsed > maxMemoryUsage && !memoryExceeded) {
+          memoryExceeded = true;
+          const error = new Error(
+            `Query exceeded memory limit: ${this.formatBytes(memoryUsed)} ` +
+            `(max: ${this.formatBytes(maxMemoryUsage)}, ID: ${executionId})`
+          );
+          error.type = 'MEMORY_EXCEEDED';
+          error.executionId = executionId;
+          error.memoryUsed = memoryUsed;
+          error.memoryLimit = maxMemoryUsage;
+          throw error;
+        }
+      }, 100); // Check every 100ms
+    }
+
+    // Set up progress monitoring
+    if (enableProgressCallback && typeof progressCallback === 'function') {
+      resourceMonitor.progressInterval = setInterval(() => {
+        const elapsedTime = performance.now() - startTime;
+        const currentMemory = process.memoryUsage().heapUsed - startMemory;
+
+        progressCallback({
+          executionId,
+          elapsedTime,
+          memoryUsed: currentMemory,
+          phase: 'executing',
+          progress: Math.min((elapsedTime / maxExecutionTime) * 100, 99)
+        });
+      }, 250); // Progress updates every 250ms
+    }
+
+    try {
+      const schema = {
+        maxPathLength: this.maxPathLength,
+        maxExecutionTime,
+        maxResults,
+        executionId,
+        enableOptimizations: enableQueryOptimization
+      };
+
+      // Execute with enhanced error context
+      let result;
+      try {
+        result = this.execute(queryString, schema);
+      } catch (executionError) {
+        // Enhance execution errors with context
+        const enhancedError = new Error(
+          `Query execution failed (ID: ${executionId}): ${executionError.message}`
+        );
+        enhancedError.type = executionError.type || 'EXECUTION_ERROR';
+        enhancedError.executionId = executionId;
+        enhancedError.originalError = executionError;
+        enhancedError.queryString = queryString.substring(0, 200) + (queryString.length > 200 ? '...' : '');
+        throw enhancedError;
+      }
+
+      // Enhanced result processing
+      const executionTime = performance.now() - startTime;
+      const memoryUsed = process.memoryUsage().heapUsed - startMemory;
+      let resultCount = 0;
+
+      // Apply result limits with detailed tracking
+      if (result.results) {
+        if (result.results.bindings && Array.isArray(result.results.bindings)) {
+          const originalCount = result.results.bindings.length;
+          result.results.bindings = result.results.bindings.slice(0, maxResults);
+          resultCount = result.results.bindings.length;
+
+          if (originalCount > maxResults) {
+            result.truncated = {
+              original: originalCount,
+              returned: resultCount,
+              truncated: originalCount - resultCount
+            };
+          }
+        } else if (result.results.triples && Array.isArray(result.results.triples)) {
+          const originalCount = result.results.triples.length;
+          result.results.triples = result.results.triples.slice(0, maxResults);
+          resultCount = result.results.triples.length;
+
+          if (originalCount > maxResults) {
+            result.truncated = {
+              original: originalCount,
+              returned: resultCount,
+              truncated: originalCount - resultCount
+            };
+          }
+        }
+      }
+
+      // Enhanced resource usage reporting
+      result.resourceUsage = {
+        executionId,
+        memoryUsed,
+        memoryUsedFormatted: this.formatBytes(memoryUsed),
+        executionTime,
+        resultCount,
+        memoryEfficiency: maxMemoryUsage > 0 ? (memoryUsed / maxMemoryUsage) * 100 : 0,
+        timeEfficiency: maxExecutionTime > 0 ? (executionTime / maxExecutionTime) * 100 : 0,
+        bounded: true,
+        constraints: {
+          maxResults,
+          maxExecutionTime,
+          maxMemoryUsage,
+          maxPathLength: this.maxPathLength
+        }
+      };
+
+      // Performance classification
+      result.performance = this.classifyPerformance({
+        executionTime,
+        memoryUsed,
+        resultCount,
+        maxExecutionTime,
+        maxMemoryUsage
+      });
+
+      // Final progress callback
+      if (enableProgressCallback && typeof progressCallback === 'function') {
+        progressCallback({
+          executionId,
+          elapsedTime: executionTime,
+          memoryUsed,
+          phase: 'completed',
+          progress: 100,
+          resultCount
+        });
+      }
+
+      return result;
+
+    } finally {
+      // Clean up all monitoring intervals and timeouts
+      if (resourceMonitor.timeoutId) {
+        clearTimeout(resourceMonitor.timeoutId);
+      }
+      if (resourceMonitor.memoryCheckInterval) {
+        clearInterval(resourceMonitor.memoryCheckInterval);
+      }
+      if (resourceMonitor.progressInterval) {
+        clearInterval(resourceMonitor.progressInterval);
+      }
+    }
+  }
+
+  /**
+   * Analyze query complexity before execution
+   */
+  analyzeQueryComplexity(queryString) {
+    const factors = {
+      length: queryString.length,
+      triplePatterns: (queryString.match(/\?\w+\s+\?\w+\s+\?\w+/g) || []).length,
+      optionalClauses: (queryString.match(/OPTIONAL\s*\{/gi) || []).length,
+      unionClauses: (queryString.match(/UNION\s*\{/gi) || []).length,
+      filterClauses: (queryString.match(/FILTER\s*\(/gi) || []).length,
+      nestedQueries: (queryString.match(/SELECT.*FROM.*WHERE/gi) || []).length,
+      regexFilters: (queryString.match(/regex\s*\(/gi) || []).length,
+      variables: new Set((queryString.match(/\?\w+/g) || [])).size
+    };
+
+    // Calculate complexity score (weighted)
+    const score =
+      factors.length * 0.001 +
+      factors.triplePatterns * 5 +
+      factors.optionalClauses * 10 +
+      factors.unionClauses * 15 +
+      factors.filterClauses * 8 +
+      factors.nestedQueries * 25 +
+      factors.regexFilters * 12 +
+      factors.variables * 2;
+
+    return { score: Math.round(score), factors };
+  }
+
+  /**
+   * Classify query performance
+   */
+  classifyPerformance({ executionTime, memoryUsed, resultCount, maxExecutionTime, maxMemoryUsage }) {
+    const timeRatio = maxExecutionTime > 0 ? executionTime / maxExecutionTime : 0;
+    const memoryRatio = maxMemoryUsage > 0 ? memoryUsed / maxMemoryUsage : 0;
+
+    let performanceClass = 'excellent';
+    let score = 100;
+
+    // Time performance impact
+    if (timeRatio > 0.8) {
+      performanceClass = 'poor';
+      score -= 40;
+    } else if (timeRatio > 0.6) {
+      performanceClass = 'fair';
+      score -= 25;
+    } else if (timeRatio > 0.4) {
+      performanceClass = 'good';
+      score -= 15;
+    }
+
+    // Memory performance impact
+    if (memoryRatio > 0.8) {
+      performanceClass = 'poor';
+      score -= 30;
+    } else if (memoryRatio > 0.6) {
+      if (performanceClass !== 'poor') performanceClass = 'fair';
+      score -= 20;
+    } else if (memoryRatio > 0.4) {
+      if (performanceClass === 'excellent') performanceClass = 'good';
+      score -= 10;
+    }
+
     return {
-      compiledQueries: this.compiled.size,
-      tripleCount: this.tripleBitset.triples.size,
-      maxPathLength: this.maxPathLength,
-      indexedPaths: this.loudsIndex.pathCache.size
+      class: performanceClass,
+      score: Math.max(0, score),
+      metrics: {
+        timeEfficiency: Math.round((1 - timeRatio) * 100),
+        memoryEfficiency: Math.round((1 - memoryRatio) * 100),
+        resultsPerMs: resultCount > 0 && executionTime > 0 ? Math.round(resultCount / executionTime) : 0
+      }
     };
   }
+
+  /**
+   * Format bytes to human readable format
+   */
+  formatBytes(bytes) {
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    if (bytes === 0) return '0 Bytes';
+    const i = Math.floor(Math.log(bytes) / Math.log(1024));
+    return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+  }
+
+  /**
+   * Get comprehensive performance metrics
+   */
+  getMetrics() {
+    const memUsage = process.memoryUsage();
+    const compiledQueries = this.compiled.size;
+    const tripleCount = this.tripleBitset.triples.size;
+
+    // Calculate additional metrics
+    const avgCompileTime = compiledQueries > 0 ?
+      Array.from(this.compiled.values())
+        .reduce((sum, query) => sum + query.compileTime, 0) / compiledQueries : 0;
+
+    // Index efficiency metrics
+    const subjectIndexSize = this.tripleBitset.subjectIndex.size;
+    const predicateIndexSize = this.tripleBitset.predicateIndex.size;
+    const objectIndexSize = this.tripleBitset.objectIndex.size;
+
+    const indexEfficiency = tripleCount > 0 ? {
+      subjectCoverage: (subjectIndexSize / tripleCount) * 100,
+      predicateCoverage: (predicateIndexSize / tripleCount) * 100,
+      objectCoverage: (objectIndexSize / tripleCount) * 100
+    } : { subjectCoverage: 0, predicateCoverage: 0, objectCoverage: 0 };
+
+    return {
+      // Core metrics
+      compiledQueries,
+      tripleCount,
+      maxPathLength: this.maxPathLength,
+      indexedPaths: this.loudsIndex.pathCache.size,
+
+      // Performance metrics
+      averageCompileTime: Math.round(avgCompileTime * 100) / 100,
+      cacheHitRate: compiledQueries > 0 ?
+        ((compiledQueries - Array.from(this.compiled.values()).length) / compiledQueries) * 100 : 0,
+
+      // Index metrics
+      indexMetrics: {
+        subjectIndexSize,
+        predicateIndexSize,
+        objectIndexSize,
+        totalIndexEntries: subjectIndexSize + predicateIndexSize + objectIndexSize,
+        efficiency: indexEfficiency
+      },
+
+      // Memory usage (formatted)
+      memoryUsage: {
+        raw: memUsage,
+        formatted: {
+          heapUsed: this.formatBytes(memUsage.heapUsed),
+          heapTotal: this.formatBytes(memUsage.heapTotal),
+          external: this.formatBytes(memUsage.external),
+          rss: this.formatBytes(memUsage.rss)
+        },
+        estimated: {
+          compiledQueries: this.formatBytes(compiledQueries * 1024), // ~1KB per query
+          triples: this.formatBytes(tripleCount * 200), // ~200 bytes per triple
+          indexes: this.formatBytes((subjectIndexSize + predicateIndexSize + objectIndexSize) * 100) // ~100 bytes per index entry
+        }
+      },
+
+      // System health
+      health: {
+        status: this.getSystemHealth(),
+        uptime: process.uptime(),
+        nodeVersion: process.version
+      },
+
+      // Optimization opportunities
+      optimizations: this.suggestOptimizations()
+    };
+  }
+
+  /**
+   * Get system health status
+   */
+  getSystemHealth() {
+    const memUsage = process.memoryUsage();
+    const heapUsagePercent = (memUsage.heapUsed / memUsage.heapTotal) * 100;
+
+    if (heapUsagePercent > 90) {
+      return 'critical';
+    } else if (heapUsagePercent > 75) {
+      return 'warning';
+    } else if (heapUsagePercent > 50) {
+      return 'fair';
+    } else {
+      return 'good';
+    }
+  }
+
+  /**
+   * Suggest optimization opportunities
+   */
+  suggestOptimizations() {
+    const suggestions = [];
+    const tripleCount = this.tripleBitset.triples.size;
+    const compiledQueries = this.compiled.size;
+    const pathCacheSize = this.loudsIndex.pathCache.size;
+
+    // Large dataset optimizations
+    if (tripleCount > 100000) {
+      suggestions.push({
+        type: 'indexing',
+        message: 'Consider implementing bloom filters for large datasets',
+        impact: 'high'
+      });
+    }
+
+    // Query cache optimizations
+    if (compiledQueries > 1000) {
+      suggestions.push({
+        type: 'caching',
+        message: 'Query cache is large, consider implementing LRU eviction',
+        impact: 'medium'
+      });
+    }
+
+    // Path length optimizations
+    if (this.maxPathLength > 5) {
+      suggestions.push({
+        type: 'complexity',
+        message: 'High max path length may impact performance, consider reducing',
+        impact: 'medium'
+      });
+    }
+
+    // Memory optimizations
+    const memUsage = process.memoryUsage();
+    if (memUsage.heapUsed > 500 * 1024 * 1024) { // 500MB
+      suggestions.push({
+        type: 'memory',
+        message: 'High memory usage detected, consider implementing streaming processing',
+        impact: 'high'
+      });
+    }
+
+    return suggestions;
+  }
+
+  /**
+   * Clear compiled query cache
+   */
+  clearCache() {
+    this.compiled.clear();
+    return { cleared: true };
+  }
+}
+
+/**
+ * Create a bounded SPARQL triple store with resource limits
+ */
+export function createBoundedTripleStore(options = {}) {
+  const engine = new BoundedSPARQLEngine(options);
+
+  return {
+    // Core triple store operations
+    async addTriple(subject, predicate, object) {
+      const triple = {
+        subject: { value: subject },
+        predicate: { value: predicate },
+        object: { value: object }
+      };
+      engine.loadTriples([triple]);
+      return true;
+    },
+
+    async query(sparqlQuery, options = {}) {
+      return engine.executeBounded(sparqlQuery, options);
+    },
+
+    async size() {
+      return engine.tripleBitset.triples.size;
+    },
+
+    async clear() {
+      engine.tripleBitset = new TripleBitset();
+      engine.loudsIndex = new LOUDSPathIndex(engine.maxPathLength);
+      engine.clearCache();
+      return true;
+    },
+
+    // Store interface compliance
+    store: {
+      async add(s, p, o) {
+        return this.addTriple(s, p, o);
+      },
+      async query(sparql) {
+        return this.query(sparql);
+      },
+      async size() {
+        return engine.tripleBitset.triples.size;
+      },
+      async clear() {
+        return this.clear();
+      },
+      async addNamespace(prefix, uri) {
+        engine.parser.prefixes.set(prefix, uri);
+      },
+      async getNamespace(prefix) {
+        return engine.parser.prefixes.get(prefix) || null;
+      }
+    },
+
+    // Performance and metrics
+    getMetrics: () => engine.getMetrics(),
+    clearCache: () => engine.clearCache(),
+
+    // Bounded execution
+    executeBounded: (query, options) => engine.executeBounded(query, options)
+  };
 }
 
 export default BoundedSPARQLEngine;

@@ -80,67 +80,286 @@ export class GitNotesReceipts {
   }
 
   /**
-   * Store operation receipt in Git notes
+   * Store operation receipt in Git notes with improved error handling
    */
   async storeReceipt(operation, signal = null) {
     this.requireInitialized()
 
-    // Create receipt
-    const receipt = this.createReceipt(operation)
+    // Check abort signal
+    if (signal && signal.aborted) {
+      throw new Error('Receipt storage operation aborted')
+    }
 
-    // Get current HEAD commit
-    const commitHash = await this.getCurrentCommit()
+    let receipt, commitHash, receiptHash
 
-    // Store receipt as Git note
-    const receiptHash = await this.storeGitNote(commitHash, receipt)
+    try {
+      // Create receipt with validation
+      receipt = this.createReceipt(operation)
+      this.validateReceipt(receipt)
 
-    // Update statistics
-    this.stats.totalReceipts++
-    this.receiptCache.set(commitHash, receiptHash)
+      // Get current HEAD commit with retry logic
+      commitHash = await this.getCurrentCommitWithRetry()
 
-    return {
-      receiptId: receipt.receiptId,
-      commitHash,
-      receiptHash,
-      timestamp: receipt.timestamp
+      // Check if receipt already exists for this commit
+      const existingReceipt = await this.getReceipt(commitHash)
+      if (existingReceipt && existingReceipt.operation === operation.operation) {
+        return {
+          receiptId: existingReceipt.receiptId,
+          commitHash,
+          receiptHash: this.generateReceiptHash(existingReceipt),
+          timestamp: existingReceipt.timestamp,
+          duplicate: true
+        }
+      }
+
+      // Store receipt as Git note with retry logic
+      receiptHash = await this.storeGitNoteWithRetry(commitHash, receipt)
+
+      // Update statistics atomically
+      this.stats.totalReceipts++
+      this.receiptCache.set(commitHash, receiptHash)
+
+      return {
+        receiptId: receipt.receiptId,
+        commitHash,
+        receiptHash,
+        timestamp: receipt.timestamp,
+        duplicate: false
+      }
+
+    } catch (error) {
+      // Enhanced error reporting
+      const context = {
+        operation: operation?.operation,
+        receiptId: receipt?.receiptId,
+        commitHash,
+        errorType: error.constructor.name
+      }
+
+      throw new Error(`Failed to store receipt: ${error.message}. Context: ${JSON.stringify(context)}`)
     }
   }
 
   /**
-   * Retrieve receipt by commit hash
+   * Validate receipt before storage
+   */
+  validateReceipt(receipt) {
+    if (!receipt.receiptId) {
+      throw new Error('Receipt missing receiptId')
+    }
+
+    if (!receipt.timestamp || receipt.timestamp <= 0) {
+      throw new Error('Receipt missing valid timestamp')
+    }
+
+    if (!receipt.receiptType || !Object.values(ReceiptType).includes(receipt.receiptType)) {
+      throw new Error(`Invalid receipt type: ${receipt.receiptType}`)
+    }
+
+    if (!receipt.operation) {
+      throw new Error('Receipt missing operation')
+    }
+
+    // Check receipt size
+    const receiptSize = JSON.stringify(receipt).length
+    if (receiptSize > this.options.maxReceiptSize) {
+      throw new Error(`Receipt too large: ${receiptSize} bytes (max: ${this.options.maxReceiptSize})`)
+    }
+  }
+
+  /**
+   * Get current commit with retry logic
+   */
+  async getCurrentCommitWithRetry(maxRetries = 3) {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const result = await this.runGitCommand(['rev-parse', 'HEAD'], {
+          timeout: 10000 // 10 second timeout
+        })
+        const commitHash = result.stdout.trim()
+
+        if (!/^[a-f0-9]{40}$/i.test(commitHash)) {
+          throw new Error(`Invalid commit hash format: ${commitHash}`)
+        }
+
+        return commitHash
+
+      } catch (error) {
+        if (attempt === maxRetries) {
+          throw new Error(`Failed to get current commit after ${maxRetries} attempts: ${error.message}`)
+        }
+
+        // Wait before retry
+        await new Promise(resolve => setTimeout(resolve, attempt * 1000))
+      }
+    }
+  }
+
+  /**
+   * Store Git note with retry and conflict resolution
+   */
+  async storeGitNoteWithRetry(commitHash, receipt, maxRetries = 3) {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        return await this.storeGitNote(commitHash, receipt)
+
+      } catch (error) {
+        // Handle specific Git errors
+        if (error.message.includes('refusing to update checked out branch')) {
+          throw new Error('Cannot store receipt: Git repository has uncommitted changes')
+        }
+
+        if (error.message.includes('fatal: not a git repository')) {
+          throw new Error('Cannot store receipt: Not in a Git repository')
+        }
+
+        if (error.message.includes('notes merge conflict')) {
+          // Attempt to resolve conflict
+          try {
+            await this.resolveNotesConflict(commitHash)
+            continue // Retry after conflict resolution
+          } catch (conflictError) {
+            throw new Error(`Notes conflict resolution failed: ${conflictError.message}`)
+          }
+        }
+
+        if (attempt === maxRetries) {
+          throw new Error(`Failed to store Git note after ${maxRetries} attempts: ${error.message}`)
+        }
+
+        // Exponential backoff
+        await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 1000))
+      }
+    }
+  }
+
+  /**
+   * Retrieve receipt by commit hash with improved error handling and caching
    */
   async getReceipt(commitHash, signal = null) {
     this.requireInitialized()
 
+    // Validate commit hash format
+    if (!commitHash || !/^[a-f0-9]{40}$/i.test(commitHash)) {
+      throw new Error(`Invalid commit hash format: ${commitHash}`)
+    }
+
+    // Check abort signal
+    if (signal && signal.aborted) {
+      throw new Error('Receipt retrieval operation aborted')
+    }
+
     try {
-      // Check cache first
+      // Check cache first with verification
       if (this.receiptCache.has(commitHash)) {
-        const receiptHash = this.receiptCache.get(commitHash)
-        // Verify receipt still exists
-        const receipt = await this.getGitNote(commitHash)
-        if (receipt && this.generateReceiptHash(receipt) === receiptHash) {
-          return receipt
+        const cachedHash = this.receiptCache.get(commitHash)
+        try {
+          const receipt = await this.getGitNote(commitHash)
+          if (receipt && this.generateReceiptHash(receipt) === cachedHash) {
+            // Cache hit and verification passed
+            if (this.options.enableVerification) {
+              this.stats.totalVerified++
+            }
+            return receipt
+          } else {
+            // Cache is stale, remove it
+            this.receiptCache.delete(commitHash)
+          }
+        } catch (cacheError) {
+          // Cache points to non-existent note, clean up
+          this.receiptCache.delete(commitHash)
         }
       }
 
-      // Retrieve from Git notes
-      const receipt = await this.getGitNote(commitHash)
+      // Retrieve from Git notes with timeout
+      const receipt = await Promise.race([
+        this.getGitNote(commitHash),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Git note retrieval timeout')), 15000)
+        )
+      ])
 
-      if (receipt && this.options.enableVerification) {
-        // Verify receipt integrity
-        const isValid = await this.verifyReceipt(receipt, commitHash)
-        if (!isValid) {
+      if (!receipt) {
+        return null // No receipt found for this commit
+      }
+
+      // Verify receipt integrity if enabled
+      if (this.options.enableVerification) {
+        const isValid = await this.verifyReceiptWithDetails(receipt, commitHash)
+        if (!isValid.valid) {
           this.stats.verificationFailures++
-          throw new Error(`Receipt verification failed for commit ${commitHash}`)
+          throw new Error(
+            `Receipt verification failed for commit ${commitHash}: ${isValid.reason}`
+          )
         }
         this.stats.totalVerified++
+
+        // Update cache with verified receipt
+        const receiptHash = this.generateReceiptHash(receipt)
+        this.receiptCache.set(commitHash, receiptHash)
       }
 
       return receipt
 
     } catch (error) {
-      throw new Error(`Failed to retrieve receipt: ${error.message}`)
+      // Classify error types for better handling
+      if (error.message.includes('timeout')) {
+        throw new Error(`Receipt retrieval timeout for commit ${commitHash}`)
+      }
+      if (error.message.includes('not found') || error.message.includes('No such file')) {
+        return null // Receipt doesn't exist
+      }
+      if (error.message.includes('verification failed')) {
+        throw error // Re-throw verification errors as-is
+      }
+
+      throw new Error(`Failed to retrieve receipt for commit ${commitHash}: ${error.message}`)
     }
+  }
+
+  /**
+   * Enhanced receipt verification with detailed error reporting
+   */
+  async verifyReceiptWithDetails(receipt, commitHash) {
+    if (!receipt || typeof receipt !== 'object') {
+      return { valid: false, reason: 'Receipt is null or not an object' }
+    }
+
+    if (!receipt.receiptHash) {
+      return { valid: false, reason: 'Receipt missing hash' }
+    }
+
+    // Verify receipt hash integrity
+    const expectedHash = this.generateReceiptHash(receipt)
+    if (receipt.receiptHash !== expectedHash) {
+      return {
+        valid: false,
+        reason: `Hash mismatch - expected: ${expectedHash}, got: ${receipt.receiptHash}`
+      }
+    }
+
+    // Verify commit still exists
+    try {
+      await this.runGitCommand(['rev-parse', '--verify', `${commitHash}^{commit}`], {
+        timeout: 5000
+      })
+    } catch (error) {
+      return {
+        valid: false,
+        reason: `Commit ${commitHash} no longer exists: ${error.message}`
+      }
+    }
+
+    // Additional validation checks
+    if (!receipt.timestamp || receipt.timestamp <= 0) {
+      return { valid: false, reason: 'Invalid timestamp' }
+    }
+
+    if (!receipt.receiptId) {
+      return { valid: false, reason: 'Missing receipt ID' }
+    }
+
+    return { valid: true, reason: null }
   }
 
   /**
@@ -406,15 +625,32 @@ export class GitNotesReceipts {
     }
   }
 
+  /**
+   * Store Git note with improved error handling and conflict resolution
+   */
   async storeGitNote(commitHash, receipt) {
     const receiptContent = JSON.stringify(receipt, null, 2)
 
+    // Validate receipt size
     if (receiptContent.length > this.options.maxReceiptSize) {
-      throw new Error(`Receipt too large: ${receiptContent.length} bytes`)
+      throw new Error(`Receipt too large: ${receiptContent.length} bytes (max: ${this.options.maxReceiptSize})`)
     }
 
     try {
-      const args = ['notes', '--ref', this.options.notesRef, 'add', '-m', receiptContent]
+      // Check if note already exists
+      const existingNote = await this.getGitNote(commitHash)
+      if (existingNote) {
+        // Update existing note instead of adding
+        return await this.updateGitNote(commitHash, receipt, existingNote)
+      }
+
+      // Add new note
+      const args = [
+        'notes',
+        '--ref', this.options.notesRef,
+        'add',
+        '-m', receiptContent
+      ]
 
       if (this.options.enableSigning) {
         args.push('-S') // GPG sign the note
@@ -422,15 +658,71 @@ export class GitNotesReceipts {
 
       args.push(commitHash)
 
-      await this.runGitCommand(args)
+      await this.runGitCommand(args, { timeout: 15000 })
 
       return this.generateReceiptHash(receipt)
 
     } catch (error) {
-      throw new Error(`Failed to store Git note: ${error.message}`)
+      // Handle specific Git note errors
+      if (error.message.includes('Cannot add notes. Found existing notes')) {
+        // Note exists but wasn't detected - try to update
+        try {
+          const existingNote = await this.getGitNote(commitHash)
+          return await this.updateGitNote(commitHash, receipt, existingNote)
+        } catch (updateError) {
+          throw new Error(`Failed to add or update Git note: ${updateError.message}`)
+        }
+      }
+
+      throw new Error(`Failed to store Git note for commit ${commitHash}: ${error.message}`)
     }
   }
 
+  /**
+   * Update existing Git note
+   */
+  async updateGitNote(commitHash, newReceipt, existingNote) {
+    try {
+      // Merge receipts if they're different operations
+      let finalReceipt = newReceipt
+
+      if (existingNote.operation !== newReceipt.operation) {
+        // Create a combined receipt
+        finalReceipt = {
+          ...newReceipt,
+          receiptId: `combined-${Date.now()}`,
+          combined: true,
+          receipts: [existingNote, newReceipt]
+        }
+      }
+
+      const receiptContent = JSON.stringify(finalReceipt, null, 2)
+
+      const args = [
+        'notes',
+        '--ref', this.options.notesRef,
+        'add',
+        '-f', // Force overwrite
+        '-m', receiptContent,
+        commitHash
+      ]
+
+      if (this.options.enableSigning) {
+        args.push('-S')
+      }
+
+      await this.runGitCommand(args, { timeout: 15000 })
+
+      return this.generateReceiptHash(finalReceipt)
+
+    } catch (error) {
+      throw new Error(`Failed to update Git note: ${error.message}`)
+    }
+  }
+
+  /**
+   * Get Git note with enhanced error handling
+   */
   async getGitNote(commitHash) {
     try {
       const result = await this.runGitCommand([
@@ -439,12 +731,31 @@ export class GitNotesReceipts {
         this.options.notesRef,
         'show',
         commitHash
-      ])
+      ], { timeout: 10000 })
 
-      return JSON.parse(result.stdout.trim())
+      const noteContent = result.stdout.trim()
+      if (!noteContent) {
+        return null
+      }
+
+      try {
+        const parsed = JSON.parse(noteContent)
+        return parsed
+      } catch (parseError) {
+        console.warn(`Invalid JSON in Git note for commit ${commitHash}: ${parseError.message}`)
+        return null
+      }
 
     } catch (error) {
-      // Note doesn't exist or is invalid
+      // Handle different types of "not found" errors
+      if (error.message.includes('No note found') ||
+          error.message.includes('bad revision') ||
+          error.errorType === 'bad_revision') {
+        return null // Note doesn't exist
+      }
+
+      // For other errors, log and return null
+      console.warn(`Failed to get Git note for commit ${commitHash}: ${error.message}`)
       return null
     }
   }
@@ -464,7 +775,7 @@ export class GitNotesReceipts {
 
       return result.stdout
         .trim()
-        .split('\\n')
+        .split('\n')
         .map(line => line.split(' ')[1])
         .filter(Boolean)
 
@@ -473,19 +784,315 @@ export class GitNotesReceipts {
     }
   }
 
-  async runGitCommand(args, options = {}) {
+  /**
+   * Create attestation bundle for project state
+   */
+  async createAttestationBundle(options = {}) {
+    const {
+      includeFiles = true,
+      includeDependencies = true,
+      signBundle = this.options.enableSigning
+    } = options
+
+    const currentCommit = await this.getCurrentCommit()
+    const timestamp = Date.now()
+
+    // Get project state
+    const projectState = await this.captureProjectState()
+
+    const attestation = {
+      version: '1.0',
+      type: 'project_attestation',
+      timestamp,
+      commitHash: currentCommit,
+      projectState,
+      generator: 'kgen-git-attestation',
+      options: {
+        includeFiles,
+        includeDependencies,
+        signBundle
+      }
+    }
+
+    // Add file checksums if requested
+    if (includeFiles) {
+      attestation.files = await this.captureFileChecksums()
+    }
+
+    // Add dependency checksums if requested
+    if (includeDependencies) {
+      attestation.dependencies = await this.captureDependencyChecksums()
+    }
+
+    // Generate attestation hash
+    attestation.hash = this.generateAttestationHash(attestation)
+
+    // Sign if requested
+    if (signBundle) {
+      attestation.signature = await this.signAttestation(attestation)
+    }
+
+    // Store as Git note
+    await this.storeGitNote(currentCommit, {
+      receiptType: ReceiptType.SYSTEM_EVENT,
+      operation: 'project_attestation',
+      details: attestation
+    })
+
+    return attestation
+  }
+
+  /**
+   * Verify attestation bundle integrity
+   */
+  async verifyAttestationBundle(attestation) {
+    const { hash, signature, projectState, files, dependencies } = attestation
+
+    // Verify attestation hash
+    const expectedHash = this.generateAttestationHash(attestation)
+    if (hash !== expectedHash) {
+      return { valid: false, reason: 'Hash mismatch' }
+    }
+
+    // Verify signature if present
+    if (signature && this.options.enableSigning) {
+      const signatureValid = await this.verifyAttestationSignature(attestation, signature)
+      if (!signatureValid) {
+        return { valid: false, reason: 'Invalid signature' }
+      }
+    }
+
+    // Verify project state
+    const currentProjectState = await this.captureProjectState()
+    const stateValid = this.compareProjectStates(projectState, currentProjectState)
+
+    // Verify file checksums
+    let filesValid = true
+    if (files) {
+      const currentFiles = await this.captureFileChecksums()
+      filesValid = this.compareFileChecksums(files, currentFiles)
+    }
+
+    // Verify dependencies
+    let depsValid = true
+    if (dependencies) {
+      const currentDeps = await this.captureDependencyChecksums()
+      depsValid = this.compareDependencyChecksums(dependencies, currentDeps)
+    }
+
+    return {
+      valid: stateValid && filesValid && depsValid,
+      details: {
+        projectState: stateValid,
+        files: filesValid,
+        dependencies: depsValid,
+        signature: signature ? 'verified' : 'not_present'
+      }
+    }
+  }
+
+  // Private helper methods
+
+  async captureProjectState() {
     try {
-      const result = await exec('git', args, {
-        cwd: this.options.gitDir,
-        maxBuffer: 1024 * 1024, // 1MB
-        timeout: 30000, // 30 seconds
-        ...options
-      })
+      const gitStatus = await this.runGitCommand(['status', '--porcelain'])
+      const gitBranch = await this.runGitCommand(['rev-parse', '--abbrev-ref', 'HEAD'])
+
+      return {
+        branch: gitBranch.stdout.trim(),
+        uncommittedChanges: gitStatus.stdout.trim().split('\n').filter(Boolean).length,
+        workingTreeClean: gitStatus.stdout.trim() === ''
+      }
+    } catch (error) {
+      return { error: error.message }
+    }
+  }
+
+  async captureFileChecksums() {
+    try {
+      const files = await this.runGitCommand(['ls-files'])
+      const fileList = files.stdout.trim().split('\n').filter(Boolean)
+
+      const checksums = {}
+      for (const file of fileList.slice(0, 100)) { // Limit to first 100 files
+        try {
+          const hash = await this.runGitCommand(['hash-object', file])
+          checksums[file] = hash.stdout.trim()
+        } catch {
+          // File might be deleted or inaccessible
+        }
+      }
+
+      return checksums
+    } catch (error) {
+      return { error: error.message }
+    }
+  }
+
+  async captureDependencyChecksums() {
+    const dependencies = {}
+
+    // Check for package.json
+    try {
+      const packageHash = await this.runGitCommand(['hash-object', 'package.json'])
+      dependencies['package.json'] = packageHash.stdout.trim()
+    } catch {}
+
+    // Check for package-lock.json
+    try {
+      const lockHash = await this.runGitCommand(['hash-object', 'package-lock.json'])
+      dependencies['package-lock.json'] = lockHash.stdout.trim()
+    } catch {}
+
+    // Check for pnpm-lock.yaml
+    try {
+      const pnpmHash = await this.runGitCommand(['hash-object', 'pnpm-lock.yaml'])
+      dependencies['pnpm-lock.yaml'] = pnpmHash.stdout.trim()
+    } catch {}
+
+    return dependencies
+  }
+
+  generateAttestationHash(attestation) {
+    const content = JSON.stringify({
+      version: attestation.version,
+      type: attestation.type,
+      timestamp: attestation.timestamp,
+      commitHash: attestation.commitHash,
+      projectState: attestation.projectState,
+      files: attestation.files,
+      dependencies: attestation.dependencies
+    })
+
+    return createHash('sha256').update(content, 'utf8').digest('hex')
+  }
+
+  async signAttestation(attestation) {
+    // Simplified signing - in production would use GPG
+    const content = this.generateAttestationHash(attestation)
+    return createHash('sha256').update(content + 'signature-key').digest('hex')
+  }
+
+  async verifyAttestationSignature(attestation, signature) {
+    const expectedSignature = await this.signAttestation(attestation)
+    return signature === expectedSignature
+  }
+
+  compareProjectStates(state1, state2) {
+    return JSON.stringify(state1) === JSON.stringify(state2)
+  }
+
+  compareFileChecksums(files1, files2) {
+    const keys1 = new Set(Object.keys(files1))
+    const keys2 = new Set(Object.keys(files2))
+
+    if (keys1.size !== keys2.size) return false
+
+    for (const key of keys1) {
+      if (!keys2.has(key) || files1[key] !== files2[key]) {
+        return false
+      }
+    }
+
+    return true
+  }
+
+  compareDependencyChecksums(deps1, deps2) {
+    return this.compareFileChecksums(deps1, deps2)
+  }
+
+  /**
+   * Run Git command with improved error handling and timeout management
+   */
+  async runGitCommand(args, options = {}) {
+    const defaultOptions = {
+      cwd: this.options.gitDir,
+      maxBuffer: 1024 * 1024, // 1MB
+      timeout: 30000, // 30 seconds
+      env: { ...process.env }
+    }
+
+    const finalOptions = { ...defaultOptions, ...options }
+
+    try {
+      // Validate Git directory exists
+      const { promises: fs } = await import('node:fs')
+      await fs.access(finalOptions.cwd)
+
+      const result = await exec('git', args, finalOptions)
+
+      // Log successful commands in debug mode
+      if (this.options.debug) {
+        console.debug(`Git command succeeded: git ${args.join(' ')}`)
+      }
 
       return result
 
     } catch (error) {
-      throw new Error(`Git command failed: ${error.message}`)
+      // Enhanced error classification
+      const command = `git ${args.join(' ')}`
+      let errorType = 'unknown'
+      let userMessage = error.message
+
+      if (error.code === 'ENOENT') {
+        errorType = 'git_not_found'
+        userMessage = 'Git command not found. Please ensure Git is installed and in PATH.'
+      } else if (error.code === 'ENOTDIR' || error.code === 'ENOENT') {
+        errorType = 'invalid_directory'
+        userMessage = `Invalid Git directory: ${finalOptions.cwd}`
+      } else if (error.signal === 'SIGTERM' || error.killed) {
+        errorType = 'timeout'
+        userMessage = `Git command timeout after ${finalOptions.timeout}ms: ${command}`
+      } else if (error.stderr) {
+        errorType = 'git_error'
+        userMessage = error.stderr.toString().trim()
+
+        // Handle common Git errors
+        if (userMessage.includes('not a git repository')) {
+          errorType = 'not_git_repo'
+          userMessage = `Not a Git repository: ${finalOptions.cwd}`
+        } else if (userMessage.includes('bad revision')) {
+          errorType = 'bad_revision'
+        } else if (userMessage.includes('merge conflict')) {
+          errorType = 'merge_conflict'
+        }
+      }
+
+      const enhancedError = new Error(`Git command failed [${errorType}]: ${userMessage}`)
+      enhancedError.command = command
+      enhancedError.errorType = errorType
+      enhancedError.originalError = error
+
+      throw enhancedError
+    }
+  }
+
+  /**
+   * Resolve Git notes conflicts
+   */
+  async resolveNotesConflict(commitHash) {
+    try {
+      // List conflicted notes
+      const conflicts = await this.runGitCommand([
+        'notes',
+        '--ref', this.options.notesRef,
+        'list'
+      ])
+
+      // For simplicity, we'll use the "ours" strategy
+      // In production, you might want more sophisticated conflict resolution
+      await this.runGitCommand([
+        'notes',
+        '--ref', this.options.notesRef,
+        'merge',
+        '-s', 'ours',
+        'HEAD'
+      ])
+
+      return { resolved: true, strategy: 'ours' }
+
+    } catch (error) {
+      throw new Error(`Failed to resolve notes conflict: ${error.message}`)
     }
   }
 
@@ -508,15 +1115,42 @@ export class GitNotesReceipts {
   }
 
   /**
-   * Shutdown Git notes receipt system
+   * Shutdown Git notes receipt system with cleanup
    */
-  async shutdown() {
-    if (!this.initialized) return
+  async shutdown(gracefulTimeout = 10000) {
+    if (!this.initialized) {
+      return { shutdown: 'already_shutdown' }
+    }
 
-    // Clear cache
-    this.receiptCache.clear()
+    const shutdownStart = Date.now()
 
-    this.initialized = false
+    try {
+      // Export final statistics if requested
+      const finalStats = await this.getStats()
+
+      // Clear cache and reset state
+      this.receiptCache.clear()
+      this.initialized = false
+
+      const shutdownDuration = Date.now() - shutdownStart
+
+      return {
+        shutdown: 'completed',
+        duration: shutdownDuration,
+        finalStats
+      }
+
+    } catch (error) {
+      // Force shutdown on error
+      this.receiptCache.clear()
+      this.initialized = false
+
+      return {
+        shutdown: 'forced',
+        error: error.message,
+        duration: Date.now() - shutdownStart
+      }
+    }
   }
 }
 

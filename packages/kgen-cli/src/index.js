@@ -24,6 +24,7 @@ import projectCommands from './commands/project/index.js';
 import validateCommands from './commands/validate/index.js';
 import cacheCommands from './commands/cache/index.js';
 import generatorsCommands from './commands/generators/index.js';
+import serverCommands from './commands/server/index.js';
 import initCommand from './commands/init.js';
 import templateCommand from './commands/template.js';
 
@@ -63,6 +64,7 @@ const main = defineCommand({
     validate: validateCommands,
     cache: cacheCommands,
     generators: generatorsCommands,
+    server: serverCommands,
     init: initCommand,
     template: templateCommand,
     completion: defineCommand({
