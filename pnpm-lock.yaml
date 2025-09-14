@@ -200,16 +200,6 @@ importers:
 
   packages/test-utils:
     dependencies:
-      fs-extra:
-        specifier: ^11.3.1
-        version: 11.3.1
-    devDependencies:
-      '@amiceli/vitest-cucumber':
-        specifier: ^4.1.1
-        version: 4.1.1(@vitest/ui@1.6.1)
-      eslint:
-        specifier: ^8.56.0
-        version: 8.57.1
       vitest:
         specifier: ^1.2.0
         version: 1.6.1(@vitest/ui@1.6.1)

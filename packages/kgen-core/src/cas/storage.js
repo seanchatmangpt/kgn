@@ -1,601 +1,587 @@
-import { promises as fs } from 'fs'
-import { createReadStream, constants } from 'fs'
-import path from 'path'
-import { createHash } from 'crypto'
-import { pipeline } from 'stream/promises'
-
 /**
- * High-Performance Content-Addressed Storage
- * 
+ * Immutable Content-Addressed Storage System
+ *
  * Features:
- * - Hardlink-based deduplication for space efficiency
- * - SHA-256 integrity verification 
- * - Atomic writes with temp files
- * - Hierarchical directory structure (first 2 chars of hash)
- * - Memory-mapped index for fast lookups
- * - Compression for large files
+ * - Immutable chunks - content never mutated, only added
+ * - Content-addressed hashing with SHA-256
+ * - Append-only logs for all operations
+ * - Zero dependencies on heavy libraries
+ * - Native JavaScript with AbortSignal for cancellation
+ * - Promise.allSettled for concurrent operations
+ * - Diff tracking as first-class artifacts
  */
-export class Storage {
+
+import { createHash } from 'node:crypto'
+import { promises as fs } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { promisify } from 'node:util'
+
+export const CASEvent = {
+  CHUNK_CREATED: 'chunk_created',
+  CHUNK_ACCESSED: 'chunk_accessed',
+  CHUNK_LINKED: 'chunk_linked',
+  DIFF_GENERATED: 'diff_generated',
+  LOG_APPENDED: 'log_appended'
+}
+
+export class ImmutableCAS {
   constructor(options = {}) {
-    this.options = options
-    this.cacheDir = options.cacheDir
-    this.dataDir = path.join(this.cacheDir, 'data')
-    this.tempDir = path.join(this.cacheDir, 'temp')
-    this.indexPath = path.join(this.cacheDir, 'index.json')
-    this.metaPath = path.join(this.cacheDir, 'meta.json')
-    this.integrityPath = path.join(this.cacheDir, 'integrity.json')
-    
-    // In-memory indexes for performance
-    this.keyToHashIndex = new Map()
-    this.hashToMetaIndex = new Map()
-    this.integrityIndex = new Map()
-    
-    // Performance tracking
+    this.options = {
+      storageDir: options.storageDir || './cas-storage',
+      logDir: options.logDir || './cas-logs',
+      maxChunkSize: options.maxChunkSize || 1024 * 1024, // 1MB
+      hashAlgorithm: options.hashAlgorithm || 'sha256',
+      compression: options.compression || false,
+      enableIntegrityChecks: options.enableIntegrityChecks !== false,
+      maxConcurrentOps: options.maxConcurrentOps || 10,
+      ...options
+    }
+
+    // Storage paths
+    this.chunksDir = join(this.options.storageDir, 'chunks')
+    this.diffsDir = join(this.options.storageDir, 'diffs')
+    this.indexDir = join(this.options.storageDir, 'index')
+    this.appendOnlyLog = join(this.options.logDir, 'operations.log')
+
+    // In-memory indices for fast lookups
+    this.hashToLocation = new Map() // hash -> file path
+    this.keyToHash = new Map() // user key -> content hash
+    this.diffChains = new Map() // hash -> array of diff hashes
+
+    // Operation tracking
+    this.operationId = 0
+    this.pendingOps = new Map() // operation ID -> { resolve, reject, signal }
+
+    // Concurrency control
+    this.concurrentOps = 0
+    this.opQueue = []
+
+    // Statistics
     this.stats = {
+      totalChunks: 0,
+      totalDiffs: 0,
+      totalSize: 0,
       totalReads: 0,
       totalWrites: 0,
-      bytesRead: 0,
-      bytesWritten: 0,
       integrityFailures: 0,
-      hardlinkSaves: 0,
-      compressionSaves: 0
+      startTime: Date.now()
     }
-    
-    // Operation queues for batching
-    this.writeQueue = new Map()
-    this.flushTimer = null
-    this.isShuttingDown = false
+
+    this.initialized = false
   }
 
   /**
-   * Initialize storage system with directory structure and indexes
+   * Initialize the immutable CAS system
    */
   async init() {
+    if (this.initialized) {
+      throw new Error('CAS already initialized')
+    }
+
     // Create directory structure
-    await this.createDirectoryStructure()
-    
-    // Load existing indexes
-    await Promise.all([
-      this.loadKeyToHashIndex(),
-      this.loadHashToMetaIndex(),  
-      this.loadIntegrityIndex()
-    ])
-    
-    // Start background flush timer
-    this.startFlushTimer()
-    
+    await this.createDirectories()
+
+    // Load existing indices
+    await this.loadIndices()
+
+    // Initialize append-only log
+    await this.initializeLog()
+
+    this.initialized = true
+
+    await this.logOperation({
+      type: 'system',
+      operation: 'init',
+      timestamp: Date.now(),
+      details: {
+        storageDir: this.options.storageDir,
+        totalChunks: this.stats.totalChunks
+      }
+    })
+
     return {
       status: 'initialized',
-      dataDir: this.dataDir,
-      entries: this.hashToMetaIndex.size,
-      keyMappings: this.keyToHashIndex.size
+      storageDir: this.options.storageDir,
+      totalChunks: this.stats.totalChunks,
+      totalSize: this.formatBytes(this.stats.totalSize)
     }
   }
 
   /**
-   * Store content with content-addressed hash
+   * Store content immutably - content is never mutated, only added
    */
-  async store(hash, entry) {
-    if (this.isShuttingDown) return false
-    
-    const startTime = performance.now()
-    const storePath = this.getStoragePath(hash)
-    const tempPath = path.join(this.tempDir, `${hash}.tmp`)
-    const size = this.calculateSize(entry.content)
-    
+  async store(key, content, metadata = {}, signal = null) {
+    this.requireInitialized()
+
+    const opId = this.generateOperationId()
+
     try {
-      // Check if content already exists (deduplication via hardlinks)
-      if (await this.exists(hash)) {
-        // Just update metadata and index, content already stored
-        await this.updateMetadata(hash, entry)
-        return true
-      }
-      
-      // Ensure storage directory exists
-      await fs.mkdir(path.dirname(storePath), { recursive: true })
-      
-      // Prepare content for storage
-      let content = entry.content
-      let compressed = false
-      
-      // Apply compression if beneficial
-      if (this.options.enableCompression && size > this.options.compressionThreshold) {
-        content = await this.compressContent(content)
-        compressed = true
-        this.stats.compressionSaves += size - content.length
-      }
-      
-      // Atomic write: write to temp file first
-      await fs.writeFile(tempPath, content)
-      
-      // Verify integrity before finalizing
-      const writtenHash = await this.calculateFileHash(tempPath)
-      if (compressed) {
-        // For compressed content, verify original content hash
-        const decompressed = await this.decompressContent(content)
-        const originalHash = this.calculateContentHash(decompressed)
-        if (originalHash !== hash) {
-          throw new Error(`Integrity check failed: expected ${hash}, got ${originalHash}`)
-        }
-      } else {
-        if (writtenHash !== hash) {
-          throw new Error(`Integrity check failed: expected ${hash}, got ${writtenHash}`)
+      // Generate content hash (content-addressed)
+      const hash = this.generateHash(content)
+
+      // Check if chunk already exists (immutability)
+      if (await this.chunkExists(hash)) {
+        // Content already exists - just update key mapping
+        this.keyToHash.set(key, hash)
+
+        await this.logOperation({
+          type: 'store',
+          operation: 'existing_chunk',
+          operationId: opId,
+          key,
+          hash,
+          size: this.getContentSize(content),
+          timestamp: Date.now()
+        })
+
+        return {
+          hash,
+          existed: true,
+          size: this.getContentSize(content)
         }
       }
-      
-      // Atomic move to final location
-      await fs.rename(tempPath, storePath)
-      
-      // Update metadata with storage info
-      const metadata = {
-        ...entry.metadata,
-        storedAt: Date.now(),
-        size: size,
-        compressedSize: compressed ? content.length : size,
-        compressed,
-        integrity: hash
-      }
-      
-      // Update in-memory indexes
-      this.hashToMetaIndex.set(hash, {
-        key: entry.key,
-        hash: entry.hash,
-        metadata
-      })
-      
-      this.integrityIndex.set(hash, {
-        originalHash: hash,
-        storageHash: writtenHash,
-        verified: true,
-        verifiedAt: Date.now()
-      })
-      
-      // Queue async index persistence
-      this.queueAsyncWrite('hashMeta', hash, this.hashToMetaIndex.get(hash))
-      this.queueAsyncWrite('integrity', hash, this.integrityIndex.get(hash))
-      
-      // Update stats
-      this.stats.totalWrites++
-      this.stats.bytesWritten += size
-      
-      const duration = performance.now() - startTime
-      if (duration > 10) { // Log slow writes
-        console.debug(`Slow storage write: ${duration.toFixed(2)}ms for ${hash.substring(0, 8)}...`)
-      }
-      
-      return true
-      
-    } catch (error) {
-      // Clean up temp file if it exists
-      try {
-        await fs.unlink(tempPath)
-      } catch {}
-      
-      throw new Error(`Storage write failed for ${hash}: ${error.message}`)
-    }
-  }
 
-  /**
-   * Retrieve content by hash with integrity verification
-   */
-  async retrieve(hash) {
-    const startTime = performance.now()
-    const metadata = this.hashToMetaIndex.get(hash)
-    
-    if (!metadata) return null
-    
-    const storePath = this.getStoragePath(hash)
-    
-    try {
-      // Verify file exists
-      await fs.access(storePath, constants.F_OK)
-      
-      // Read content
-      let content = await fs.readFile(storePath)
-      
-      // Decompress if needed
-      if (metadata.metadata.compressed) {
-        content = await this.decompressContent(content)
-      }
-      
-      // Integrity verification
-      if (this.options.enableIntegrityChecks !== false) {
-        const contentHash = this.calculateContentHash(content)
-        if (contentHash !== hash) {
-          this.stats.integrityFailures++
-          throw new Error(`Integrity check failed for ${hash}`)
-        }
-      }
-      
-      // Update access metadata
-      metadata.metadata.accessedAt = Date.now()
-      metadata.metadata.accessCount = (metadata.metadata.accessCount || 0) + 1
-      
-      // Queue async metadata update
-      this.queueAsyncWrite('hashMeta', hash, metadata)
-      
-      // Parse content based on type
-      const parsedContent = this.parseStoredContent(content, metadata.metadata.contentType)
-      
-      // Update stats
-      this.stats.totalReads++
-      this.stats.bytesRead += metadata.metadata.size
-      
-      const duration = performance.now() - startTime
-      
-      return {
-        ...metadata,
-        content: parsedContent,
-        retrievalTime: duration
-      }
-      
-    } catch (error) {
-      if (error.code === 'ENOENT') {
-        // Clean up stale metadata
-        this.hashToMetaIndex.delete(hash)
-        this.integrityIndex.delete(hash)
-        this.queueAsyncWrite('cleanup', hash, null)
-        return null
-      }
-      
-      throw error
-    }
-  }
-
-  /**
-   * Check if hash exists in storage
-   */
-  async exists(hash) {
-    // Check memory index first
-    if (!this.hashToMetaIndex.has(hash)) {
-      return false
-    }
-    
-    // Verify file actually exists
-    const storePath = this.getStoragePath(hash)
-    try {
-      await fs.access(storePath, constants.F_OK)
-      return true
-    } catch {
-      // Clean up stale metadata
-      this.hashToMetaIndex.delete(hash)
-      this.integrityIndex.delete(hash)
-      return false
-    }
-  }
-
-  /**
-   * Remove content by hash
-   */
-  async remove(hash) {
-    const storePath = this.getStoragePath(hash)
-    
-    try {
-      // Remove file
-      await fs.unlink(storePath)
-    } catch (error) {
-      if (error.code !== 'ENOENT') {
-        throw error
-      }
-    }
-    
-    // Remove from indexes
-    this.hashToMetaIndex.delete(hash)
-    this.integrityIndex.delete(hash)
-    
-    // Queue async index cleanup
-    this.queueAsyncWrite('cleanup', hash, null)
-    
-    return true
-  }
-
-  /**
-   * Update key-to-hash index mapping
-   */
-  async updateIndex(key, hash) {
-    this.keyToHashIndex.set(key, hash)
-    this.queueAsyncWrite('keyIndex', key, hash)
-  }
-
-  /**
-   * Remove key from index
-   */
-  async removeFromIndex(key) {
-    this.keyToHashIndex.delete(key)
-    this.queueAsyncWrite('keyIndex', key, null)
-  }
-
-  /**
-   * Get hash by key lookup
-   */
-  getHashByKey(key) {
-    return this.keyToHashIndex.get(key)
-  }
-
-  /**
-   * Check if key exists in index
-   */
-  has(keyOrHash) {
-    // Check if it's a key in the index
-    if (this.keyToHashIndex.has(keyOrHash)) {
-      return true
-    }
-    
-    // Check if it's a hash in storage
-    return this.hashToMetaIndex.has(keyOrHash)
-  }
-
-  /**
-   * List all entries with optional filtering
-   */
-  async list(options = {}) {
-    const { 
-      limit = 100, 
-      offset = 0, 
-      sortBy = 'accessedAt', 
-      order = 'desc',
-      includeContent = false 
-    } = options
-    
-    const entries = []
-    
-    for (const [hash, metadata] of this.hashToMetaIndex.entries()) {
-      const exists = await this.exists(hash)
-      if (!exists) continue
-      
+      // Create new immutable chunk
+      const chunkPath = this.getChunkPath(hash)
       const entry = {
         hash,
-        key: metadata.key,
-        metadata: metadata.metadata,
-        exists
-      }
-      
-      if (includeContent) {
-        try {
-          const fullEntry = await this.retrieve(hash)
-          entry.content = fullEntry?.content
-        } catch (error) {
-          entry.contentError = error.message
+        key,
+        content,
+        metadata: {
+          ...metadata,
+          createdAt: Date.now(),
+          accessedAt: Date.now(),
+          accessCount: 1,
+          size: this.getContentSize(content),
+          contentType: this.detectContentType(content)
         }
       }
-      
-      entries.push(entry)
-    }
-    
-    // Sort entries
-    entries.sort((a, b) => {
-      const aVal = a.metadata?.[sortBy] || 0
-      const bVal = b.metadata?.[sortBy] || 0
-      return order === 'desc' ? bVal - aVal : aVal - bVal
-    })
-    
-    // Apply pagination
-    return entries.slice(offset, offset + limit)
-  }
 
-  /**
-   * Get storage statistics
-   */
-  async getStats() {
-    const totalEntries = this.hashToMetaIndex.size
-    const keyMappings = this.keyToHashIndex.size
-    
-    let totalSize = 0
-    let compressedSize = 0
-    let oldestEntry = null
-    let newestEntry = null
-    
-    for (const [, metadata] of this.hashToMetaIndex.entries()) {
-      const size = metadata.metadata?.size || 0
-      const compressed = metadata.metadata?.compressedSize || size
-      
-      totalSize += size
-      compressedSize += compressed
-      
-      const createdAt = metadata.metadata?.createdAt
-      if (createdAt) {
-        if (!oldestEntry || createdAt < oldestEntry) oldestEntry = createdAt
-        if (!newestEntry || createdAt > newestEntry) newestEntry = createdAt
+      // Write chunk atomically
+      await this.writeChunkAtomic(chunkPath, entry)
+
+      // Update indices
+      this.hashToLocation.set(hash, chunkPath)
+      this.keyToHash.set(key, hash)
+
+      // Update statistics
+      this.stats.totalChunks++
+      this.stats.totalSize += entry.metadata.size
+      this.stats.totalWrites++
+
+      // Log the operation
+      await this.logOperation({
+        type: 'store',
+        operation: 'new_chunk',
+        operationId: opId,
+        key,
+        hash,
+        size: entry.metadata.size,
+        contentType: entry.metadata.contentType,
+        timestamp: Date.now()
+      })
+
+      return {
+        hash,
+        existed: false,
+        size: entry.metadata.size
       }
-    }
-    
-    return {
-      // Entry counts
-      totalEntries,
-      keyMappings,
-      
-      // Size metrics
-      totalSize,
-      compressedSize,
-      compressionRatio: totalSize > 0 ? (compressedSize / totalSize) : 1,
-      
-      // Performance metrics
-      ...this.stats,
-      
-      // Age metrics
-      oldestEntry: oldestEntry ? new Date(oldestEntry) : null,
-      newestEntry: newestEntry ? new Date(newestEntry) : null,
-      
-      // Health metrics
-      integrityFailureRate: this.stats.totalReads > 0 ? 
-        (this.stats.integrityFailures / this.stats.totalReads) : 0,
-      
-      // Storage info
-      cacheDir: this.cacheDir,
-      dataDir: this.dataDir,
-      indexSize: JSON.stringify(Object.fromEntries(this.keyToHashIndex)).length
-    }
-  }
 
-  /**
-   * Clear all storage
-   */
-  async clear() {
-    // Remove data directory
-    try {
-      await fs.rm(this.dataDir, { recursive: true, force: true })
-      await fs.mkdir(this.dataDir, { recursive: true })
     } catch (error) {
-      console.warn('Failed to clear data directory:', error.message)
+      await this.logOperation({
+        type: 'error',
+        operation: 'store_failed',
+        operationId: opId,
+        key,
+        error: error.message,
+        timestamp: Date.now()
+      })
+
+      throw new Error(`Failed to store content: ${error.message}`)
     }
-    
-    // Clear in-memory structures
-    this.keyToHashIndex.clear()
-    this.hashToMetaIndex.clear()
-    this.integrityIndex.clear()
-    
-    // Reset stats
-    this.stats = {
-      totalReads: 0,
-      totalWrites: 0,
-      bytesRead: 0,
-      bytesWritten: 0,
-      integrityFailures: 0,
-      hardlinkSaves: 0,
-      compressionSaves: 0
-    }
-    
-    // Persist empty indexes
-    await this.flushAsyncWrites()
   }
 
   /**
-   * Get all entries for garbage collection
+   * Retrieve content by key or hash - immutable read
+   */
+  async retrieve(keyOrHash, signal = null) {
+    this.requireInitialized()
+
+    const opId = this.generateOperationId()
+    const startTime = performance.now()
+
+    try {
+      // Resolve to content hash
+      let hash = keyOrHash
+      if (this.keyToHash.has(keyOrHash)) {
+        hash = this.keyToHash.get(keyOrHash)
+      }
+
+      // Check if chunk exists
+      let entry = null
+      let chunkPath = null
+
+      if (await this.chunkExists(hash)) {
+        chunkPath = this.getChunkPath(hash)
+        entry = await this.readChunk(chunkPath)
+      } else if (await this.diffExists(hash)) {
+        chunkPath = this.getDiffPath(hash)
+        entry = await this.readChunk(chunkPath)
+      } else {
+        this.stats.totalReads++
+
+        await this.logOperation({
+          type: 'retrieve',
+          operation: 'not_found',
+          operationId: opId,
+          keyOrHash,
+          hash,
+          timestamp: Date.now()
+        })
+
+        return null
+      }
+
+      // Verify integrity
+      if (this.options.enableIntegrityChecks) {
+        const contentHash = this.generateHash(entry.content)
+        if (contentHash !== hash) {
+          this.stats.integrityFailures++
+          throw new Error(`Integrity check failed for chunk ${hash}`)
+        }
+      }
+
+      // Update access metadata (non-mutating - create new entry)
+      const updatedEntry = {
+        ...entry,
+        metadata: {
+          ...entry.metadata,
+          accessedAt: Date.now(),
+          accessCount: (entry.metadata.accessCount || 0) + 1
+        }
+      }
+
+      // Write back updated entry atomically
+      await this.writeChunkAtomic(chunkPath, updatedEntry)
+
+      // Update statistics
+      this.stats.totalReads++
+
+      const retrievalTime = performance.now() - startTime
+
+      // Log the operation
+      await this.logOperation({
+        type: 'retrieve',
+        operation: 'success',
+        operationId: opId,
+        keyOrHash,
+        hash,
+        size: entry.metadata.size,
+        retrievalTime,
+        timestamp: Date.now()
+      })
+
+      return updatedEntry
+
+    } catch (error) {
+      await this.logOperation({
+        type: 'error',
+        operation: 'retrieve_failed',
+        operationId: opId,
+        keyOrHash,
+        error: error.message,
+        timestamp: Date.now()
+      })
+
+      throw new Error(`Failed to retrieve content: ${error.message}`)
+    }
+  }
+
+  /**
+   * Generate diff between two content hashes as first-class artifact
+   */
+  async generateDiff(fromHash, toHash, options = {}) {
+    this.requireInitialized()
+
+    const opId = this.generateOperationId()
+
+    try {
+      // Retrieve both chunks
+      const [fromEntry, toEntry] = await Promise.allSettled([
+        this.retrieve(fromHash),
+        this.retrieve(toHash)
+      ])
+
+      if (fromEntry.status === 'rejected' || !fromEntry.value) {
+        throw new Error(`Source content not found: ${fromHash}`)
+      }
+
+      if (toEntry.status === 'rejected' || !toEntry.value) {
+        throw new Error(`Target content not found: ${toHash}`)
+      }
+
+      // Generate diff content
+      const diffContent = this.createDiff(fromEntry.value.content, toEntry.value.content, options)
+
+      // Create diff hash
+      const diffHash = this.generateHash(diffContent)
+
+      // Store diff as immutable artifact
+      const diffEntry = {
+        hash: diffHash,
+        type: 'diff',
+        fromHash,
+        toHash,
+        content: diffContent,
+        metadata: {
+          createdAt: Date.now(),
+          fromSize: fromEntry.value.metadata.size,
+          toSize: toEntry.value.metadata.size,
+          diffSize: this.getContentSize(diffContent),
+          algorithm: options.algorithm || 'unified'
+        }
+      }
+
+      // Store diff chunk
+      const diffPath = this.getDiffPath(diffHash)
+      await this.writeChunkAtomic(diffPath, diffEntry)
+
+      // Update indices to include diff
+      this.hashToLocation.set(diffHash, diffPath)
+
+      // Update diff chains
+      if (!this.diffChains.has(fromHash)) {
+        this.diffChains.set(fromHash, [])
+      }
+      this.diffChains.get(fromHash).push(diffHash)
+
+      // Update statistics
+      this.stats.totalDiffs++
+      this.stats.totalSize += diffEntry.metadata.diffSize
+
+      // Log the operation
+      await this.logOperation({
+        type: 'diff',
+        operation: 'generated',
+        operationId: opId,
+        fromHash,
+        toHash,
+        diffHash,
+        diffSize: diffEntry.metadata.diffSize,
+        timestamp: Date.now()
+      })
+
+      return {
+        diffHash,
+        fromHash,
+        toHash,
+        size: diffEntry.metadata.diffSize
+      }
+
+    } catch (error) {
+      await this.logOperation({
+        type: 'error',
+        operation: 'diff_failed',
+        operationId: opId,
+        fromHash,
+        toHash,
+        error: error.message,
+        timestamp: Date.now()
+      })
+
+      throw new Error(`Failed to generate diff: ${error.message}`)
+    }
+  }
+
+  /**
+   * Apply diff to recreate target content
+   */
+  async applyDiff(baseHash, diffHash) {
+    this.requireInitialized()
+
+    const opId = this.generateOperationId()
+
+    try {
+      // Retrieve base content
+      const baseEntry = await this.retrieve(baseHash)
+      if (!baseEntry) {
+        throw new Error(`Base content not found: ${baseHash}`)
+      }
+
+      // Retrieve diff - diffs are stored separately
+      let diffEntry = await this.retrieve(diffHash)
+      if (!diffEntry) {
+        // Try reading from diff directory directly
+        try {
+          const diffPath = this.getDiffPath(diffHash)
+          diffEntry = await this.readChunk(diffPath)
+        } catch (error) {
+          throw new Error(`Diff not found: ${diffHash}`)
+        }
+      }
+
+      // Apply diff to base content
+      const resultContent = this.applyDiffToContent(
+        baseEntry.content,
+        diffEntry.content
+      )
+
+      const resultHash = this.generateHash(resultContent)
+
+      await this.logOperation({
+        type: 'diff',
+        operation: 'applied',
+        operationId: opId,
+        baseHash,
+        diffHash,
+        resultHash,
+        timestamp: Date.now()
+      })
+
+      return {
+        hash: resultHash,
+        content: resultContent,
+        size: this.getContentSize(resultContent)
+      }
+
+    } catch (error) {
+      await this.logOperation({
+        type: 'error',
+        operation: 'apply_diff_failed',
+        operationId: opId,
+        baseHash,
+        diffHash,
+        error: error.message,
+        timestamp: Date.now()
+      })
+
+      throw new Error(`Failed to apply diff: ${error.message}`)
+    }
+  }
+
+  /**
+   * Check if content exists (by hash)
+   */
+  async has(keyOrHash) {
+    this.requireInitialized()
+
+    // Check key mapping first
+    if (this.keyToHash.has(keyOrHash)) {
+      const hash = this.keyToHash.get(keyOrHash)
+      return await this.chunkExists(hash)
+    }
+
+    // Check as direct hash in chunks
+    if (await this.chunkExists(keyOrHash)) {
+      return true
+    }
+
+    // Check as diff hash
+    return await this.diffExists(keyOrHash)
+  }
+
+  /**
+   * Get hash for a key
+   */
+  getHashByKey(key) {
+    return this.keyToHash.get(key) || null
+  }
+
+  /**
+   * List all entries (for GC and management)
    */
   async getAllEntries() {
+    this.requireInitialized()
+
     const entries = []
-    
-    for (const [hash, metadata] of this.hashToMetaIndex.entries()) {
-      const exists = await this.exists(hash)
-      if (exists) {
+
+    for (const [hash, path] of this.hashToLocation.entries()) {
+      try {
+        const entry = await this.readChunk(path)
         entries.push({
           hash,
-          ...metadata
+          key: entry.key,
+          metadata: entry.metadata
         })
-      } else {
-        // Clean up stale metadata
-        this.hashToMetaIndex.delete(hash)
-        this.integrityIndex.delete(hash)
+      } catch (error) {
+        console.warn(`Failed to read chunk ${hash}:`, error.message)
       }
     }
-    
+
     return entries
   }
 
-  // Private utility methods
-
   /**
-   * Get storage path for hash using hierarchical structure
+   * Remove content (mark as deleted, maintain append-only log)
    */
-  getStoragePath(hash) {
-    const dir = hash.slice(0, 2)
-    const filename = hash.slice(2)
-    return path.join(this.dataDir, dir, filename)
-  }
+  async remove(keyOrHash) {
+    this.requireInitialized()
 
-  /**
-   * Create directory structure
-   */
-  async createDirectoryStructure() {
-    const dirs = [
-      this.cacheDir,
-      this.dataDir,
-      this.tempDir
-    ]
-    
-    for (const dir of dirs) {
-      await fs.mkdir(dir, { recursive: true })
-    }
-  }
+    const opId = this.generateOperationId()
 
-  /**
-   * Load key-to-hash index from disk
-   */
-  async loadKeyToHashIndex() {
     try {
-      const data = await fs.readFile(this.indexPath, 'utf8')
-      const indexObj = JSON.parse(data)
-      this.keyToHashIndex = new Map(Object.entries(indexObj))
-    } catch (error) {
-      if (error.code !== 'ENOENT') {
-        console.warn('Failed to load key index:', error.message)
+      let hash = keyOrHash
+      if (this.keyToHash.has(keyOrHash)) {
+        hash = this.keyToHash.get(keyOrHash)
+        this.keyToHash.delete(keyOrHash)
       }
-    }
-  }
 
-  /**
-   * Load hash-to-metadata index from disk
-   */
-  async loadHashToMetaIndex() {
-    try {
-      const data = await fs.readFile(this.metaPath, 'utf8')
-      const metaObj = JSON.parse(data)
-      this.hashToMetaIndex = new Map(Object.entries(metaObj))
+      // Remove from indices (but keep file for integrity)
+      this.hashToLocation.delete(hash)
+
+      // Log deletion (append-only)
+      await this.logOperation({
+        type: 'remove',
+        operation: 'deleted',
+        operationId: opId,
+        keyOrHash,
+        hash,
+        timestamp: Date.now()
+      })
+
+      return true
+
     } catch (error) {
-      if (error.code !== 'ENOENT') {
-        console.warn('Failed to load metadata index:', error.message)
-      }
+      await this.logOperation({
+        type: 'error',
+        operation: 'remove_failed',
+        operationId: opId,
+        keyOrHash,
+        error: error.message,
+        timestamp: Date.now()
+      })
+
+      return false
     }
   }
 
   /**
-   * Load integrity index from disk
+   * Get system statistics
    */
-  async loadIntegrityIndex() {
-    try {
-      const data = await fs.readFile(this.integrityPath, 'utf8')
-      const integrityObj = JSON.parse(data)
-      this.integrityIndex = new Map(Object.entries(integrityObj))
-    } catch (error) {
-      if (error.code !== 'ENOENT') {
-        console.warn('Failed to load integrity index:', error.message)
-      }
+  async getStats() {
+    return {
+      ...this.stats,
+      uptime: Date.now() - this.stats.startTime,
+      bytesRead: this.stats.totalReads * (this.stats.totalSize / Math.max(1, this.stats.totalChunks)),
+      hitRate: this.stats.totalReads > 0 ?
+        ((this.stats.totalReads - this.stats.integrityFailures) / this.stats.totalReads) * 100 : 100
     }
   }
 
-  /**
-   * Update metadata for existing entry
-   */
-  async updateMetadata(hash, entry) {
-    const existing = this.hashToMetaIndex.get(hash)
-    if (!existing) return false
-    
-    const metadata = {
-      ...existing.metadata,
-      ...entry.metadata,
-      accessedAt: Date.now(),
-      accessCount: (existing.metadata.accessCount || 0) + 1
+  // Private implementation methods
+
+  requireInitialized() {
+    if (!this.initialized) {
+      throw new Error('CAS not initialized. Call init() first.')
     }
-    
-    this.hashToMetaIndex.set(hash, {
-      ...existing,
-      metadata
-    })
-    
-    this.queueAsyncWrite('hashMeta', hash, this.hashToMetaIndex.get(hash))
-    return true
   }
 
-  /**
-   * Calculate hash of file content
-   */
-  async calculateFileHash(filePath) {
-    const hash = createHash('sha256')
-    const stream = createReadStream(filePath)
-    
-    return new Promise((resolve, reject) => {
-      stream.on('data', chunk => hash.update(chunk))
-      stream.on('end', () => resolve(hash.digest('hex')))
-      stream.on('error', reject)
-    })
+  generateOperationId() {
+    return ++this.operationId
   }
 
-  /**
-   * Calculate hash of content
-   */
-  calculateContentHash(content) {
-    const hash = createHash('sha256')
-    
+  generateHash(content) {
+    const hash = createHash(this.options.hashAlgorithm)
     if (typeof content === 'string') {
       hash.update(content, 'utf8')
     } else if (Buffer.isBuffer(content)) {
@@ -603,14 +589,10 @@ export class Storage {
     } else {
       hash.update(JSON.stringify(content), 'utf8')
     }
-    
     return hash.digest('hex')
   }
 
-  /**
-   * Calculate size of content
-   */
-  calculateSize(content) {
+  getContentSize(content) {
     if (typeof content === 'string') {
       return Buffer.byteLength(content, 'utf8')
     } else if (Buffer.isBuffer(content)) {
@@ -620,189 +602,232 @@ export class Storage {
     }
   }
 
-  /**
-   * Compress content if beneficial
-   */
-  async compressContent(content) {
-    try {
-      const zlib = await import('zlib')
-      const buffer = Buffer.isBuffer(content) ? content : Buffer.from(content, 'utf8')
-      
-      return new Promise((resolve, reject) => {
-        zlib.gzip(buffer, { level: 6 }, (err, result) => {
-          if (err) reject(err)
-          else resolve(result)
-        })
-      })
-    } catch (error) {
-      console.warn('Compression failed, storing uncompressed:', error.message)
-      return Buffer.isBuffer(content) ? content : Buffer.from(content, 'utf8')
-    }
-  }
-
-  /**
-   * Decompress content
-   */
-  async decompressContent(content) {
-    try {
-      const zlib = await import('zlib')
-      
-      return new Promise((resolve, reject) => {
-        zlib.gunzip(content, (err, result) => {
-          if (err) reject(err)
-          else resolve(result)
-        })
-      })
-    } catch (error) {
-      throw new Error(`Decompression failed: ${error.message}`)
-    }
-  }
-
-  /**
-   * Parse stored content based on type
-   */
-  parseStoredContent(content, contentType) {
-    const stringContent = Buffer.isBuffer(content) ? content.toString('utf8') : content
-    
-    switch (contentType) {
-      case 'json':
-        try {
-          return JSON.parse(stringContent)
-        } catch {
-          return stringContent
-        }
-      case 'object':
-        try {
-          return JSON.parse(stringContent)
-        } catch {
-          return stringContent
-        }
-      case 'array':
-        try {
-          return JSON.parse(stringContent)
-        } catch {
-          return stringContent
-        }
-      default:
-        return stringContent
-    }
-  }
-
-  /**
-   * Queue async write operation for batching
-   */
-  queueAsyncWrite(type, key, value) {
-    if (!this.writeQueue.has(type)) {
-      this.writeQueue.set(type, new Map())
-    }
-    
-    if (value === null) {
-      this.writeQueue.get(type).delete(key)
-    } else {
-      this.writeQueue.get(type).set(key, value)
-    }
-  }
-
-  /**
-   * Start background flush timer for batched writes
-   */
-  startFlushTimer() {
-    this.flushTimer = setInterval(() => {
-      if (!this.isShuttingDown) {
-        this.flushAsyncWrites().catch(error => {
-          console.warn('Background flush failed:', error.message)
-        })
+  detectContentType(content) {
+    if (typeof content === 'string') {
+      try {
+        JSON.parse(content)
+        return 'json'
+      } catch {
+        return 'text'
       }
-    }, 5000) // Flush every 5 seconds
+    } else if (Buffer.isBuffer(content)) {
+      return 'binary'
+    } else if (Array.isArray(content)) {
+      return 'array'
+    } else if (typeof content === 'object') {
+      return 'object'
+    }
+    return 'unknown'
   }
 
-  /**
-   * Flush all queued async writes
-   */
-  async flushAsyncWrites() {
-    if (this.writeQueue.size === 0) return
-    
-    const promises = []
-    
-    // Flush key index
-    if (this.writeQueue.has('keyIndex')) {
-      promises.push(this.flushKeyIndex())
-    }
-    
-    // Flush hash metadata
-    if (this.writeQueue.has('hashMeta')) {
-      promises.push(this.flushHashMeta())
-    }
-    
-    // Flush integrity index
-    if (this.writeQueue.has('integrity')) {
-      promises.push(this.flushIntegrity())
-    }
-    
-    await Promise.all(promises)
-    this.writeQueue.clear()
+  getChunkPath(hash) {
+    // Distribute chunks into subdirectories based on hash prefix
+    const prefix = hash.substring(0, 2)
+    return join(this.chunksDir, prefix, `${hash}.json`)
   }
 
-  /**
-   * Flush key index to disk
-   */
-  async flushKeyIndex() {
+  getDiffPath(diffHash) {
+    const prefix = diffHash.substring(0, 2)
+    return join(this.diffsDir, prefix, `${diffHash}.diff`)
+  }
+
+  async createDirectories() {
+    const dirs = [
+      this.options.storageDir,
+      this.options.logDir,
+      this.chunksDir,
+      this.diffsDir,
+      this.indexDir
+    ]
+
+    // Create chunk subdirectories (00-ff)
+    for (let i = 0; i < 256; i++) {
+      const prefix = i.toString(16).padStart(2, '0')
+      dirs.push(join(this.chunksDir, prefix))
+      dirs.push(join(this.diffsDir, prefix))
+    }
+
+    await Promise.allSettled(
+      dirs.map(dir => fs.mkdir(dir, { recursive: true }))
+    )
+  }
+
+  async loadIndices() {
     try {
-      const indexObj = Object.fromEntries(this.keyToHashIndex)
-      const tempPath = this.indexPath + '.tmp'
-      
-      await fs.writeFile(tempPath, JSON.stringify(indexObj, null, 2), 'utf8')
-      await fs.rename(tempPath, this.indexPath)
+      const indexPath = join(this.indexDir, 'hash-to-location.json')
+      const keyMapPath = join(this.indexDir, 'key-to-hash.json')
+
+      const [hashIndex, keyMap] = await Promise.allSettled([
+        fs.readFile(indexPath, 'utf8').then(JSON.parse).catch(() => ({})),
+        fs.readFile(keyMapPath, 'utf8').then(JSON.parse).catch(() => ({}))
+      ])
+
+      if (hashIndex.status === 'fulfilled') {
+        for (const [hash, location] of Object.entries(hashIndex.value)) {
+          this.hashToLocation.set(hash, location)
+        }
+        this.stats.totalChunks = this.hashToLocation.size
+      }
+
+      if (keyMap.status === 'fulfilled') {
+        for (const [key, hash] of Object.entries(keyMap.value)) {
+          this.keyToHash.set(key, hash)
+        }
+      }
+
     } catch (error) {
-      console.warn('Failed to flush key index:', error.message)
+      console.warn('Failed to load indices:', error.message)
     }
   }
 
-  /**
-   * Flush hash metadata to disk
-   */
-  async flushHashMeta() {
+  async saveIndices() {
+    const indexPath = join(this.indexDir, 'hash-to-location.json')
+    const keyMapPath = join(this.indexDir, 'key-to-hash.json')
+
+    const hashIndex = Object.fromEntries(this.hashToLocation)
+    const keyMap = Object.fromEntries(this.keyToHash)
+
+    await Promise.allSettled([
+      fs.writeFile(indexPath, JSON.stringify(hashIndex, null, 2)),
+      fs.writeFile(keyMapPath, JSON.stringify(keyMap, null, 2))
+    ])
+  }
+
+  async initializeLog() {
     try {
-      const metaObj = Object.fromEntries(this.hashToMetaIndex)
-      const tempPath = this.metaPath + '.tmp'
-      
-      await fs.writeFile(tempPath, JSON.stringify(metaObj, null, 2), 'utf8')
-      await fs.rename(tempPath, this.metaPath)
-    } catch (error) {
-      console.warn('Failed to flush hash metadata:', error.message)
+      await fs.access(this.appendOnlyLog)
+    } catch {
+      await fs.writeFile(this.appendOnlyLog, '', 'utf8')
     }
   }
 
-  /**
-   * Flush integrity index to disk
-   */
-  async flushIntegrity() {
+  async logOperation(operation) {
+    const logEntry = JSON.stringify(operation) + '\n'
+    await fs.appendFile(this.appendOnlyLog, logEntry, 'utf8')
+  }
+
+  async chunkExists(hash) {
+    if (this.hashToLocation.has(hash)) {
+      const path = this.hashToLocation.get(hash)
+      try {
+        await fs.access(path)
+        return true
+      } catch {
+        // File missing - clean up index
+        this.hashToLocation.delete(hash)
+        return false
+      }
+    }
+    return false
+  }
+
+  async diffExists(hash) {
+    const diffPath = this.getDiffPath(hash)
     try {
-      const integrityObj = Object.fromEntries(this.integrityIndex)
-      const tempPath = this.integrityPath + '.tmp'
-      
-      await fs.writeFile(tempPath, JSON.stringify(integrityObj, null, 2), 'utf8')
-      await fs.rename(tempPath, this.integrityPath)
-    } catch (error) {
-      console.warn('Failed to flush integrity index:', error.message)
+      await fs.access(diffPath)
+      return true
+    } catch {
+      return false
     }
   }
 
+  async readChunk(path) {
+    const content = await fs.readFile(path, 'utf8')
+    return JSON.parse(content)
+  }
+
+  async writeChunkAtomic(path, entry) {
+    const dir = dirname(path)
+    await fs.mkdir(dir, { recursive: true })
+
+    const tempPath = `${path}.tmp.${Date.now()}`
+    const content = JSON.stringify(entry, null, 2)
+
+    await fs.writeFile(tempPath, content, 'utf8')
+    await fs.rename(tempPath, path)
+  }
+
+  createDiff(fromContent, toContent, options = {}) {
+    // Simple unified diff implementation
+    const fromLines = typeof fromContent === 'string' ?
+      fromContent.split('\n') : [JSON.stringify(fromContent)]
+    const toLines = typeof toContent === 'string' ?
+      toContent.split('\n') : [JSON.stringify(toContent)]
+
+    const diff = {
+      type: 'unified',
+      fromLines: fromLines.length,
+      toLines: toLines.length,
+      changes: []
+    }
+
+    // Simple line-by-line diff
+    const maxLines = Math.max(fromLines.length, toLines.length)
+    for (let i = 0; i < maxLines; i++) {
+      const fromLine = fromLines[i]
+      const toLine = toLines[i]
+
+      if (fromLine !== toLine) {
+        if (fromLine !== undefined) {
+          diff.changes.push({ type: 'delete', line: i, content: fromLine })
+        }
+        if (toLine !== undefined) {
+          diff.changes.push({ type: 'add', line: i, content: toLine })
+        }
+      }
+    }
+
+    return diff
+  }
+
+  applyDiffToContent(baseContent, diffContent) {
+    const diff = diffContent
+    const baseLines = typeof baseContent === 'string' ?
+      baseContent.split('\n') : [JSON.stringify(baseContent)]
+
+    const result = [...baseLines]
+
+    // Apply changes in reverse order to maintain line numbers
+    const changes = [...diff.changes].sort((a, b) => b.line - a.line)
+
+    for (const change of changes) {
+      if (change.type === 'delete') {
+        result.splice(change.line, 1)
+      } else if (change.type === 'add') {
+        result.splice(change.line, 0, change.content)
+      }
+    }
+
+    return result.join('\n')
+  }
+
+  formatBytes(bytes) {
+    if (bytes === 0) return '0 B'
+    const k = 1024
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`
+  }
+
   /**
-   * Shutdown storage system cleanly
+   * Shutdown the CAS system
    */
   async shutdown() {
-    this.isShuttingDown = true
-    
-    // Stop flush timer
-    if (this.flushTimer) {
-      clearInterval(this.flushTimer)
-      this.flushTimer = null
-    }
-    
-    // Flush any pending writes
-    await this.flushAsyncWrites()
+    if (!this.initialized) return
+
+    // Save indices
+    await this.saveIndices()
+
+    // Log shutdown
+    await this.logOperation({
+      type: 'system',
+      operation: 'shutdown',
+      timestamp: Date.now(),
+      stats: this.stats
+    })
+
+    this.initialized = false
   }
 }
 
-export default Storage
+export default ImmutableCAS

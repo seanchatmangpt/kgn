@@ -1,1 +1,39 @@
-{}
+{
+  "name": "@kgen/test-utils",
+  "version": "1.0.0",
+  "description": "KGEN Test Utilities - London School TDD mocks and helpers",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./mocks": "./src/mocks.js",
+    "./helpers": "./src/helpers.js",
+    "./fixtures": "./src/fixtures.js",
+    "./matchers": "./src/matchers.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src/ --ext .js",
+    "lint:fix": "eslint src/ --ext .js --fix"
+  },
+  "keywords": [
+    "kgen",
+    "testing",
+    "mocks",
+    "london-school-tdd",
+    "test-doubles"
+  ],
+  "author": "DfLLSS Project",
+  "license": "MIT",
+  "dependencies": {
+    "vitest": "^1.2.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ]
+}
