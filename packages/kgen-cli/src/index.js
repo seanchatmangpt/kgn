@@ -27,6 +27,8 @@ import generatorsCommands from './commands/generators/index.js';
 import serverCommands from './commands/server/index.js';
 import initCommand from './commands/init.js';
 import templateCommand from './commands/template.js';
+import documentCommand from './commands/document.js';
+import marketplaceCommand from './commands/marketplace.js';
 
 const main = defineCommand({
   meta: {
@@ -67,6 +69,8 @@ const main = defineCommand({
     server: serverCommands,
     init: initCommand,
     template: templateCommand,
+    document: documentCommand,
+    marketplace: marketplaceCommand,
     completion: defineCommand({
       meta: {
         name: 'completion',

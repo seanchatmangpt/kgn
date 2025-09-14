@@ -7,7 +7,7 @@
 
 **Deterministic artifact generation from RDF knowledge graphs.**
 
-KGEN transforms semantic web data into various output formats through template-driven generation, ensuring complete reproducibility and provenance tracking. Perfect for documentation generation, compliance reporting, and semantic web applications.
+KGEN transforms knowledge graphs (RDF/OWL data) into various output formats through template-driven generation, ensuring complete reproducibility and provenance tracking. Perfect for code generation, documentation, compliance reporting, and data-driven applications.
 
 ## 🚀 Quick Start
 
@@ -44,10 +44,10 @@ kgen drift check --baseline main
 - **Content-addressed caching** with SHA-256 integrity verification
 - **Drift detection** to identify unexpected changes in generated artifacts
 
-### 🧠 Semantic Web Native
+### 🧠 Knowledge Graph Native
 - **RDF/Turtle support** with N3.js parsing and SPARQL querying
 - **SHACL validation** for data quality and business rule enforcement
-- **Ontology integration** with reasoning and inference capabilities
+- **Ontology integration** with schema validation and type checking
 
 ### 🏢 Enterprise Ready
 - **Compliance frameworks** for HIPAA, SOX, GDPR, and 21 CFR Part 11
