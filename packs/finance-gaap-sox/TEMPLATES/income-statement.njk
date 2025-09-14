@@ -1,0 +1,213 @@
+{# Income Statement Template - GAAP Compliant #}
+{# Generates P&L statement in multiple formats (HTML, DOCX, PDF) #}
+
+{% set company = data.company or "Company Name" %}
+{% set period = data.period or "Period Ending" %}
+{% set currency = data.currency or "USD" %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Income Statement - {{ company }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h1 { text-align: center; margin-bottom: 5px; }
+        h2 { text-align: center; font-size: 16px; margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background-color: #f0f0f0; padding: 10px; text-align: left; border-bottom: 2px solid #333; }
+        td { padding: 8px; border-bottom: 1px solid #ddd; }
+        .amount { text-align: right; font-family: monospace; }
+        .total { font-weight: bold; border-top: 1px solid #333; }
+        .subtotal { font-style: italic; }
+        .indent1 { padding-left: 20px; }
+        .indent2 { padding-left: 40px; }
+        .negative { color: red; }
+        .footer { margin-top: 30px; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+    <h1>{{ company }}</h1>
+    <h2>INCOME STATEMENT</h2>
+    <h2>For the Period Ending {{ period }}</h2>
+    <h2>(in thousands of {{ currency }})</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th width="60%">Item</th>
+                <th width="20%" class="amount">Current Period</th>
+                <th width="20%" class="amount">Prior Period</th>
+            </tr>
+        </thead>
+        <tbody>
+            {# Revenue Section #}
+            <tr>
+                <td colspan="3"><strong>REVENUE</strong></td>
+            </tr>
+            <tr>
+                <td class="indent1">Gross Sales</td>
+                <td class="amount">{{ data.revenue.grossSales | number }}</td>
+                <td class="amount">{{ data.prior.revenue.grossSales | number }}</td>
+            </tr>
+            <tr>
+                <td class="indent1">Less: Returns and Allowances</td>
+                <td class="amount negative">({{ data.revenue.returns | number }})</td>
+                <td class="amount negative">({{ data.prior.revenue.returns | number }})</td>
+            </tr>
+            <tr>
+                <td class="indent1">Less: Sales Discounts</td>
+                <td class="amount negative">({{ data.revenue.discounts | number }})</td>
+                <td class="amount negative">({{ data.prior.revenue.discounts | number }})</td>
+            </tr>
+            <tr class="subtotal">
+                <td><strong>Net Revenue</strong></td>
+                <td class="amount total">{{ data.revenue.net | number }}</td>
+                <td class="amount total">{{ data.prior.revenue.net | number }}</td>
+            </tr>
+
+            {# Cost of Goods Sold #}
+            <tr>
+                <td colspan="3">&nbsp;</td>
+            </tr>
+            <tr>
+                <td><strong>COST OF GOODS SOLD</strong></td>
+                <td class="amount">({{ data.cogs.total | number }})</td>
+                <td class="amount">({{ data.prior.cogs.total | number }})</td>
+            </tr>
+
+            {# Gross Profit #}
+            <tr class="subtotal">
+                <td><strong>GROSS PROFIT</strong></td>
+                <td class="amount total">{{ data.grossProfit | number }}</td>
+                <td class="amount total">{{ data.prior.grossProfit | number }}</td>
+            </tr>
+
+            {# Operating Expenses #}
+            <tr>
+                <td colspan="3">&nbsp;</td>
+            </tr>
+            <tr>
+                <td colspan="3"><strong>OPERATING EXPENSES</strong></td>
+            </tr>
+            <tr>
+                <td class="indent1">Selling Expenses</td>
+                <td class="amount">({{ data.expenses.selling | number }})</td>
+                <td class="amount">({{ data.prior.expenses.selling | number }})</td>
+            </tr>
+            <tr>
+                <td class="indent1">General & Administrative</td>
+                <td class="amount">({{ data.expenses.general | number }})</td>
+                <td class="amount">({{ data.prior.expenses.general | number }})</td>
+            </tr>
+            <tr>
+                <td class="indent1">Research & Development</td>
+                <td class="amount">({{ data.expenses.rd | number }})</td>
+                <td class="amount">({{ data.prior.expenses.rd | number }})</td>
+            </tr>
+            <tr>
+                <td class="indent1">Depreciation & Amortization</td>
+                <td class="amount">({{ data.expenses.depreciation | number }})</td>
+                <td class="amount">({{ data.prior.expenses.depreciation | number }})</td>
+            </tr>
+            <tr class="subtotal">
+                <td class="indent1"><strong>Total Operating Expenses</strong></td>
+                <td class="amount total">({{ data.expenses.total | number }})</td>
+                <td class="amount total">({{ data.prior.expenses.total | number }})</td>
+            </tr>
+
+            {# Operating Income #}
+            <tr>
+                <td><strong>OPERATING INCOME (EBIT)</strong></td>
+                <td class="amount total">{{ data.operatingIncome | number }}</td>
+                <td class="amount total">{{ data.prior.operatingIncome | number }}</td>
+            </tr>
+
+            {# Other Income/Expenses #}
+            <tr>
+                <td colspan="3">&nbsp;</td>
+            </tr>
+            <tr>
+                <td colspan="3"><strong>OTHER INCOME (EXPENSES)</strong></td>
+            </tr>
+            <tr>
+                <td class="indent1">Interest Income</td>
+                <td class="amount">{{ data.other.interestIncome | number }}</td>
+                <td class="amount">{{ data.prior.other.interestIncome | number }}</td>
+            </tr>
+            <tr>
+                <td class="indent1">Interest Expense</td>
+                <td class="amount negative">({{ data.other.interestExpense | number }})</td>
+                <td class="amount negative">({{ data.prior.other.interestExpense | number }})</td>
+            </tr>
+            <tr>
+                <td class="indent1">Other, net</td>
+                <td class="amount">{{ data.other.other | number }}</td>
+                <td class="amount">{{ data.prior.other.other | number }}</td>
+            </tr>
+
+            {# Income Before Tax #}
+            <tr>
+                <td><strong>INCOME BEFORE INCOME TAXES</strong></td>
+                <td class="amount total">{{ data.incomeBeforeTax | number }}</td>
+                <td class="amount total">{{ data.prior.incomeBeforeTax | number }}</td>
+            </tr>
+
+            {# Income Tax #}
+            <tr>
+                <td>Income Tax Expense</td>
+                <td class="amount">({{ data.incomeTax | number }})</td>
+                <td class="amount">({{ data.prior.incomeTax | number }})</td>
+            </tr>
+
+            {# Net Income #}
+            <tr class="total">
+                <td><strong>NET INCOME</strong></td>
+                <td class="amount total"><strong>{{ data.netIncome | number }}</strong></td>
+                <td class="amount total"><strong>{{ data.prior.netIncome | number }}</strong></td>
+            </tr>
+
+            {# Earnings Per Share #}
+            <tr>
+                <td colspan="3">&nbsp;</td>
+            </tr>
+            <tr>
+                <td><strong>EARNINGS PER SHARE</strong></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td class="indent1">Basic EPS</td>
+                <td class="amount">${{ data.eps.basic | number(2) }}</td>
+                <td class="amount">${{ data.prior.eps.basic | number(2) }}</td>
+            </tr>
+            <tr>
+                <td class="indent1">Diluted EPS</td>
+                <td class="amount">${{ data.eps.diluted | number(2) }}</td>
+                <td class="amount">${{ data.prior.eps.diluted | number(2) }}</td>
+            </tr>
+            <tr>
+                <td class="indent1">Weighted Average Shares (thousands)</td>
+                <td class="amount">{{ data.shares.basic | number }}</td>
+                <td class="amount">{{ data.prior.shares.basic | number }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p><strong>Notes:</strong></p>
+        <p>1. Prepared in accordance with Generally Accepted Accounting Principles (GAAP)</p>
+        <p>2. All amounts in thousands except per share data</p>
+        <p>3. See accompanying notes to financial statements</p>
+
+        {% if data.sox %}
+        <p><strong>SOX Certification:</strong></p>
+        <p>This financial statement has been reviewed and certified by:</p>
+        <p>CEO: {{ data.sox.ceo }} - Date: {{ data.sox.ceoDate }}</p>
+        <p>CFO: {{ data.sox.cfo }} - Date: {{ data.sox.cfoDate }}</p>
+        {% endif %}
+
+        <p><em>Generated by KGEN v1.0.0 - Deterministic Financial Reporting</em></p>
+        <p><em>Document Hash: {{ documentHash }}</em></p>
+    </div>
+</body>
+</html>

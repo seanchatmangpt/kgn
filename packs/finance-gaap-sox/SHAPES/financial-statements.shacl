@@ -1,0 +1,300 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix gaap: <https://kgen.dev/ontology/gaap#> .
+@prefix sox: <https://kgen.dev/ontology/sox#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# SHACL Shapes for Financial Statement Validation
+# Ensures GAAP compliance and SOX control requirements
+
+# Income Statement Shape
+gaap:IncomeStatementShape a sh:NodeShape ;
+    sh:targetClass gaap:IncomeStatement ;
+    sh:property [
+        sh:path gaap:hasRevenue ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:name "Revenue" ;
+        sh:message "Income statement must have revenue"
+    ] ;
+    sh:property [
+        sh:path gaap:hasExpenses ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:name "Expenses" ;
+        sh:message "Income statement must have expenses"
+    ] ;
+    sh:property [
+        sh:path gaap:hasNetIncome ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:name "Net Income" ;
+        sh:message "Income statement must have exactly one net income"
+    ] ;
+    sh:property [
+        sh:path gaap:hasPeriod ;
+        sh:minCount 1 ;
+        sh:class gaap:ReportingPeriod ;
+        sh:name "Reporting Period" ;
+        sh:message "Must specify reporting period"
+    ] ;
+    sh:property [
+        sh:path gaap:hasCurrency ;
+        sh:minCount 1 ;
+        sh:pattern "^[A-Z]{3}$" ;
+        sh:name "Currency Code" ;
+        sh:message "Must use ISO 4217 currency code"
+    ] ;
+    sh:sparql [
+        sh:message "Net Income must equal Revenue minus Expenses" ;
+        sh:prefixes gaap: ;
+        sh:select """
+            SELECT $this ?revenue ?expenses ?netIncome
+            WHERE {
+                $this gaap:hasRevenue ?revenue ;
+                      gaap:hasExpenses ?expenses ;
+                      gaap:hasNetIncome ?netIncome .
+                FILTER (?netIncome != ?revenue - ?expenses)
+            }
+        """
+    ] .
+
+# Balance Sheet Shape
+gaap:BalanceSheetShape a sh:NodeShape ;
+    sh:targetClass gaap:BalanceSheet ;
+    sh:property [
+        sh:path gaap:hasTotalAssets ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:name "Total Assets" ;
+        sh:message "Balance sheet must have non-negative total assets"
+    ] ;
+    sh:property [
+        sh:path gaap:hasTotalLiabilities ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:name "Total Liabilities" ;
+        sh:message "Balance sheet must have non-negative total liabilities"
+    ] ;
+    sh:property [
+        sh:path gaap:hasTotalEquity ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:name "Total Equity" ;
+        sh:message "Balance sheet must have total equity"
+    ] ;
+    sh:sparql [
+        sh:message "Assets must equal Liabilities plus Equity (fundamental equation)" ;
+        sh:prefixes gaap: ;
+        sh:select """
+            SELECT $this ?assets ?liabilities ?equity
+            WHERE {
+                $this gaap:hasTotalAssets ?assets ;
+                      gaap:hasTotalLiabilities ?liabilities ;
+                      gaap:hasTotalEquity ?equity .
+                FILTER (ABS(?assets - (?liabilities + ?equity)) > 0.01)
+            }
+        """
+    ] .
+
+# Cash Flow Statement Shape
+gaap:CashFlowStatementShape a sh:NodeShape ;
+    sh:targetClass gaap:CashFlowStatement ;
+    sh:property [
+        sh:path gaap:hasOperatingCashFlow ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:name "Operating Cash Flow"
+    ] ;
+    sh:property [
+        sh:path gaap:hasInvestingCashFlow ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:name "Investing Cash Flow"
+    ] ;
+    sh:property [
+        sh:path gaap:hasFinancingCashFlow ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:name "Financing Cash Flow"
+    ] ;
+    sh:property [
+        sh:path gaap:hasBeginningCash ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:name "Beginning Cash Balance"
+    ] ;
+    sh:property [
+        sh:path gaap:hasEndingCash ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:name "Ending Cash Balance"
+    ] ;
+    sh:sparql [
+        sh:message "Ending cash must equal beginning cash plus net cash flows" ;
+        sh:prefixes gaap: ;
+        sh:select """
+            SELECT $this ?beginning ?operating ?investing ?financing ?ending
+            WHERE {
+                $this gaap:hasBeginningCash ?beginning ;
+                      gaap:hasOperatingCashFlow ?operating ;
+                      gaap:hasInvestingCashFlow ?investing ;
+                      gaap:hasFinancingCashFlow ?financing ;
+                      gaap:hasEndingCash ?ending .
+                BIND (?beginning + ?operating + ?investing + ?financing AS ?calculated)
+                FILTER (ABS(?ending - ?calculated) > 0.01)
+            }
+        """
+    ] .
+
+# Revenue Recognition Shape (ASC 606)
+gaap:RevenueShape a sh:NodeShape ;
+    sh:targetClass gaap:Revenue ;
+    sh:property [
+        sh:path gaap:hasContract ;
+        sh:minCount 1 ;
+        sh:name "Contract" ;
+        sh:message "Revenue must be associated with a contract (ASC 606)"
+    ] ;
+    sh:property [
+        sh:path gaap:hasPerformanceObligation ;
+        sh:minCount 1 ;
+        sh:name "Performance Obligation" ;
+        sh:message "Revenue must have identified performance obligations"
+    ] ;
+    sh:property [
+        sh:path gaap:hasTransactionPrice ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:name "Transaction Price"
+    ] ;
+    sh:property [
+        sh:path gaap:recognitionDate ;
+        sh:minCount 1 ;
+        sh:datatype xsd:date ;
+        sh:name "Recognition Date"
+    ] .
+
+# SOX Control Shape
+sox:ControlShape a sh:NodeShape ;
+    sh:targetClass sox:InternalControl ;
+    sh:property [
+        sh:path sox:controlId ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[A-Z]{2,4}-[0-9]{3,5}$" ;
+        sh:name "Control ID" ;
+        sh:message "Control must have unique ID in format XX-000"
+    ] ;
+    sh:property [
+        sh:path sox:controlDescription ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:minLength 10 ;
+        sh:name "Control Description"
+    ] ;
+    sh:property [
+        sh:path sox:controlType ;
+        sh:minCount 1 ;
+        sh:in (sox:PreventiveControl sox:DetectiveControl sox:CompensatingControl) ;
+        sh:name "Control Type"
+    ] ;
+    sh:property [
+        sh:path sox:controlFrequency ;
+        sh:minCount 1 ;
+        sh:in ("Continuous" "Daily" "Weekly" "Monthly" "Quarterly" "Annual") ;
+        sh:name "Control Frequency"
+    ] ;
+    sh:property [
+        sh:path sox:lastTested ;
+        sh:datatype xsd:date ;
+        sh:name "Last Test Date"
+    ] ;
+    sh:property [
+        sh:path sox:isEffective ;
+        sh:minCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:name "Control Effectiveness"
+    ] .
+
+# Journal Entry Shape (for audit trail)
+gaap:JournalEntryShape a sh:NodeShape ;
+    sh:targetClass gaap:JournalEntry ;
+    sh:property [
+        sh:path gaap:entryDate ;
+        sh:minCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:name "Entry Date"
+    ] ;
+    sh:property [
+        sh:path gaap:enteredBy ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:name "Entered By"
+    ] ;
+    sh:property [
+        sh:path gaap:approvedBy ;
+        sh:datatype xsd:string ;
+        sh:name "Approved By"
+    ] ;
+    sh:property [
+        sh:path gaap:hasDebit ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:name "Debit Amount"
+    ] ;
+    sh:property [
+        sh:path gaap:hasCredit ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:name "Credit Amount"
+    ] ;
+    sh:sparql [
+        sh:message "Journal entry must balance (debits = credits)" ;
+        sh:prefixes gaap: ;
+        sh:select """
+            SELECT $this ?debit ?credit
+            WHERE {
+                $this gaap:hasDebit ?debit ;
+                      gaap:hasCredit ?credit .
+                FILTER (?debit != ?credit)
+            }
+        """
+    ] .
+
+# Financial Ratio Validation
+gaap:FinancialRatioShape a sh:NodeShape ;
+    sh:targetClass gaap:FinancialRatio ;
+    sh:property [
+        sh:path gaap:currentRatio ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Current ratio must be non-negative"
+    ] ;
+    sh:property [
+        sh:path gaap:debtToEquityRatio ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Debt-to-equity ratio must be non-negative"
+    ] ;
+    sh:property [
+        sh:path gaap:returnOnAssets ;
+        sh:datatype xsd:decimal ;
+        sh:message "ROA percentage"
+    ] ;
+    sh:property [
+        sh:path gaap:grossMargin ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 100 ;
+        sh:message "Gross margin must be between 0 and 100%"
+    ] .

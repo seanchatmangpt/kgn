@@ -1,0 +1,136 @@
+{
+  "$schema": "https://kgen.dev/schemas/kpack-1.0.json",
+  "apiVersion": "kpack/v1",
+  "name": "@kgen/finance-gaap-sox",
+  "version": "1.0.0",
+  "description": "GAAP/SOX compliant financial reporting pack with P&L, Balance Sheet, and Cash Flow templates",
+
+  "publisher": {
+    "did": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+    "displayName": "KGEN Finance Team",
+    "email": "finance@kgen.dev"
+  },
+
+  "facets": {
+    "domain": "Finance",
+    "compliance": "SOX",
+    "artifact": "Financial Statements",
+    "region": "US",
+    "industry": "All",
+    "reporting": "GAAP"
+  },
+
+  "dependencies": [
+    {
+      "name": "@kgen/core-ontology",
+      "versionRange": "^1.0.0"
+    }
+  ],
+
+  "contents": [
+    {
+      "path": "IR/gaap-ontology.ttl",
+      "role": "ontology",
+      "mediaType": "text/turtle",
+      "digest": "blake3-256:pending",
+      "description": "GAAP accounting principles ontology"
+    },
+    {
+      "path": "IR/sox-compliance.ttl",
+      "role": "ontology",
+      "mediaType": "text/turtle",
+      "digest": "blake3-256:pending",
+      "description": "SOX compliance rules and controls"
+    },
+    {
+      "path": "SHAPES/financial-statements.shacl",
+      "role": "shape",
+      "mediaType": "text/turtle",
+      "digest": "blake3-256:pending",
+      "description": "SHACL shapes for financial statement validation"
+    },
+    {
+      "path": "TEMPLATES/income-statement.njk",
+      "role": "template",
+      "mediaType": "text/x-nunjucks",
+      "digest": "blake3-256:pending",
+      "description": "P&L income statement template"
+    },
+    {
+      "path": "TEMPLATES/balance-sheet.njk",
+      "role": "template",
+      "mediaType": "text/x-nunjucks",
+      "digest": "blake3-256:pending",
+      "description": "Balance sheet template"
+    },
+    {
+      "path": "TEMPLATES/cash-flow.njk",
+      "role": "template",
+      "mediaType": "text/x-nunjucks",
+      "digest": "blake3-256:pending",
+      "description": "Cash flow statement template"
+    },
+    {
+      "path": "TEMPLATES/variance-report.njk",
+      "role": "template",
+      "mediaType": "text/x-nunjucks",
+      "digest": "blake3-256:pending",
+      "description": "Budget vs actual variance report"
+    }
+  ],
+
+  "policies": {
+    "trust": {
+      "issuers": ["did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"],
+      "slsaLevel": 3,
+      "requireAttestations": true,
+      "auditTrail": true
+    },
+    "value": {
+      "vector": {
+        "fiatUSD": 199,
+        "reputation": 100,
+        "support": "included"
+      },
+      "satisfies": "fiatUSD>=199 || reputation>=500"
+    },
+    "license": {
+      "spdxId": "Apache-2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    }
+  },
+
+  "provenance": {
+    "builder": {
+      "tool": "kgen",
+      "version": "1.0.0"
+    },
+    "source": {
+      "repository": "https://github.com/kgen/finance-packs",
+      "commit": "main"
+    },
+    "materials": [
+      {
+        "uri": "https://fasb.org/gaap",
+        "digest": "blake3-256:pending"
+      },
+      {
+        "uri": "https://www.sox-online.com/",
+        "digest": "blake3-256:pending"
+      }
+    ],
+    "attestations": []
+  },
+
+  "identity": {
+    "digest": "",
+    "algo": "blake3-256",
+    "size": 0
+  },
+
+  "compat": {
+    "kgen": ">=1.0.0"
+  },
+
+  "signatures": []
+}
