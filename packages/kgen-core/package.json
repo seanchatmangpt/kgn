@@ -12,7 +12,13 @@
     "./gc": "./src/cas/gc.js",
     "./manager": "./src/cas/manager.js",
     "./rdf": "./src/rdf/graph-operations.js",
-    "./rdf/graph": "./src/rdf/graph-operations.js"
+    "./rdf/graph": "./src/rdf/graph-operations.js",
+    "./canonical": "./src/canonical/index.js",
+    "./canonical/rdf": "./src/canonical/rdf-canonicalizer.js",
+    "./canonical/json": "./src/canonical/json-canonicalizer.js",
+    "./canonical/tar": "./src/canonical/tar-canonicalizer.js",
+    "./canonical/metadata": "./src/canonical/metadata-normalizer.js",
+    "./canonical/validator": "./src/canonical/validator.js"
   },
   "scripts": {
     "build": "echo 'kgen-core - ES modules verified'",

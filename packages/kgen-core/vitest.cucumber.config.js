@@ -1,13 +1,10 @@
 import { defineConfig } from 'vitest/config';
+import { cucumber } from '@amiceli/vitest-cucumber';
 
 export default defineConfig({
+  plugins: [cucumber()],
   test: {
     globals: true,
-    environment: 'node',
-    include: ['tests/features/**/*.steps.js'],
-    exclude: ['node_modules/**/*'],
-    testTimeout: 30000,
-    hookTimeout: 30000,
-    setupFiles: []
+    environment: 'node'
   }
 });

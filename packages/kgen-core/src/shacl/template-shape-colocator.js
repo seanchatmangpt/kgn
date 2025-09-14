@@ -5,7 +5,7 @@
  * build-time drift detection between templates and their validation shapes.
  */
 
-import { readdir, readFile, stat } from 'fs/promises';
+import { readdir, readFile, stat, writeFile } from 'fs/promises';
 import { join, dirname, basename, extname } from 'path';
 import consola from 'consola';
 import { StrictSHACLValidator } from './strict-validator.js';

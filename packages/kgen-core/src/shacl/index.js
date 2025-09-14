@@ -1,13 +1,15 @@
 /**
  * KGEN SHACL Validation Module
- * 
+ *
  * Exports the strict SHACL validation system with:
  * - Closed shape validation
- * - Cardinality constraints 
+ * - Cardinality constraints
  * - Template-shape co-location
  * - Build-time drift detection
  * - Performance-optimized validation (80/20 approach)
  */
+
+import { join } from 'path';
 
 // Core validator
 export {
@@ -45,16 +47,16 @@ export function createSHACLSystem(options = {}) {
 // Quick validation utilities
 export async function validateProject(projectDir, options = {}) {
   const system = createSHACLSystem(options);
-  
+
   // Validate template-shape pairs
   const templatesDir = join(projectDir, 'packages', 'kgen-templates', 'templates');
   const dataDir = join(projectDir, 'tests', 'test-data');
-  
+
   const templateValidation = await system.colocator.validateAllPairs(templatesDir, dataDir);
-  
+
   // Detect drift
   const driftReport = await system.driftDetector.detectProjectDrift(projectDir);
-  
+
   return {
     templateValidation,
     driftReport,

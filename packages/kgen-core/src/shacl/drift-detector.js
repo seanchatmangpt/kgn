@@ -8,7 +8,10 @@
 import { readFile, writeFile, mkdir, readdir, stat } from 'fs/promises';
 import { join } from 'path';
 import crypto from 'crypto';
-import consola from 'consola';\nimport { Parser, Store, DataFactory } from 'n3';
+import consola from 'consola';
+import { Parser, Store, DataFactory } from 'n3';
+
+const { namedNode } = DataFactory;
 import { StrictSHACLValidator } from './strict-validator.js';
 import { TemplateShapeColocator } from './template-shape-colocator.js';
 
