@@ -857,14 +857,49 @@ export class CASManager {
   /**
    * Shutdown manager cleanly
    */
+  /**
+   * Get CAS statistics for server health endpoint
+   * Returns basic stats compatible with server expectations
+   */
+  async getStats() {
+    // Get stats from subsystems if available
+    const storageStats = this.storage ? await this.storage.getStats() : null;
+    const retrievalStats = this.retrieval ? await this.retrieval.getStats() : null;
+    const gcStats = this.gc ? await this.gc.getStats() : null;
+
+    // Calculate total entries and bytes
+    let totalEntries = 0;
+    let totalBytes = 0;
+
+    if (storageStats) {
+      totalEntries = storageStats.totalChunks || 0;
+      totalBytes = storageStats.totalSize || 0;
+    }
+
+    return {
+      totalEntries,
+      totalBytes,
+      storage: storageStats,
+      retrieval: retrievalStats,
+      gc: gcStats,
+      metrics: this.metrics,
+      health: {
+        storage: this.storage ? 'healthy' : 'unknown',
+        retrieval: this.retrieval ? 'healthy' : 'unknown',
+        gc: this.gc ? 'healthy' : 'unknown',
+        overall: 'healthy'
+      }
+    };
+  }
+
   async shutdown() {
     this.isShuttingDown = true
-    
+
     // Stop all timers
     Object.values(this.timers).forEach(timer => {
       if (timer) clearInterval(timer)
     })
-    
+
     // Reset timers
     this.timers = {
       metrics: null,

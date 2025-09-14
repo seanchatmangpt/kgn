@@ -5,6 +5,7 @@
 
 import { defineCommand } from 'citty';
 import { readFileSync, existsSync } from 'fs';
+import { Parser, Store } from 'n3';
 
 import { success, error, output } from '../../utils/output.js';
 
@@ -41,41 +42,137 @@ export default defineCommand({
       }
 
       const content = readFileSync(args.file, 'utf8');
-      const lines = content.split('\n').filter(line => line.trim() && !line.startsWith('#'));
-      
-      const subjects = new Set();
-      const predicates = new Set();
-      const objects = new Set();
-      
-      // Simple RDF triple parsing
-      lines.forEach(line => {
-        const parts = line.split(/\s+/);
-        if (parts.length >= 3) {
-          subjects.add(parts[0]);
-          predicates.add(parts[1]);
-          objects.add(parts.slice(2).join(' ').replace(/\s*\.\s*$/, ''));
-        }
-      });
 
-      const result = {
-        success: true,
-        file: args.file,
-        triples: lines.length,
-        subjects: Array.from(subjects).length,
-        predicates: Array.from(predicates).length,
-        objects: Array.from(objects).length,
-        index: {
-          subjects: Array.from(subjects).slice(0, 10),
-          predicates: Array.from(predicates).slice(0, 10),
-          objects: Array.from(objects).slice(0, 5)
-        },
-        timestamp: new Date().toISOString(),
-        _mode: 'fallback'
-      };
+      try {
+        // Parse RDF using N3.js
+        const parser = new Parser();
+        const store = new Store();
+        const quads = parser.parse(content);
 
-      output(result, 'json');
-      return result;
-      
+        const subjects = new Map();
+        const predicates = new Map();
+        const objects = new Map();
+        const classes = new Set();
+        const properties = new Set();
+
+        // Build index from quads
+        quads.forEach(quad => {
+          store.addQuad(quad);
+
+          // Index subjects
+          const subjectValue = quad.subject.value;
+          if (!subjects.has(subjectValue)) {
+            subjects.set(subjectValue, {
+              type: quad.subject.termType,
+              predicates: new Set(),
+              triples: 0
+            });
+          }
+          subjects.get(subjectValue).predicates.add(quad.predicate.value);
+          subjects.get(subjectValue).triples++;
+
+          // Index predicates
+          const predicateValue = quad.predicate.value;
+          if (!predicates.has(predicateValue)) {
+            predicates.set(predicateValue, {
+              usage: 0,
+              subjects: new Set(),
+              objects: new Set()
+            });
+          }
+          predicates.get(predicateValue).usage++;
+          predicates.get(predicateValue).subjects.add(subjectValue);
+          predicates.get(predicateValue).objects.add(quad.object.value);
+
+          // Index objects
+          const objectValue = quad.object.value;
+          if (!objects.has(objectValue)) {
+            objects.set(objectValue, {
+              type: quad.object.termType,
+              usage: 0,
+              predicates: new Set()
+            });
+          }
+          objects.get(objectValue).usage++;
+          objects.get(objectValue).predicates.add(predicateValue);
+
+          // Track RDF types
+          if (predicateValue === 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type') {
+            classes.add(objectValue);
+          }
+
+          // Track properties (anything used as a predicate)
+          properties.add(predicateValue);
+        });
+
+        // Generate statistics
+        const topSubjects = Array.from(subjects.entries())
+          .sort((a, b) => b[1].triples - a[1].triples)
+          .slice(0, args.detailed ? 20 : 10)
+          .map(([uri, data]) => ({
+            uri,
+            type: data.type,
+            triples: data.triples,
+            predicates: data.predicates.size
+          }));
+
+        const topPredicates = Array.from(predicates.entries())
+          .sort((a, b) => b[1].usage - a[1].usage)
+          .slice(0, args.detailed ? 20 : 10)
+          .map(([uri, data]) => ({
+            uri,
+            usage: data.usage,
+            uniqueSubjects: data.subjects.size,
+            uniqueObjects: data.objects.size
+          }));
+
+        const result = {
+          success: true,
+          file: args.file,
+          mode: 'semantic',
+          statistics: {
+            totalTriples: store.size,
+            uniqueSubjects: subjects.size,
+            uniquePredicates: predicates.size,
+            uniqueObjects: objects.size,
+            classes: classes.size,
+            properties: properties.size
+          },
+          index: {
+            topSubjects,
+            topPredicates,
+            classes: Array.from(classes).slice(0, 10),
+            ...(args.detailed ? {
+              allPredicates: Array.from(properties),
+              namespaces: extractNamespaces(Array.from(predicates.keys()))
+            } : {})
+          },
+          timestamp: new Date().toISOString()
+        };
+
+        output(result, 'json');
+        return result;
+
+      } catch (parseError) {
+        // Fall back to text-based indexing if RDF parsing fails
+        const lines = content.split('\n').filter(line => line.trim() && !line.startsWith('#'));
+
+        const result = {
+          success: true,
+          file: args.file,
+          mode: 'text',
+          parseError: parseError.message,
+          statistics: {
+            lines: lines.length,
+            nonEmptyLines: lines.filter(l => l.trim()).length
+          },
+          timestamp: new Date().toISOString()
+        };
+
+        output(result, 'json');
+        return result;
+      }
+
     } catch (err) {
       const result = { success: false, error: err.message };
       output(result, 'json');
@@ -85,31 +182,18 @@ export default defineCommand({
 });
 
 /**
- * Simple RDF parsing and indexing
+ * Extract namespaces from URIs
  */
-function parseAndIndex(content) {
-  const lines = content.split('\n').filter(line => line.trim() && !line.startsWith('#'));
-  const subjects = new Set();
-  const predicates = new Set();
-  const objects = new Set();
-  
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed.endsWith('.')) {
-      // Simple triple parsing (very basic)
-      const parts = trimmed.slice(0, -1).split(/\s+/);
-      if (parts.length >= 3) {
-        subjects.add(parts[0]);
-        predicates.add(parts[1]);
-        objects.add(parts.slice(2).join(' '));
-      }
+function extractNamespaces(uris) {
+  const namespaces = new Set();
+
+  uris.forEach(uri => {
+    // Extract namespace from URI (everything before the last # or /)
+    const match = uri.match(/^(.*[#/])/);
+    if (match) {
+      namespaces.add(match[1]);
     }
-  }
-  
-  return {
-    triples: lines.length,
-    subjects,
-    predicates,
-    objects
-  };
+  });
+
+  return Array.from(namespaces);
 }

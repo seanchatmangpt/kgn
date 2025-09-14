@@ -28,6 +28,11 @@ export default defineCommand({
       description: 'Path to baseline state file',
       alias: 'b'
     },
+    'save-baseline': {
+      type: 'string',
+      description: 'Save current state as baseline to this file',
+      alias: 's'
+    },
     threshold: {
       type: 'number',
       description: 'Drift threshold (0-1, default: 0.95)',
@@ -67,20 +72,20 @@ export default defineCommand({
       // Calculate current state
       const currentState = {};
       const driftDetails = [];
-      
+
       for (const artifact of artifacts) {
         try {
           const content = readFileSync(artifact, 'utf8');
           const hash = hashContent(content);
           const size = content.length;
-          
+
           currentState[artifact] = { hash, size };
-          
+
           // Check against baseline
           if (baseline && baseline[artifact]) {
             const baselineHash = baseline[artifact].hash;
             const hashMatches = hash === baselineHash;
-            
+
             if (!hashMatches) {
               driftDetails.push({
                 file: artifact,
@@ -104,6 +109,21 @@ export default defineCommand({
             error: fileError.message
           });
         }
+      }
+
+      // Save baseline if requested
+      if (args['save-baseline']) {
+        const { writeFileSync } = await import('fs');
+        const { dirname } = await import('path');
+        const baselineDir = dirname(args['save-baseline']);
+
+        // Create directory if it doesn't exist
+        if (!existsSync(baselineDir)) {
+          const { mkdirSync } = await import('fs');
+          mkdirSync(baselineDir, { recursive: true });
+        }
+
+        writeFileSync(args['save-baseline'], JSON.stringify(currentState, null, 2));
       }
       
       // Check for deleted files
@@ -141,7 +161,8 @@ export default defineCommand({
         details: driftDetails,
         metrics: {
           durationMs: Math.round(duration)
-        }
+        },
+        ...(args['save-baseline'] ? { baselineSaved: args['save-baseline'] } : {})
       });
       
       output(result, args.format);

@@ -9,6 +9,7 @@ import { defineCommand } from 'citty';
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve, dirname, join, basename } from 'path';
 import crypto from 'crypto';
+import { TemplateEngine } from '@kgen/templates';
 
 import { success, error, output, getDeterministicTimestamp } from '../../utils/output.js';
 import { loadKgenConfig, validateTurtleFile, hashContent } from '../../utils/config.js';
@@ -199,21 +200,31 @@ export default defineCommand({
         path: resolve(args.graph)
       };
       
-      // Basic template processing
+      // Template processing with proper engine
       let outputPath;
       let contentHash;
-      
+
       if (templatePath && existsSync(templatePath)) {
-        const templateContent = readFileSync(templatePath, 'utf8');
-        
-        // Simple template rendering
-        let rendered = templateContent;
-        if (context.graph) {
-          rendered = rendered.replace(/\{\{\s*graph\s*\}\}/g, JSON.stringify(context.graph, null, 2));
+        // Use TemplateEngine for proper template rendering
+        const engine = new TemplateEngine({
+          templatesDir: dirname(templatePath),
+          deterministicMode: true
+        });
+
+        // Add timestamp to context
+        context.timestamp = getDeterministicTimestamp();
+
+        // Render template with context
+        const renderResult = await engine.render(templatePath, context);
+
+        let deterministicContent;
+        if (renderResult.success) {
+          deterministicContent = renderResult.content;
+        } else {
+          // Fallback to raw template if engine fails
+          throw new Error(`Template rendering failed: ${renderResult.error || 'Unknown error'}`);
         }
-        
-        // Create deterministic content
-        const deterministicContent = createDeterministicContent(rendered);
+
         contentHash = crypto.createHash('sha256').update(deterministicContent).digest('hex');
         outputPath = join(outputDir, basename(templatePath) + '.generated');
         
