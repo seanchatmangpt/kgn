@@ -275,43 +275,106 @@ ${Object.entries(props).slice(0, 5).map(([pred, obj]) => `
  * Generate Word document
  */
 async function generateWord(template, data, variables, outputPath) {
-  // For now, generate XML that can be imported into Word
-  const xmlContent = generateWordXML(data, variables);
+  // Generate HTML that can be opened directly in Word
+  const htmlContent = generateWordHTML(data, variables);
 
-  writeFileSync(outputPath, xmlContent);
+  // Save as .doc (HTML format that Word recognizes)
+  const docPath = outputPath.replace('.docx', '.doc');
+  writeFileSync(docPath, htmlContent);
 
   return {
-    path: outputPath,
-    size: xmlContent.length,
-    pages: estimatePages(xmlContent)
+    path: docPath,
+    size: htmlContent.length,
+    pages: estimatePages(htmlContent),
+    format: 'HTML-DOC'
   };
 }
 
 /**
- * Generate Word-compatible XML
+ * Generate Word-compatible HTML with proper styling
  */
-function generateWordXML(data, variables) {
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-  <w:body>
-    <w:p>
-      <w:pPr><w:pStyle w:val="Title"/></w:pPr>
-      <w:r><w:t>${data.title || variables.title || 'Document'}</w:t></w:r>
-    </w:p>
-    <w:p>
-      <w:r><w:t>${data.author || variables.author || ''}</w:t></w:r>
-    </w:p>
+function generateWordHTML(data, variables) {
+  const title = data.title || variables.title || 'Document';
+  const author = data.author || variables.author || 'KGEN Generator';
+  const date = new Date().toLocaleDateString();
+
+  return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="UTF-8">
+  <title>${title}</title>
+  <!--[if gte mso 9]>
+  <xml>
+    <w:WordDocument>
+      <w:View>Print</w:View>
+      <w:Zoom>100</w:Zoom>
+      <w:DoNotPromtForFilename/>
+    </w:WordDocument>
+  </xml>
+  <![endif]-->
+  <style>
+    @page { size: 8.5in 11in; margin: 1in; }
+    body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.6; }
+    h1 { font-size: 24pt; color: #2c3e50; margin-bottom: 10pt; }
+    h2 { font-size: 18pt; color: #34495e; margin-top: 12pt; margin-bottom: 6pt; }
+    h3 { font-size: 14pt; color: #34495e; margin-top: 10pt; margin-bottom: 5pt; }
+    p { margin: 0 0 10pt 0; }
+    .metadata { color: #7f8c8d; font-size: 10pt; margin-bottom: 20pt; }
+    .section { margin-bottom: 15pt; page-break-inside: avoid; }
+    table { border-collapse: collapse; width: 100%; margin: 10pt 0; }
+    th, td { border: 1px solid #ddd; padding: 8pt; text-align: left; }
+    th { background-color: #f0f0f0; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="document">
+    <h1>${title}</h1>
+    <div class="metadata">
+      <p>Author: ${author}</p>
+      <p>Generated: ${date}</p>
+      <p>Source: Knowledge Graph (${data.entities ? data.entities.size : 0} entities)</p>
+    </div>
+
+    ${variables.abstract ? `
+    <div class="section">
+      <h2>Abstract</h2>
+      <p>${variables.abstract}</p>
+    </div>
+    ` : ''}
+
     ${(data.sections || []).map(section => `
-    <w:p>
-      <w:pPr><w:pStyle w:val="Heading1"/></w:pPr>
-      <w:r><w:t>${section.title}</w:t></w:r>
-    </w:p>
-    <w:p>
-      <w:r><w:t>${section.content}</w:t></w:r>
-    </w:p>
+    <div class="section">
+      <h2>${section.title}</h2>
+      <p>${section.content || 'No content available'}</p>
+    </div>
     `).join('')}
-  </w:body>
-</w:document>`;
+
+    ${data.entities && data.entities.size > 0 ? `
+    <div class="section">
+      <h2>Entity Details</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Entity</th>
+            <th>Properties</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${Array.from(data.entities.entries()).slice(0, 20).map(([entity, props]) => `
+          <tr>
+            <td>${entity.replace('http://', '').replace('https://', '')}</td>
+            <td>${Object.entries(props).map(([k, v]) => `${k}: ${v}`).join('; ')}</td>
+          </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    ` : ''}
+  </div>
+</body>
+</html>`;
 }
 
 /**

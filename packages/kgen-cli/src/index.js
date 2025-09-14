@@ -31,6 +31,7 @@ import documentCommand from './commands/document.js';
 import marketplaceCommand from './commands/marketplace.js';
 import determinismCommand from './commands/determinism.js';
 import gitAnchorCommand from './commands/git-anchor.js';
+import ingestCommand from './commands/ingest.js';
 
 const main = defineCommand({
   meta: {
@@ -75,6 +76,7 @@ const main = defineCommand({
     marketplace: marketplaceCommand,
     determinism: determinismCommand,
     'git-anchor': gitAnchorCommand,
+    ingest: ingestCommand,
     completion: defineCommand({
       meta: {
         name: 'completion',

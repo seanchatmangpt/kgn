@@ -6,10 +6,18 @@
  */
 
 import { join, dirname } from 'path';
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { execSync } from 'child_process';
-import crypto from 'crypto';
+import { promises as fs } from 'fs';
 import { defineCommand } from 'citty';
+import { blake3Hash, hashCanonicalJson } from '../utils/hash.js';
+import { exists, ensureDir, readJson, writeJson } from '../utils/fs.js';
+import {
+  ensureRepo,
+  addNote,
+  getNote,
+  listNotes,
+  createTag,
+  getRemoteUrl
+} from '../utils/git.js';
 
 const gitAnchorCommand = defineCommand({
   meta: {
@@ -19,45 +27,62 @@ const gitAnchorCommand = defineCommand({
   args: {
     action: {
       type: 'positional',
-      description: 'Action to perform (anchor|verify|list|export)',
+      description: 'Action to perform (anchor|verify|list)',
       required: true
     },
-    receipt: {
+    file: {
       type: 'string',
-      description: 'Receipt file to anchor'
+      description: 'File to anchor or verify'
     },
-    attestation: {
+    type: {
       type: 'string',
-      description: 'Attestation file to anchor'
-    },
-    ref: {
-      type: 'string',
-      description: 'Git reference to anchor to',
-      default: 'HEAD'
+      description: 'Type of file (receipt|attestation)',
+      default: 'receipt'
     },
     namespace: {
       type: 'string',
       description: 'Git notes namespace',
-      default: 'refs/notes/kpack'
+      default: 'refs/notes/kpack/receipts'
+    },
+    commit: {
+      type: 'string',
+      description: 'Commit to anchor to (defaults to HEAD)',
+      default: 'HEAD'
+    },
+    message: {
+      type: 'string',
+      description: 'Anchor message'
+    },
+    tag: {
+      type: 'string',
+      description: 'Create tag with this name'
+    },
+    signingKey: {
+      type: 'string',
+      description: 'GPG key for signing'
     },
     json: {
       type: 'boolean',
       description: 'Output as JSON',
       default: false
     },
-    push: {
-      type: 'boolean',
-      description: 'Push notes to remote',
-      default: false
+    limit: {
+      type: 'number',
+      description: 'Limit number of results',
+      default: 10
+    },
+    output: {
+      type: 'string',
+      description: 'Output file for export'
+    },
+    cwd: {
+      type: 'string',
+      description: 'Working directory',
+      default: process.cwd()
     }
   },
   async run({ args }) {
     try {
-      // Verify we're in a git repository
-      if (!isGitRepository()) {
-        throw new Error('Not in a git repository');
-      }
-
       switch (args.action) {
         case 'anchor':
           await anchorToGit(args);
@@ -67,9 +92,6 @@ const gitAnchorCommand = defineCommand({
           break;
         case 'list':
           await listAnchors(args);
-          break;
-        case 'export':
-          await exportAnchors(args);
           break;
         default:
           throw new Error(`Unknown action: ${args.action}`);
@@ -81,347 +103,177 @@ const gitAnchorCommand = defineCommand({
   }
 });
 
-
 async function anchorToGit(args) {
-  const ref = args.ref || 'HEAD';
-  const namespace = args.namespace;
+  const { file, type, namespace, commit, message, tag, signingKey, json, cwd } = args;
 
-  // Get the commit SHA for the reference
-  const commitSha = execSync(`git rev-parse ${ref}`, { encoding: 'utf8' }).trim();
+  if (!file) {
+    throw new Error('File to anchor is required');
+  }
 
-  // Create anchor object
-  const anchor = {
+  if (!await exists(file)) {
+    throw new Error(`File not found: ${file}`);
+  }
+
+  // Read file content
+  const content = await readJson(file);
+
+  // Calculate hash
+  const hash = await hashCanonicalJson(content);
+
+  // Create anchor data
+  const anchorData = {
     apiVersion: 'kpack/anchor-v1',
     timestamp: new Date().toISOString(),
-    commit: commitSha,
-    ref: ref,
-    anchors: []
+    type,
+    file,
+    hash: `blake3-256:${hash.hex}`,
+    message: message || `Anchored ${type} from ${file}`,
+    content
   };
 
-  // Anchor receipt if provided
-  if (args.receipt) {
-    const receipt = await anchorReceipt(args.receipt, commitSha);
-    anchor.anchors.push(receipt);
-  }
+  // Add git note
+  await addNote({
+    namespace,
+    commit,
+    content: anchorData,
+    cwd
+  });
 
-  // Anchor attestation if provided
-  if (args.attestation) {
-    const attestation = await anchorAttestation(args.attestation, commitSha);
-    anchor.anchors.push(attestation);
-  }
-
-  if (anchor.anchors.length === 0) {
-    throw new Error('No receipt or attestation provided to anchor');
-  }
-
-  // Create git note with anchor data
-  const noteContent = JSON.stringify(anchor, null, 2);
-  const tempFile = `/tmp/kpack-anchor-${Date.now()}.json`;
-  writeFileSync(tempFile, noteContent);
-
-  try {
-    // Add note to commit
-    execSync(`git notes --ref=${namespace} add -F ${tempFile} ${commitSha}`, {
-      stdio: args.json ? 'pipe' : 'inherit'
+  // Create tag if requested
+  if (tag) {
+    await createTag({
+      name: tag,
+      message: `KPack ${type} anchor: ${anchorData.message}`,
+      commit,
+      signingKey,
+      cwd
     });
-
-    // Create signed tag if we have a receipt
-    if (args.receipt) {
-      const tagName = `kpack-receipt-${Date.now()}`;
-      const tagMessage = `KPack Receipt Anchor\n\nAnchored at: ${anchor.timestamp}\nCommit: ${commitSha}`;
-
-      execSync(`git tag -a ${tagName} -m "${tagMessage}" ${commitSha}`, {
-        stdio: 'pipe'
-      });
-
-      anchor.tag = tagName;
-    }
-
-    // Push to remote if requested
-    if (args.push) {
-      console.log('Pushing anchor to remote...');
-      execSync(`git push origin ${namespace}`, { stdio: 'inherit' });
-
-      if (anchor.tag) {
-        execSync(`git push origin ${anchor.tag}`, { stdio: 'inherit' });
-      }
-    }
-
-    // Store anchor in .kgen/anchors for local reference
-    const anchorDir = '.kgen/anchors';
-    if (!existsSync(anchorDir)) {
-      mkdirSync(anchorDir, { recursive: true });
-    }
-
-    const anchorPath = join(anchorDir, `${commitSha.substring(0, 8)}.json`);
-    writeFileSync(anchorPath, noteContent);
-
-    if (args.json) {
-      console.log(JSON.stringify(anchor, null, 2));
-    } else {
-      console.log(`✅ Anchored to commit ${commitSha.substring(0, 8)}`);
-      console.log(`   Namespace: ${namespace}`);
-      console.log(`   Anchors:   ${anchor.anchors.length}`);
-      if (anchor.tag) {
-        console.log(`   Tag:       ${anchor.tag}`);
-      }
-      if (args.push) {
-        console.log(`   Status:    Pushed to remote`);
-      }
-    }
-  } finally {
-    // Clean up temp file
-    if (existsSync(tempFile)) {
-      execSync(`rm ${tempFile}`);
-    }
-  }
-}
-
-async function anchorReceipt(receiptPath, commitSha) {
-  if (!existsSync(receiptPath)) {
-    throw new Error(`Receipt not found: ${receiptPath}`);
   }
 
-  const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
-
-  // Validate receipt structure
-  if (!receipt.apiVersion || !receipt.pack || !receipt.buyer || !receipt.seller) {
-    throw new Error('Invalid receipt structure');
+  // Output results
+  if (json) {
+    console.log(JSON.stringify({
+      success: true,
+      commit,
+      namespace,
+      hash: anchorData.hash,
+      tag: tag || null,
+      timestamp: anchorData.timestamp
+    }, null, 2));
+  } else {
+    console.log(`✅ ${type} successfully anchored`);
+    console.log(`   Commit:    ${commit}`);
+    console.log(`   Namespace: ${namespace}`);
+    console.log(`   Hash:      ${anchorData.hash}`);
+    if (tag) {
+      console.log(`   Tag:       ${tag}`);
+    }
   }
-
-  // Compute receipt hash
-  const receiptHash = computeHash(JSON.stringify(receipt));
-
-  // Create anchor entry
-  return {
-    type: 'receipt',
-    path: receiptPath,
-    hash: `blake3-256:${receiptHash}`,
-    pack: receipt.pack,
-    buyer: receipt.buyer.did,
-    seller: receipt.seller.did,
-    timestamp: receipt.tx?.timestamp || new Date().toISOString(),
-    commit: commitSha
-  };
-}
-
-async function anchorAttestation(attestationPath, commitSha) {
-  if (!existsSync(attestationPath)) {
-    throw new Error(`Attestation not found: ${attestationPath}`);
-  }
-
-  const attestation = JSON.parse(readFileSync(attestationPath, 'utf8'));
-
-  // Validate DSSE envelope
-  if (!attestation.payload || !attestation.signatures) {
-    throw new Error('Invalid DSSE attestation format');
-  }
-
-  // Decode payload
-  const payload = JSON.parse(Buffer.from(attestation.payload, 'base64').toString());
-
-  // Compute attestation hash
-  const attestationHash = computeHash(attestation.payload);
-
-  return {
-    type: 'attestation',
-    path: attestationPath,
-    hash: `blake3-256:${attestationHash}`,
-    subject: payload.subject?.[0]?.name || 'unknown',
-    predicateType: payload.predicateType,
-    signatures: attestation.signatures.length,
-    timestamp: payload.predicate?.timestamp || new Date().toISOString(),
-    commit: commitSha
-  };
 }
 
 async function verifyAnchor(args) {
-  const ref = args.ref || 'HEAD';
-  const namespace = args.namespace;
+  const { file, namespace, commit, json, cwd } = args;
 
-  // Get commit SHA
-  const commitSha = execSync(`git rev-parse ${ref}`, { encoding: 'utf8' }).trim();
-
-  // Get note for commit
-  let noteContent;
-  try {
-    noteContent = execSync(`git notes --ref=${namespace} show ${commitSha}`, {
-      encoding: 'utf8'
-    });
-  } catch (error) {
-    throw new Error(`No anchor found for commit ${commitSha.substring(0, 8)}`);
+  if (!file) {
+    throw new Error('File to verify is required');
   }
 
-  const anchor = JSON.parse(noteContent);
-  const results = {
+  if (!await exists(file)) {
+    throw new Error(`File not found: ${file}`);
+  }
+
+  // Read current file content
+  const content = await readJson(file);
+  const currentHash = await hashCanonicalJson(content);
+
+  // Get anchor from git note
+  const anchor = await getNote({ namespace, commit, cwd });
+
+  if (!anchor) {
+    const result = {
+      valid: false,
+      error: `No anchor found at commit ${commit} in namespace ${namespace}`
+    };
+
+    if (json) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      console.log(`❌ ${result.error}`);
+    }
+    return;
+  }
+
+  // Compare hashes
+  const anchorHash = anchor.hash?.replace('blake3-256:', '');
+  const matches = currentHash.hex === anchorHash;
+
+  const result = {
     valid: true,
-    commit: commitSha,
-    timestamp: anchor.timestamp,
-    checks: []
+    matches,
+    commit,
+    namespace,
+    anchorHash: anchor.hash,
+    currentHash: `blake3-256:${currentHash.hex}`,
+    timestamp: anchor.timestamp
   };
 
-  // Verify each anchored item
-  for (const item of anchor.anchors) {
-    if (existsSync(item.path)) {
-      const content = readFileSync(item.path, 'utf8');
-      const currentHash = `blake3-256:${computeHash(content)}`;
-
-      if (currentHash === item.hash) {
-        results.checks.push({
-          type: item.type,
-          path: item.path,
-          status: 'valid',
-          message: 'Hash matches anchor'
-        });
-      } else {
-        results.valid = false;
-        results.checks.push({
-          type: item.type,
-          path: item.path,
-          status: 'invalid',
-          message: 'Hash mismatch - file has been modified'
-        });
-      }
+  if (json) {
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    if (matches) {
+      console.log(`✅ Anchor verified - file matches`);
     } else {
-      results.checks.push({
-        type: item.type,
-        path: item.path,
-        status: 'missing',
-        message: 'File not found'
+      console.log(`❌ Anchor mismatch - file has been modified`);
+    }
+    console.log(`   Anchor hash:  ${anchor.hash}`);
+    console.log(`   Current hash: blake3-256:${currentHash.hex}`);
+    console.log(`   Timestamp:    ${anchor.timestamp}`);
+  }
+}
+
+async function listAnchors(args) {
+  const { namespace, limit, json, cwd } = args;
+
+  // List all notes in namespace
+  const notes = await listNotes({ namespace, cwd });
+
+  if (!notes || notes.length === 0) {
+    if (json) {
+      console.log(JSON.stringify({ anchors: [] }, null, 2));
+    } else {
+      console.log('No anchors found');
+    }
+    return;
+  }
+
+  // Limit results
+  const limited = notes.slice(0, limit);
+
+  // Get content for each note
+  const anchors = [];
+  for (const note of limited) {
+    const content = await getNote({ namespace, commit: note.commit, cwd });
+    if (content) {
+      anchors.push({
+        commit: note.commit,
+        content
       });
     }
   }
 
-  if (args.json) {
-    console.log(JSON.stringify(results, null, 2));
-  } else {
-    if (results.valid) {
-      console.log(`✅ Anchor verified for commit ${commitSha.substring(0, 8)}`);
-    } else {
-      console.log(`❌ Anchor verification failed`);
-    }
-    results.checks.forEach(check => {
-      const icon = check.status === 'valid' ? '✓' : '✗';
-      console.log(`   ${icon} ${check.type}: ${check.path}`);
-      if (check.status !== 'valid') {
-        console.log(`     ${check.message}`);
-      }
-    });
-  }
-
-  return results.valid;
-}
-
-async function listAnchors(args) {
-  const namespace = args.namespace;
-
-  // List all notes in namespace
-  let notes;
-  try {
-    notes = execSync(`git notes --ref=${namespace} list`, {
-      encoding: 'utf8'
-    }).trim().split('\n').filter(Boolean);
-  } catch (error) {
-    console.log('No anchors found');
-    return;
-  }
-
-  const anchors = [];
-
-  for (const line of notes) {
-    const [noteSha, commitSha] = line.split(/\s+/);
-
-    // Get note content
-    const noteContent = execSync(`git notes --ref=${namespace} show ${commitSha}`, {
-      encoding: 'utf8'
-    });
-
-    const anchor = JSON.parse(noteContent);
-
-    // Get commit info
-    const commitInfo = execSync(`git log -1 --format="%h %s %ai" ${commitSha}`, {
-      encoding: 'utf8'
-    }).trim();
-
-    anchors.push({
-      commit: commitSha.substring(0, 8),
-      commitInfo: commitInfo,
-      timestamp: anchor.timestamp,
-      items: anchor.anchors.length,
-      types: [...new Set(anchor.anchors.map(a => a.type))].join(', ')
-    });
-  }
-
-  if (args.json) {
-    console.log(JSON.stringify(anchors, null, 2));
+  if (json) {
+    console.log(JSON.stringify({ anchors }, null, 2));
   } else {
     console.log(`Found ${anchors.length} anchors:\n`);
     anchors.forEach(anchor => {
-      console.log(`${anchor.commit} - ${anchor.timestamp}`);
-      console.log(`  Commit: ${anchor.commitInfo}`);
-      console.log(`  Items:  ${anchor.items} (${anchor.types})`);
+      console.log(`Commit: ${anchor.commit}`);
+      console.log(`  Type:      ${anchor.content.type}`);
+      console.log(`  Hash:      ${anchor.content.hash}`);
+      console.log(`  Timestamp: ${anchor.content.timestamp}`);
+      console.log(`  Message:   ${anchor.content.message}`);
       console.log();
     });
   }
 }
 
-async function exportAnchors(args) {
-  const namespace = args.namespace;
-  const outputPath = args.output || 'kpack-anchors-export.json';
-
-  // Get all anchors
-  let notes;
-  try {
-    notes = execSync(`git notes --ref=${namespace} list`, {
-      encoding: 'utf8'
-    }).trim().split('\n').filter(Boolean);
-  } catch (error) {
-    console.log('No anchors to export');
-    return;
-  }
-
-  const export_data = {
-    apiVersion: 'kpack/anchor-export-v1',
-    exported: new Date().toISOString(),
-    namespace: namespace,
-    repository: execSync('git remote get-url origin', { encoding: 'utf8' }).trim(),
-    anchors: []
-  };
-
-  for (const line of notes) {
-    const [noteSha, commitSha] = line.split(/\s+/);
-
-    const noteContent = execSync(`git notes --ref=${namespace} show ${commitSha}`, {
-      encoding: 'utf8'
-    });
-
-    const anchor = JSON.parse(noteContent);
-    anchor.noteSha = noteSha;
-    export_data.anchors.push(anchor);
-  }
-
-  writeFileSync(outputPath, JSON.stringify(export_data, null, 2));
-
-  if (args.json) {
-    console.log(JSON.stringify({ exported: outputPath, count: export_data.anchors.length }, null, 2));
-  } else {
-    console.log(`✅ Exported ${export_data.anchors.length} anchors to ${outputPath}`);
-  }
-}
-
-// Helper functions
-
-function isGitRepository() {
-  try {
-    execSync('git rev-parse --git-dir', { stdio: 'pipe' });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function computeHash(data) {
-  // TODO: Use real BLAKE3 when available
-  return crypto.createHash('sha256').update(data).digest('hex');
-}
 export default gitAnchorCommand;

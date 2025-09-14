@@ -23,7 +23,8 @@
     "./ports/sign": "./src/ports/sign-port.js",
     "./ports/git": "./src/ports/git-port.js",
     "./ports/pack": "./src/ports/pack-port.js",
-    "./rdf/stream": "./src/rdf/optimized-rdf-stream.js"
+    "./rdf/stream": "./src/rdf/optimized-rdf-stream.js",
+    "./crypto/blake3": "./src/crypto/blake3.js"
   },
   "scripts": {
     "build": "echo 'kgen-core - ES modules verified'",

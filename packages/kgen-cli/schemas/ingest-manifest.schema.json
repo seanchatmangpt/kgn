@@ -1,0 +1,228 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://kgen.io/schemas/ingest-manifest/v1",
+  "title": "KGEN Ingestion Manifest",
+  "description": "Defines an autonomic data ingestion pipeline",
+  "type": "object",
+  "required": ["apiVersion", "name", "version", "pipeline"],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "pattern": "^kpack/ingest-v[0-9]+$",
+      "description": "API version for the manifest"
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the ingestion pipeline"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of the pipeline"
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description"
+    },
+    "defaultSource": {
+      "type": "string",
+      "description": "Default source file or directory"
+    },
+    "adapters": {
+      "type": "object",
+      "description": "Configuration for source adapters",
+      "properties": {
+        "excel": {
+          "type": "object",
+          "properties": {
+            "sheets": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "namedRanges": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "csv": {
+          "type": "object",
+          "properties": {
+            "delimiter": { "type": "string" },
+            "encoding": { "type": "string" },
+            "headers": { "type": "boolean" }
+          }
+        },
+        "json": {
+          "type": "object",
+          "properties": {
+            "dataPath": { "type": "string" }
+          }
+        }
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "required": ["query"],
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "SPARQL CONSTRUCT query for mapping"
+        },
+        "model": {
+          "type": "string",
+          "default": "claude-3-5-sonnet-20241022",
+          "description": "LLM model for transpilation"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0,
+          "description": "LLM temperature (0 for deterministic)"
+        },
+        "ontology": {
+          "type": "string",
+          "description": "Path to target ontology file"
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": ["shapes"],
+      "properties": {
+        "shapes": {
+          "type": "string",
+          "description": "Path to SHACL shapes file"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Info", "Warning", "Violation"],
+          "default": "Violation",
+          "description": "Minimum severity to fail validation"
+        },
+        "quarantine": {
+          "type": "boolean",
+          "default": true,
+          "description": "Create REJECT.KPACK for failures"
+        }
+      }
+    },
+    "precompute": {
+      "type": "object",
+      "properties": {
+        "queries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "query"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Query name"
+              },
+              "description": {
+                "type": "string"
+              },
+              "query": {
+                "type": "string",
+                "description": "SPARQL SELECT or CONSTRUCT query"
+              },
+              "output": {
+                "type": "string",
+                "enum": ["json", "csv", "turtle"],
+                "default": "json"
+              }
+            }
+          }
+        },
+        "aggregations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "type": {
+                "type": "string",
+                "enum": ["count", "sum", "avg", "min", "max", "group"]
+              },
+              "field": { "type": "string" },
+              "groupBy": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "pipeline": {
+      "type": "object",
+      "required": ["stages"],
+      "properties": {
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Stage name"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "adapt",
+                  "transpile",
+                  "validate",
+                  "precompute",
+                  "package",
+                  "attest"
+                ]
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": true
+              },
+              "config": {
+                "type": "object",
+                "description": "Stage-specific configuration"
+              }
+            }
+          }
+        },
+        "errorHandling": {
+          "type": "string",
+          "enum": ["fail", "skip", "quarantine"],
+          "default": "quarantine"
+        },
+        "deterministic": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable deterministic mode"
+        },
+        "gitAnchor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Anchor results in Git"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "directory": {
+          "type": "string",
+          "default": "./INGESTED"
+        },
+        "format": {
+          "type": "string",
+          "enum": ["kpack", "tar", "zip"],
+          "default": "kpack"
+        },
+        "compress": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

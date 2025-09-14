@@ -1,0 +1,723 @@
+{
+  "apiVersion": "kpack/determinism-v1",
+  "timestamp": "2025-09-14T19:29:52.865Z",
+  "packDir": ".",
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "DOCS/adr/0001-architecture-decisions.md",
+      "digest": "blake3-256:810da2ad607264c1a0d27ae377e23c948a5f00ff430a8d205fe4ebf83c8491c5",
+      "size": 6264,
+      "mtime": "2025-09-12T22:45:49.681Z"
+    },
+    {
+      "path": "DOCS/adr/001-use-git-first.md",
+      "digest": "blake3-256:ecfe9dd2110dbeda77034f651d695c6885b3ccc929462d18850488c26515165b",
+      "size": 3463,
+      "mtime": "2025-09-12T23:06:50.818Z"
+    },
+    {
+      "path": "DOCS/adr/002-shacl-only-validation.md",
+      "digest": "blake3-256:c405e1e1e11d23e0cfa356e22287c558e5e3b90958ae19210bdc132124f67ddd",
+      "size": 6465,
+      "mtime": "2025-09-12T23:06:50.957Z"
+    },
+    {
+      "path": "DOCS/adr/003-deterministic-rendering.md",
+      "digest": "blake3-256:2dfc4bb3c8747ca01b38bcbf58d8fb503cc0be4911c0a55ce818ebdd1b77612d",
+      "size": 9089,
+      "mtime": "2025-09-12T23:06:51.109Z"
+    },
+    {
+      "path": "DOCS/adr/004-cas-design.md",
+      "digest": "blake3-256:ca68d1c3e0988102e0e87f1a1e2dc0848eaa736b6fd4789f8eddcdeb842e8c53",
+      "size": 14707,
+      "mtime": "2025-09-12T23:06:51.259Z"
+    },
+    {
+      "path": "DOCS/anti-patterns-audit.md",
+      "digest": "blake3-256:7785797ffbb5c64e1576e9ce18bcfbf41c51a112737cd59b343d6dd9f5e26a0b",
+      "size": 14497,
+      "mtime": "2025-09-13T19:41:52.437Z"
+    },
+    {
+      "path": "DOCS/API.md",
+      "digest": "blake3-256:7ed5bd202920f91d0739cc126c5c2bf7c16c0a2ec60380128539628760586408",
+      "size": 20230,
+      "mtime": "2025-09-12T23:06:51.711Z"
+    },
+    {
+      "path": "DOCS/api/cli-api.md",
+      "digest": "blake3-256:b504038db93602e92e26f7de0d42fc1a361dcfef4eb3405fd524760b0893eab7",
+      "size": 22057,
+      "mtime": "2025-09-14T03:49:49.492Z"
+    },
+    {
+      "path": "DOCS/api/cli-api.yml",
+      "digest": "blake3-256:6ed74981171698ae704da3f45ba9bd311e06c31dc9b4e3685230f4983f32e0d5",
+      "size": 34563,
+      "mtime": "2025-09-14T03:48:13.677Z"
+    },
+    {
+      "path": "DOCS/api/core-api.md",
+      "digest": "blake3-256:98bca8cb30218c027594d7b78c138265751e9062e4fea42f04a52952e3000ef2",
+      "size": 15920,
+      "mtime": "2025-09-14T03:46:04.576Z"
+    },
+    {
+      "path": "DOCS/api/filters-api.md",
+      "digest": "blake3-256:7b53e1b6ee9cd71b788ae2b4d2394f8af8a4b456c5ae1328e04262c97b053b7f",
+      "size": 23456,
+      "mtime": "2025-09-14T03:54:45.430Z"
+    },
+    {
+      "path": "DOCS/api/migration-guide.md",
+      "digest": "blake3-256:18033ab9323f6cdd36aadd8fdb04639bb44e2f1fbcaacdeddae42f5b700c3d70",
+      "size": 22420,
+      "mtime": "2025-09-14T04:00:28.328Z"
+    },
+    {
+      "path": "DOCS/api/performance-guide.md",
+      "digest": "blake3-256:791125d9e21f20c711c0f538b0bbed01b33adc96acf95af2d2c46a2cce2ba774",
+      "size": 24665,
+      "mtime": "2025-09-14T04:03:12.990Z"
+    },
+    {
+      "path": "DOCS/api/ports-api.md",
+      "digest": "blake3-256:fa7b5fb4159671205523c94d9685c66860fb4efad88499179368fa4c7c39af95",
+      "size": 20831,
+      "mtime": "2025-09-14T03:51:56.395Z"
+    },
+    {
+      "path": "DOCS/api/README.md",
+      "digest": "blake3-256:ec03c30d02c908cb0de359feb3e9a86e0c5f9e2ae2f6a981f652fe4408c530e1",
+      "size": 4731,
+      "mtime": "2025-09-14T03:44:01.683Z"
+    },
+    {
+      "path": "DOCS/api/templates-api.md",
+      "digest": "blake3-256:001c973408904d8fb783a5e65fbe8736198995954685842c9c1c1cafc08a6998",
+      "size": 21255,
+      "mtime": "2025-09-14T03:57:34.693Z"
+    },
+    {
+      "path": "DOCS/api/workflows-api.md",
+      "digest": "blake3-256:54a729debc50d5c054cc2c57cf17abc2752e912fcc92b20a326ea6d8fc2ab29d",
+      "size": 18727,
+      "mtime": "2025-09-14T04:06:33.945Z"
+    },
+    {
+      "path": "DOCS/architecture/c4-model.mmd",
+      "digest": "blake3-256:da0f3393fcd0cb4d8de4499693fc7312152d4268ac1a87801dbaf94e169f7590",
+      "size": 6745,
+      "mtime": "2025-09-12T23:06:51.565Z"
+    },
+    {
+      "path": "DOCS/architecture/critical-20-percent.md",
+      "digest": "blake3-256:a0b104daff55edd5061ac5dab220b454709583e23be61aa9a6982bb717412153",
+      "size": 10364,
+      "mtime": "2025-09-13T22:29:58.343Z"
+    },
+    {
+      "path": "DOCS/architecture/dependency-graph.md",
+      "digest": "blake3-256:3de3ed74e0a3bee2168a8f442e226ecf4c9624fe13dd9983cd224d38268b5586",
+      "size": 12662,
+      "mtime": "2025-09-13T22:28:50.974Z"
+    },
+    {
+      "path": "DOCS/architecture/deterministic-pipeline.js",
+      "digest": "blake3-256:dc1b94ede7a5571cc83474c3cb1bf04794165b8d0fb3d3179cfcd2af6a755b64",
+      "size": 19761,
+      "mtime": "2025-09-13T22:27:19.331Z"
+    },
+    {
+      "path": "DOCS/architecture/functional-core-design.js",
+      "digest": "blake3-256:1015bd0b13cd3f10494132a28c92ea84880879eefba86e33237483d82650ca25",
+      "size": 24004,
+      "mtime": "2025-09-13T22:25:55.015Z"
+    },
+    {
+      "path": "DOCS/architecture/hexagonal-architecture-blueprint.md",
+      "digest": "blake3-256:b896ae9fcd94a9a578681632f02b34d7c5f68bb7c654ad99b6b93733eeb01a87",
+      "size": 18295,
+      "mtime": "2025-09-13T22:22:49.798Z"
+    },
+    {
+      "path": "DOCS/architecture/hexagonal-architecture-validation.feature",
+      "digest": "blake3-256:fdf518eb9b1a6053e0f230d7a824c414701c9d8704b30f27e08d5dc07f5a05f7",
+      "size": 10070,
+      "mtime": "2025-09-13T22:30:55.790Z"
+    },
+    {
+      "path": "DOCS/architecture/port-interfaces.js",
+      "digest": "blake3-256:e13c553bf4fa8f51316441b395a128bcafc55b2a533bfda764ba7a6a930f338a",
+      "size": 18879,
+      "mtime": "2025-09-13T22:24:10.979Z"
+    },
+    {
+      "path": "DOCS/architecture/README.md",
+      "digest": "blake3-256:5542dcce0888170fa019950af7d1c07480723b0b12b35c80c774d8517583cdd1",
+      "size": 7515,
+      "mtime": "2025-09-13T22:31:43.048Z"
+    },
+    {
+      "path": "DOCS/architecture/shacl-architecture-analysis.md",
+      "digest": "blake3-256:08a620a1dbcc7559a90a694515d04dbb561783449e5c8acfba92aab282dbd31c",
+      "size": 8658,
+      "mtime": "2025-09-14T00:12:24.067Z"
+    },
+    {
+      "path": "DOCS/BDD_BEST_PRACTICES.md",
+      "digest": "blake3-256:9268e76bac7bdf1d97ccd80a3683d950b10d0030bfcc95020da14278ab6d169a",
+      "size": 19191,
+      "mtime": "2025-09-12T23:42:01.146Z"
+    },
+    {
+      "path": "DOCS/bdd-analysis/cli-specification.md",
+      "digest": "blake3-256:0d59bdefeaadf441eb6cb06dadfef28176f35a568519922ea4c4aa6a8af712af",
+      "size": 11964,
+      "mtime": "2025-09-14T00:37:48.619Z"
+    },
+    {
+      "path": "DOCS/bdd-analysis/core-capabilities.md",
+      "digest": "blake3-256:75e2e548370a1f3b676829836fa1408b0b68327a641f4c426e4c889c57a985be",
+      "size": 8314,
+      "mtime": "2025-09-14T00:36:57.259Z"
+    },
+    {
+      "path": "DOCS/bdd-analysis/determinism-spec.md",
+      "digest": "blake3-256:e8c552e465de1e6a0972d2956af19cad539c116260f966382cd7a01f6ef4613f",
+      "size": 12552,
+      "mtime": "2025-09-14T00:39:45.581Z"
+    },
+    {
+      "path": "DOCS/bdd-analysis/injection-system.md",
+      "digest": "blake3-256:632ae66937040d314f5f59066ef02a2b740f94e4216880d1f2e5db00a5fa41e1",
+      "size": 13567,
+      "mtime": "2025-09-14T00:39:01.908Z"
+    },
+    {
+      "path": "DOCS/bdd-analysis/integration-spec.md",
+      "digest": "blake3-256:bb531f8566f6461bdf718e932cd0c69fce3a56be6994647e3f9eab205089ceb9",
+      "size": 11171,
+      "mtime": "2025-09-14T00:37:59.390Z"
+    },
+    {
+      "path": "DOCS/bdd-analysis/migration-plan.md",
+      "digest": "blake3-256:a590430b414eb635f0d76503812b0aaf18d177dd0b5431bf73d5da74d2749366",
+      "size": 12536,
+      "mtime": "2025-09-14T00:37:40.779Z"
+    },
+    {
+      "path": "DOCS/bdd-analysis/rdf-sparql-spec.md",
+      "digest": "blake3-256:dc1e28f68b3a672e2dfb0594f66c4e3697e06961b82787efcf21d09db52186e6",
+      "size": 10335,
+      "mtime": "2025-09-14T00:39:11.707Z"
+    },
+    {
+      "path": "DOCS/bdd-analysis/shacl-validation-delta.md",
+      "digest": "blake3-256:43a58b3f8c74b5b1c71d698175fc2ceef74a85ad77673208d10c891bd3e1f336",
+      "size": 20142,
+      "mtime": "2025-09-14T00:38:09.017Z"
+    },
+    {
+      "path": "DOCS/bdd-analysis/template-engine-spec.md",
+      "digest": "blake3-256:30c4c82d1fcbd234ba6a4b3ca6a7795a41755d3eb920f9f206dafd411f0cfb87",
+      "size": 15931,
+      "mtime": "2025-09-14T00:39:05.904Z"
+    },
+    {
+      "path": "DOCS/bdd-analysis/test-coverage-audit.md",
+      "digest": "blake3-256:7f5650bc04dc33e304cbb65fdcbc3f78f43e205806e8a0744bb4cbc28ff4ba9e",
+      "size": 9186,
+      "mtime": "2025-09-14T00:39:07.802Z"
+    },
+    {
+      "path": "DOCS/BDD-TEST-DELIVERABLES-SUMMARY.md",
+      "digest": "blake3-256:e758c4f666532298349d793ef35355113d9b2d514df916fb65161d0efb50de13",
+      "size": 12803,
+      "mtime": "2025-09-13T21:31:04.161Z"
+    },
+    {
+      "path": "DOCS/bounded-sparql-implementation.md",
+      "digest": "blake3-256:57a3e23041671bb376adeac206f7bf8fefe869673aa6efd82359d899142e6f04",
+      "size": 7115,
+      "mtime": "2025-09-13T23:51:24.773Z"
+    },
+    {
+      "path": "DOCS/BUILD_SYSTEM.md",
+      "digest": "blake3-256:222d069622a6113aa57cd3f6ba66ebbf180fa1d51f036c465803db8c6b2e0e9e",
+      "size": 5175,
+      "mtime": "2025-09-13T15:53:50.714Z"
+    },
+    {
+      "path": "DOCS/capability-map.md",
+      "digest": "blake3-256:6635f1f29a4326f84f307a67cc9a2ecf7c1fa8b4ab29f03b0fe71246d5b5bbad",
+      "size": 14370,
+      "mtime": "2025-09-13T19:38:19.297Z"
+    },
+    {
+      "path": "DOCS/ci-cd-pipeline-optimization-report.md",
+      "digest": "blake3-256:1ce409f0c3610a8e190b9d1e3f45433e4901e84497b598f97218c29dff9fe1b0",
+      "size": 7882,
+      "mtime": "2025-09-14T03:50:11.520Z"
+    },
+    {
+      "path": "DOCS/cli-architecture-solutions.md",
+      "digest": "blake3-256:3c5c67ed73ac7469786f121b37d26652487ce9b68a4a2a6f86b670b4c2e39039",
+      "size": 17284,
+      "mtime": "2025-09-14T01:05:33.517Z"
+    },
+    {
+      "path": "DOCS/cli-enhancement-report.md",
+      "digest": "blake3-256:f7ba132870f261692cb7132e9f430fa2e444bdc565f83b11b79fa7b6f564f5fa",
+      "size": 12071,
+      "mtime": "2025-09-13T20:28:34.552Z"
+    },
+    {
+      "path": "DOCS/CONTRIBUTING.md",
+      "digest": "blake3-256:3d8dde15cf6cd494cd9b07438fd951b325794a9930a5dcc8041fd313ea8e6e4a",
+      "size": 14415,
+      "mtime": "2025-09-12T23:06:51.863Z"
+    },
+    {
+      "path": "DOCS/CRITICAL-MIGRATION-IMPLEMENTATION-PLAN.md",
+      "digest": "blake3-256:64f7628a353ed5c887d1de9e069886e55c455850d04500d58abe6700ffedb0d1",
+      "size": 23259,
+      "mtime": "2025-09-13T21:14:04.296Z"
+    },
+    {
+      "path": "DOCS/DESIGN-PATTERN-REVIEW-AND-REFACTORING.md",
+      "digest": "blake3-256:141f3a28053b3a19ea4241a5323a80fa83bb0fb1ae3faf14e3d08dce8b4b1ddd",
+      "size": 20594,
+      "mtime": "2025-09-13T21:53:12.927Z"
+    },
+    {
+      "path": "DOCS/deterministic-rendering-solutions.md",
+      "digest": "blake3-256:69e721bb14715b5e148b5f4bc779c8f33ea84559d9a8690d85dc175d3c8bff67",
+      "size": 26422,
+      "mtime": "2025-09-14T00:58:28.771Z"
+    },
+    {
+      "path": "DOCS/DI_SYSTEM_DESIGN.md",
+      "digest": "blake3-256:09a995ca57d546ed6f3fc26e9416325ea1b654fd8a1dc8d5a85aecf7da6bfbc7",
+      "size": 5609,
+      "mtime": "2025-09-13T23:38:27.339Z"
+    },
+    {
+      "path": "DOCS/ECONOMIC_MODEL.md",
+      "digest": "blake3-256:7aa7e0d616edf38110cb15b39c626140488b080b094f557b3e2644189e9c6dbc",
+      "size": 9455,
+      "mtime": "2025-09-13T00:10:57.868Z"
+    },
+    {
+      "path": "DOCS/ECOSYSTEM_STRATEGY.md",
+      "digest": "blake3-256:fe7d999be6bc45b123f6abbb69a06cf6ab4d477a8fca3054a2e811ea7db66926",
+      "size": 11206,
+      "mtime": "2025-09-13T00:10:57.926Z"
+    },
+    {
+      "path": "DOCS/file-inventory.json",
+      "digest": "blake3-256:4ca12ff5ad53d02a509290d759ffd5c9dfc035aa6d9da35f8e44a49b35e54873",
+      "size": 7299,
+      "mtime": "2025-09-13T19:39:09.777Z"
+    },
+    {
+      "path": "DOCS/FILTER-REFERENCE.md",
+      "digest": "blake3-256:5c344adb37d925bd9cb918f2021d48192db79daf1f17248e5717bfb07f656bd9",
+      "size": 11644,
+      "mtime": "2025-09-13T19:44:33.539Z"
+    },
+    {
+      "path": "DOCS/filter-system-solutions.md",
+      "digest": "blake3-256:1954ec986972049e87a7bb424929f98809b280d2ba1393ee5b4b3529026c03d3",
+      "size": 23149,
+      "mtime": "2025-09-14T01:02:22.296Z"
+    },
+    {
+      "path": "DOCS/FUNCTIONAL_CORE_IMPERATIVE_SHELL_ANALYSIS.md",
+      "digest": "blake3-256:f89a1cd6902908fb9bfbf30d78dd491a289ca61eba5ebbe3366d4ad77d901f60",
+      "size": 13270,
+      "mtime": "2025-09-13T22:35:13.768Z"
+    },
+    {
+      "path": "DOCS/gap-matrix.md",
+      "digest": "blake3-256:f1e38a0f481eb565ad7deb559307c79b1d4d4e19011406f64e3dedb3b3a570a0",
+      "size": 13517,
+      "mtime": "2025-09-13T19:40:23.341Z"
+    },
+    {
+      "path": "DOCS/generators/implementation-summary.md",
+      "digest": "blake3-256:b6895303dba4213d8195b489463cee276c501a4cbc57b6b4a821a9b89d3d7699",
+      "size": 11922,
+      "mtime": "2025-09-13T19:58:17.309Z"
+    },
+    {
+      "path": "DOCS/git-attestation-solutions.md",
+      "digest": "blake3-256:1c5072b60088ac76d89e9206a0a2a941a898b202cb6c192e0a1986ba1482abfa",
+      "size": 22294,
+      "mtime": "2025-09-14T00:58:41.280Z"
+    },
+    {
+      "path": "DOCS/HIVE_MIND_EXECUTIVE_SUMMARY_V1.md",
+      "digest": "blake3-256:f461284f2842b7f3a14b7daf16dc458effd18e08f6efa8be85670278b4421fe0",
+      "size": 5349,
+      "mtime": "2025-09-14T05:00:54.306Z"
+    },
+    {
+      "path": "DOCS/HIVE_MIND_RESEARCH_PACKAGE_V1.md",
+      "digest": "blake3-256:ddae49fe4ef3ab1918bafb5b93ba0ab990c96d746ac09250448378e3dcf7964a",
+      "size": 6794,
+      "mtime": "2025-09-14T05:01:40.062Z"
+    },
+    {
+      "path": "DOCS/IMMEDIATE_ACTION_PLAN.md",
+      "digest": "blake3-256:b21e304f3d61045109e7e69db919286aca8ce31f84c8a0c63c413074ef6750d7",
+      "size": 14519,
+      "mtime": "2025-09-14T04:57:52.385Z"
+    },
+    {
+      "path": "DOCS/IMPLEMENTATION_BLUEPRINTS.md",
+      "digest": "blake3-256:297fd0880fb99d50aaba01113abb4fa11fd52b36d93fe6372a3cc4026b170513",
+      "size": 46402,
+      "mtime": "2025-09-14T00:55:18.069Z"
+    },
+    {
+      "path": "DOCS/IMPLEMENTATION_GUIDE.md",
+      "digest": "blake3-256:542e909d26bda58350f22ea20d13d4e57c9a4d0cee6084b1ffd0a01bc3b7d709",
+      "size": 10359,
+      "mtime": "2025-09-13T15:54:16.296Z"
+    },
+    {
+      "path": "DOCS/INTEGRATION_TEST_RESULTS.md",
+      "digest": "blake3-256:1b0464c81cda97ecb80eef34efbe5c9d15e3e6675f91a2b4221cb23a8f6a1bc6",
+      "size": 6298,
+      "mtime": "2025-09-13T19:41:06.846Z"
+    },
+    {
+      "path": "DOCS/INTEGRATION_VALIDATION_REPORT.md",
+      "digest": "blake3-256:ac917026eb9aa4aec1c330cb7be8b5602f4cb32931e3dd11394ca534a5c8cc8a",
+      "size": 4863,
+      "mtime": "2025-09-13T15:51:53.969Z"
+    },
+    {
+      "path": "DOCS/KGEN_IMPLEMENTATION_STRATEGY.md",
+      "digest": "blake3-256:a44317f8013537e871c7f3896e902ba367366d620176269f889f5bffcdd8cedf",
+      "size": 10423,
+      "mtime": "2025-09-13T00:10:57.756Z"
+    },
+    {
+      "path": "DOCS/KGEN_MONOREPO_ARCHITECTURE_BLUEPRINT.md",
+      "digest": "blake3-256:78f63b87f4b49996ab7a0f34627e18bade7815d04d0748712c6c5bac15e09ebf",
+      "size": 16567,
+      "mtime": "2025-09-13T15:49:08.750Z"
+    },
+    {
+      "path": "DOCS/KGEN_V1_COMPLETE_IMPLEMENTATION_REPORT.md",
+      "digest": "blake3-256:6d6aaf389f117eacb12bc1a833f121114efce0a3b0265e444fdda8ceac633533",
+      "size": 6177,
+      "mtime": "2025-09-14T07:29:02.619Z"
+    },
+    {
+      "path": "DOCS/KGEN_V1_COMPLETION_STATUS.md",
+      "digest": "blake3-256:400cd55f77930fdd040f0b5f91697b69a864a87d01200c5b91d54e59922137b3",
+      "size": 5747,
+      "mtime": "2025-09-14T05:08:56.671Z"
+    },
+    {
+      "path": "DOCS/KGEN_V1_COMPLETION_ULTRATHINK_REPORT.md",
+      "digest": "blake3-256:5517da5b5242d6e9ea645b1196a6fb6c2894a7646c9a43259882f0e1784299c2",
+      "size": 5393,
+      "mtime": "2025-09-14T15:54:21.959Z"
+    },
+    {
+      "path": "DOCS/KGEN_V1_FINAL_COMPLETION_REPORT.md",
+      "digest": "blake3-256:87bc6cc1c7247c6fae59d6e983f3c910046d419123b5bfd4a6da0d1bc57443af",
+      "size": 11284,
+      "mtime": "2025-09-14T04:01:12.183Z"
+    },
+    {
+      "path": "DOCS/KGEN_V1_FINAL_STATUS.md",
+      "digest": "blake3-256:a0354d435b4d3db0380ea5a0d4113e69c229a35c0dd6a09db4b53a866954ef27",
+      "size": 7799,
+      "mtime": "2025-09-14T05:41:12.736Z"
+    },
+    {
+      "path": "DOCS/KGEN_V1_PRODUCTION_VALIDATION_FINAL.md",
+      "digest": "blake3-256:2aedae810fcfc03e5a0b9cfbd6778879a06976ee01bcb38db597b92334a244e9",
+      "size": 10741,
+      "mtime": "2025-09-14T03:48:31.679Z"
+    },
+    {
+      "path": "DOCS/KGEN_V1_ROADMAP.md",
+      "digest": "blake3-256:c05b1d5eca078139476247a267a9e489d49b241c41a6bd82b0df7a11a322d1b5",
+      "size": 9864,
+      "mtime": "2025-09-13T17:19:24.930Z"
+    },
+    {
+      "path": "DOCS/KGEN-BDD-DELTA-ANALYSIS.md",
+      "digest": "blake3-256:2cf23e77446ce1e9fd9eaf671c823d94565938d9e5ae0e1439a7d2cf3d0d3096",
+      "size": 10439,
+      "mtime": "2025-09-14T00:42:31.257Z"
+    },
+    {
+      "path": "DOCS/KGEN-PERFORMANCE-ANALYSIS-FINAL.md",
+      "digest": "blake3-256:32bfef1a6948be01514b6fbaa3587c30e0a6906d783bad21f1b57d934a9d8867",
+      "size": 8997,
+      "mtime": "2025-09-14T03:06:05.225Z"
+    },
+    {
+      "path": "DOCS/KGEN-PRODUCT-SPECIFICATION-V1.md",
+      "digest": "blake3-256:af649e7931f143183e2ed7a5b3240345739f6f1e846297b01c0002a2967141d0",
+      "size": 16303,
+      "mtime": "2025-09-14T00:40:40.178Z"
+    },
+    {
+      "path": "DOCS/KGEN-UNJUCKS-MIGRATION-ANALYSIS.md",
+      "digest": "blake3-256:dcdd7fa22b4c74a40f6bf24f69c512985f532e2f842d719c8267a82651d726f9",
+      "size": 12272,
+      "mtime": "2025-09-13T20:08:00.500Z"
+    },
+    {
+      "path": "DOCS/KGEN-v1-Charter.md",
+      "digest": "blake3-256:f101b9d1bf9db6a527014997a55c078d3df76949e2318aecc3c3a271d8325ebd",
+      "size": 3035,
+      "mtime": "2025-09-12T23:10:10.504Z"
+    },
+    {
+      "path": "DOCS/KGEN-V1-FINAL.md",
+      "digest": "blake3-256:9af00d07da66cf799f846164d03acd9c28b8c6d03dc53a10c5c3bd48032c26b5",
+      "size": 6213,
+      "mtime": "2025-09-14T16:56:57.927Z"
+    },
+    {
+      "path": "DOCS/KPACK-INTEGRATION.md",
+      "digest": "blake3-256:8f27bc2eb429868b25dd87c0698d2b810eb944c5622d004d5fa1380674866e08",
+      "size": 8116,
+      "mtime": "2025-09-14T17:19:07.782Z"
+    },
+    {
+      "path": "DOCS/LONDON-BDD-TEST-ARCHITECTURE.md",
+      "digest": "blake3-256:7f12633a4df2f06822a514d216a2901a50f106d6dc40b1833665ffb596449cf0",
+      "size": 38393,
+      "mtime": "2025-09-13T21:19:48.337Z"
+    },
+    {
+      "path": "DOCS/london-school-tdd-architecture.md",
+      "digest": "blake3-256:cc107f2951171e9f8f0600bc8eaa9d6577b1c190e40703e0fc6bbb509ffffa74",
+      "size": 12120,
+      "mtime": "2025-09-13T23:06:17.846Z"
+    },
+    {
+      "path": "DOCS/MIGRATION_COMPLETE.md",
+      "digest": "blake3-256:e1e19657587ce34a0728b398b3561d451f52129fbed8313aba1708b1f06ee154",
+      "size": 8583,
+      "mtime": "2025-09-13T19:40:22.646Z"
+    },
+    {
+      "path": "DOCS/MOAT_DEVELOPMENT.md",
+      "digest": "blake3-256:b9fcc808fffe6555832ddc599a72cb83cdfc56030d834fdcbf0c1e67722b12d0",
+      "size": 20780,
+      "mtime": "2025-09-13T00:10:58.015Z"
+    },
+    {
+      "path": "DOCS/performance-analysis-80-20-optimization.md",
+      "digest": "blake3-256:679b434bc3866a053957f7211a5568cb952bf9b77b524bf5342f3dffd473f80f",
+      "size": 8836,
+      "mtime": "2025-09-14T02:58:57.721Z"
+    },
+    {
+      "path": "DOCS/performance-analysis-v1.md",
+      "digest": "blake3-256:47699aa58d09e9f953f94e6b6ec46297b139fd25d6f6cf20240dbb4c31f3585a",
+      "size": 7197,
+      "mtime": "2025-09-14T00:14:41.710Z"
+    },
+    {
+      "path": "DOCS/performance-optimization-solutions.md",
+      "digest": "blake3-256:9439c522bb3242a71f32bb2105f39693dee730e1a29e8a7fb59799970ef327a9",
+      "size": 22993,
+      "mtime": "2025-09-14T01:00:13.067Z"
+    },
+    {
+      "path": "DOCS/performance-optimization-summary.md",
+      "digest": "blake3-256:a9045dd8e0371c9e9bcedf4438189876b4df51740715a1330ed6e966a902d379",
+      "size": 8548,
+      "mtime": "2025-09-14T03:55:00.040Z"
+    },
+    {
+      "path": "DOCS/PRODUCTION_VALIDATION_EXECUTIVE_SUMMARY.md",
+      "digest": "blake3-256:c45dd5fa58d376c0c2c4af614ed85426553a23a8aff2d9382a0880da0755bb32",
+      "size": 5340,
+      "mtime": "2025-09-14T03:49:01.153Z"
+    },
+    {
+      "path": "DOCS/production-validation-report-truth-protocol.md",
+      "digest": "blake3-256:ce0ea5a1a0471ecda5d45b45eda3477e3a006384c33dcdf3aa060d1c93cf3526",
+      "size": 9578,
+      "mtime": "2025-09-14T02:57:46.525Z"
+    },
+    {
+      "path": "DOCS/QUICKSTART.md",
+      "digest": "blake3-256:818bdbc7086efde227d92bc3fd6d360db71822285d8a9f494b4d9c213ccb46bb",
+      "size": 3912,
+      "mtime": "2025-09-14T16:57:26.490Z"
+    },
+    {
+      "path": "DOCS/rdf-processing-solutions.md",
+      "digest": "blake3-256:8acf9a9d68f79a3fc20ece58156d524fb763c06fc4d9f6149972623bd7000dbb",
+      "size": 35977,
+      "mtime": "2025-09-14T01:01:03.085Z"
+    },
+    {
+      "path": "DOCS/RXJS-REACTIVE-PATTERNS-ANALYSIS.md",
+      "digest": "blake3-256:539a336ea0c92a14842fad70e31f452beea852755483626c5dde384c5a635d44",
+      "size": 24186,
+      "mtime": "2025-09-13T22:02:33.067Z"
+    },
+    {
+      "path": "DOCS/shacl-integration-solutions.md",
+      "digest": "blake3-256:ef27b4ca0fc55d98af09d217d4051f11eae86a78864ccf1a8db7d620712153a9",
+      "size": 32965,
+      "mtime": "2025-09-14T01:00:58.868Z"
+    },
+    {
+      "path": "DOCS/STRATEGIC_ROADMAP_V1_SYNTHESIS.md",
+      "digest": "blake3-256:e4d587d457b65d89998c3b0a53dfdc103a8165a3ffb545549ea0983d8e26f32f",
+      "size": 12989,
+      "mtime": "2025-09-14T04:59:38.138Z"
+    },
+    {
+      "path": "DOCS/STRATEGIC_ROADMAP_V1.md",
+      "digest": "blake3-256:7c432d93f64a3dcfc9b7a6872906a75da0474ecb25661d6799ea4d197c4db48f",
+      "size": 12090,
+      "mtime": "2025-09-14T04:56:08.996Z"
+    },
+    {
+      "path": "DOCS/system-integration-solutions.md",
+      "digest": "blake3-256:ce92445bb3bc2bf93636836354ca4b9e70924027d11b424a0071c4e5c2b6a8fd",
+      "size": 32910,
+      "mtime": "2025-09-14T01:03:34.009Z"
+    },
+    {
+      "path": "DOCS/SYSTEMS_RESULT.md",
+      "digest": "blake3-256:49ee19ad5e7ef430bb304854ba5a419ee67053839a41dac75be8bed3e7bd24bf",
+      "size": 15366,
+      "mtime": "2025-09-13T00:10:58.101Z"
+    },
+    {
+      "path": "DOCS/TECHNICAL_ARCHITECTURE.md",
+      "digest": "blake3-256:c70aefdf41f7ccbc364041c393627c63922a886999dda78c38f136570976ed76",
+      "size": 11844,
+      "mtime": "2025-09-13T00:10:57.816Z"
+    },
+    {
+      "path": "DOCS/template-engine-architecture.md",
+      "digest": "blake3-256:71c3375fd01755e9bc9a9fa8347253b4100b2e2fd92fc6e28ccd72dcb76b16ce",
+      "size": 24296,
+      "mtime": "2025-09-14T01:00:08.982Z"
+    },
+    {
+      "path": "DOCS/test-infrastructure-solutions.md",
+      "digest": "blake3-256:002352f876bbcab3357e3e04dc22dd0f342a9f788319a43f836060d8339e03df",
+      "size": 23940,
+      "mtime": "2025-09-14T01:00:44.842Z"
+    },
+    {
+      "path": "DOCS/test-structure.md",
+      "digest": "blake3-256:5f76662b615869730aa0994dc13eaf98949a881e237da6ea4fb3b645a7981146",
+      "size": 5950,
+      "mtime": "2025-09-13T15:55:45.464Z"
+    },
+    {
+      "path": "DOCS/TESTING_FRAMEWORK.md",
+      "digest": "blake3-256:73005e8be1589d582e4a5d5e10091cfac93d5f52ac149b7b788f8a74dd9f3855",
+      "size": 22130,
+      "mtime": "2025-09-12T23:42:01.181Z"
+    },
+    {
+      "path": "DOCS/testing-infrastructure.md",
+      "digest": "blake3-256:e0e7b065ad698775218b8388eecb379f3a7905f6623613c6478d85e563719845",
+      "size": 6389,
+      "mtime": "2025-09-13T15:54:19.314Z"
+    },
+    {
+      "path": "DOCS/testing/vitest-cucumber-architecture.md",
+      "digest": "blake3-256:d0d5d38be10744beddc70521580f7c8628d98143f0bbed18c27deb93d63048af",
+      "size": 12261,
+      "mtime": "2025-09-12T23:28:53.993Z"
+    },
+    {
+      "path": "DOCS/THIN_ROADMAP_MIGRATION_PLAN.md",
+      "digest": "blake3-256:a0c63aa82be539bebc404e7dfad912b8e38d2733cdc7f16b7d5028c04c4ce390",
+      "size": 22029,
+      "mtime": "2025-09-14T00:51:39.802Z"
+    },
+    {
+      "path": "DOCS/unjucks-migration-solutions.md",
+      "digest": "blake3-256:cf738fee3442f07906dda08e5466621fbdd1c4fb8963a9604c2acf06ade1be24",
+      "size": 46350,
+      "mtime": "2025-09-14T00:59:26.318Z"
+    },
+    {
+      "path": "DOCS/UNJUCKS-TO-KGEN-COMPLETE-SOLUTIONS.md",
+      "digest": "blake3-256:4d79952e0447f17c64bc82a6cef8f14eb02863f9ec08371be66d69b9c27577ca",
+      "size": 44073,
+      "mtime": "2025-09-14T01:04:20.317Z"
+    },
+    {
+      "path": "DOCS/v1-system-architecture.md",
+      "digest": "blake3-256:711926eb8980d096eefaf764ca245869321770b8a5f89d51bd8fc922537f6c6a",
+      "size": 13665,
+      "mtime": "2025-09-14T02:16:48.205Z"
+    },
+    {
+      "path": "DOCS/validation/pipeline-validation-checklist.md",
+      "digest": "blake3-256:44c1cf1a3b1189d4c4f89a6f4073af97373781eed66398b0cf29029451d0a654",
+      "size": 9281,
+      "mtime": "2025-09-13T23:20:44.518Z"
+    },
+    {
+      "path": "DOCS/VITEST_CUCUMBER_GUIDE.md",
+      "digest": "blake3-256:1d5f1b7a40927bf0bf6416cb728fbcaed4f33c6b3a310759d4f87f6111924db0",
+      "size": 30820,
+      "mtime": "2025-09-12T23:42:01.102Z"
+    },
+    {
+      "path": "DOCS/VITEST-CUCUMBER-SETUP.md",
+      "digest": "blake3-256:1b9d26a139b3536207ec7952d9025726b5c1b8c01ee65a23fe409396bc7a8c85",
+      "size": 5026,
+      "mtime": "2025-09-12T23:34:43.129Z"
+    }
+  ],
+  "environment": {
+    "locale": "en_US.UTF-8",
+    "timezone": "UTC",
+    "node": "v22.12.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "timestamp": "0",
+    "random": "deterministic",
+    "hermetic": true,
+    "user": "anonymous",
+    "hostname": "localhost",
+    "cwd": "/workspace"
+  },
+  "transformation": {
+    "tool": "kgen",
+    "version": "1.0.0",
+    "command": "/Users/sac/.nvm/versions/node/v22.12.0/bin/node /Users/sac/kgen/packages/kgen-cli/bin/kgen determinism create --pack-dir /tmp/test-kpack --json",
+    "workingDir": "/Users/sac/kgen"
+  },
+  "hashes": {
+    "inputs": "0000000000000000000000000000000000000000000000000000000000000000",
+    "outputs": "0a95608cb063cd06e8377fb229e1fbaebc7aa8e10b1b189d75127f5bdfae19dd",
+    "manifest": "",
+    "environment": "62b11980098d9c80f2f8ffff367e811ec50035723e97ea46b61c1d17ed9be6aa"
+  },
+  "guarantee": {
+    "deterministic": true,
+    "reproducible": true,
+    "hermetic": true,
+    "attestation": "Given identical inputs and environment, outputs will be byte-identical"
+  }
+}

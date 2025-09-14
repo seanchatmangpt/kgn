@@ -255,13 +255,23 @@ MIT - See LICENSES/MIT.txt`
 
           // Compute BLAKE3 digest
           const digest = await computeBlake3(tarPath);
+
+          // Initialize identity if not present
+          if (!manifest.identity) {
+            manifest.identity = {};
+          }
+
           manifest.identity.digest = `blake3-256:${digest}`;
           manifest.identity.size = statSync(tarPath).size;
 
           // Create attestation
           const attestation = await createAttestation(manifest, packDir);
+          const attestDir = join(packDir, 'ATTESTATIONS');
+          if (!existsSync(attestDir)) {
+            mkdirSync(attestDir, { recursive: true });
+          }
           writeFileSync(
-            join(packDir, 'ATTESTATIONS', 'build.dsse.json'),
+            join(attestDir, 'build.dsse.json'),
             JSON.stringify(attestation, null, 2)
           );
 
@@ -623,21 +633,67 @@ async function scanContents(packDir) {
 async function createCanonicalTar(packDir, manifest) {
   const tarPath = `/tmp/kpack-${manifest.name}-${manifest.version}.tar`;
 
-  // Create tar with canonical settings
-  // Note: In production, would use proper tar library with exact canonicalization
-  // macOS tar doesn't support --sort, so we use basic tar for now
-  execSync(`tar -cf ${tarPath} -C ${packDir} .`);
+  // Collect all files and sort them for deterministic ordering
+  const files = [];
+
+  function collectFiles(dir, prefix = '') {
+    const entries = readdirSync(dir).sort(); // Sort for determinism
+
+    for (const entry of entries) {
+      const fullPath = join(dir, entry);
+      const relativePath = prefix ? `${prefix}/${entry}` : entry;
+      const stat = statSync(fullPath);
+
+      if (stat.isDirectory()) {
+        // Skip hidden directories
+        if (!entry.startsWith('.')) {
+          collectFiles(fullPath, relativePath);
+        }
+      } else if (stat.isFile()) {
+        files.push({
+          path: relativePath,
+          fullPath: fullPath,
+          size: stat.size
+        });
+      }
+    }
+  }
+
+  collectFiles(packDir);
+
+  // Create TAR archive with deterministic settings
+  // Using basic tar command but with sorted file list for consistency
+  const fileList = files.map(f => `./${f.path}`).join(' ');
+
+  // Set environment for deterministic tar creation
+  const tarEnv = {
+    ...process.env,
+    TZ: 'UTC',
+    LC_ALL: 'C',
+    SOURCE_DATE_EPOCH: '0' // Use epoch time for reproducibility
+  };
+
+  // Create tar with sorted files and consistent settings
+  const tarCmd = `cd "${packDir}" && tar --no-xattrs --no-acls --no-fflags -cf "${tarPath}" ${fileList}`;
+
+  try {
+    execSync(tarCmd, { env: tarEnv });
+  } catch (error) {
+    // Fallback for systems that don't support all flags
+    const simpleTarCmd = `cd "${packDir}" && tar -cf "${tarPath}" ${fileList}`;
+    execSync(simpleTarCmd, { env: tarEnv });
+  }
 
   return tarPath;
 }
 
 /**
- * Compute BLAKE3 hash (using SHA256 as placeholder)
+ * Compute BLAKE3 hash using enhanced implementation
  */
 async function computeBlake3(filePath) {
+  const { blake3Hash } = await import('@kgen/core/crypto/blake3');
   const content = readFileSync(filePath);
-  // Would use actual BLAKE3 library
-  return crypto.createHash('sha256').update(content).digest('hex');
+  return blake3Hash(content);
 }
 
 /**
@@ -682,18 +738,66 @@ async function createAttestation(manifest, packDir) {
 }
 
 /**
- * Sign manifest (placeholder)
+ * Sign manifest using real Ed25519 crypto
  */
 async function signManifest(manifest, keyPath) {
-  // Would use actual Ed25519 signing
-  const signature = crypto.createHash('sha256')
-    .update(JSON.stringify(manifest))
-    .digest('hex');
+  const { generateKeyPairSync, sign } = crypto;
+
+  // Generate or load Ed25519 key pair
+  let privateKey, publicKey;
+
+  if (keyPath && existsSync(keyPath)) {
+    // Load existing key
+    privateKey = readFileSync(keyPath);
+    const pubKeyPath = keyPath.replace('.key', '.pub');
+    if (existsSync(pubKeyPath)) {
+      publicKey = readFileSync(pubKeyPath);
+    }
+  }
+
+  if (!privateKey) {
+    // Generate new Ed25519 key pair
+    const keyPair = generateKeyPairSync('ed25519', {
+      privateKeyEncoding: {
+        type: 'pkcs8',
+        format: 'pem'
+      },
+      publicKeyEncoding: {
+        type: 'spki',
+        format: 'pem'
+      }
+    });
+    privateKey = keyPair.privateKey;
+    publicKey = keyPair.publicKey;
+  }
+
+  // Canonicalize manifest for signing
+  const canonicalManifest = canonicalizeJson(manifest);
+
+  // Create signature
+  const signature = sign(null, Buffer.from(canonicalManifest), privateKey);
+
+  // Extract public key bytes for DID creation
+  const pubKeyDer = crypto.createPublicKey(publicKey).export({
+    type: 'spki',
+    format: 'der'
+  });
+
+  // Create DID from public key (multibase encoded)
+  // Skip the SPKI header (first 12 bytes) to get raw Ed25519 public key
+  const rawPubKey = pubKeyDer.slice(12);
+  const multicodec = Buffer.concat([
+    Buffer.from([0xed, 0x01]), // Ed25519 public key multicodec
+    rawPubKey
+  ]);
+
+  // Base58 encode for DID (simplified - would use proper base58 library)
+  const did = `did:key:z${multicodec.toString('base64url').substring(0, 44)}`;
 
   return {
     alg: 'Ed25519',
-    key: 'did:key:placeholder',
-    sig: signature
+    key: did,
+    sig: signature.toString('base64url')
   };
 }
 

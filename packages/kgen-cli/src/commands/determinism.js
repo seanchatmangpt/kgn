@@ -6,11 +6,28 @@
  */
 
 import { join, dirname, basename } from 'path';
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'fs';
-import crypto from 'crypto';
-import { execSync } from 'child_process';
-
+import { promises as fs } from 'fs';
 import { defineCommand } from 'citty';
+import {
+  blake3Hash,
+  blake3File,
+  canonicalJson,
+  hashCanonicalJson,
+  merkleRoot
+} from '../utils/hash.js';
+import {
+  listFilesDeterministic,
+  readNormalized,
+  exists,
+  ensureDir,
+  readJson,
+  writeJson
+} from '../utils/fs.js';
+import {
+  captureEnvironment,
+  getKgenVersion,
+  compareEnvironments
+} from '../utils/env.js';
 
 const determinismCommand = defineCommand({
   meta: {
@@ -75,118 +92,126 @@ async function createDeterminismProof(args) {
   const outputPath = args.output || join(packDir, 'DETERMINISM', 'proof.json');
 
   // Ensure DETERMINISM directory exists
-  const determinismDir = dirname(outputPath);
-  if (!existsSync(determinismDir)) {
-    mkdirSync(determinismDir, { recursive: true });
-  }
+  await ensureDir(dirname(outputPath));
 
-  // Collect all inputs and their hashes
-  const inputs = [];
-  const outputs = [];
   const environment = captureEnvironment();
 
-  // Scan input directories (IR, SHAPES, TEMPLATES)
+  // Collect inputs
+  const inputs = [];
   const inputDirs = ['IR', 'SHAPES', 'TEMPLATES'];
+
   for (const dir of inputDirs) {
     const dirPath = join(packDir, dir);
-    if (existsSync(dirPath)) {
-      scanDirectory(dirPath, dir, inputs);
+    if (await exists(dirPath)) {
+      const files = await listFilesDeterministic(dirPath);
+
+      for (const relPath of files) {
+        const fullRelPath = join(dir, relPath);
+        const fullPath = join(packDir, fullRelPath);
+        const buffer = await readNormalized(packDir, fullRelPath);
+        const { hex } = await blake3Hash(buffer);
+        const stat = await fs.stat(fullPath);
+
+        inputs.push({
+          path: fullRelPath,
+          digest: `blake3-256:${hex}`,
+          size: stat.size,
+          mtime: stat.mtime.toISOString()
+        });
+      }
     }
   }
 
-  // Scan output directories (ARTIFACTS, generated files)
+  // Collect outputs
+  const outputs = [];
   const outputDirs = ['ARTIFACTS', 'DOCS'];
+
   for (const dir of outputDirs) {
     const dirPath = join(packDir, dir);
-    if (existsSync(dirPath)) {
-      scanDirectory(dirPath, dir, outputs);
+    if (await exists(dirPath)) {
+      const files = await listFilesDeterministic(dirPath);
+
+      for (const relPath of files) {
+        const fullRelPath = join(dir, relPath);
+        const fullPath = join(packDir, fullRelPath);
+        const { hex } = await blake3File(fullPath);
+        const stat = await fs.stat(fullPath);
+
+        outputs.push({
+          path: fullRelPath,
+          digest: `blake3-256:${hex}`,
+          size: stat.size,
+          mtime: stat.mtime.toISOString()
+        });
+      }
     }
   }
 
-  // Create canonical manifest hash
-  const manifestPath = join(packDir, 'kpack.json');
+  // Hash manifest
   let manifestHash = '';
-  if (existsSync(manifestPath)) {
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-    const canonicalManifest = canonicalizeJson(manifest);
-    manifestHash = computeHash(canonicalManifest);
+  const manifestPath = join(packDir, 'kpack.json');
+  if (await exists(manifestPath)) {
+    const manifest = await readJson(manifestPath);
+    const { hex } = await hashCanonicalJson(manifest);
+    manifestHash = hex;
   }
 
-  // Build determinism proof
+  // Sort for determinism
+  inputs.sort((a, b) => a.path.localeCompare(b.path, 'en'));
+  outputs.sort((a, b) => a.path.localeCompare(b.path, 'en'));
+
+  // Build proof
   const proof = {
     apiVersion: 'kpack/determinism-v1',
     timestamp: new Date().toISOString(),
     packDir: basename(packDir),
-
-    // Inputs that affect generation
-    inputs: inputs.sort((a, b) => a.path.localeCompare(b.path)),
-
-    // Outputs that were generated
-    outputs: outputs.sort((a, b) => a.path.localeCompare(b.path)),
-
-    // Environment for reproducibility
-    environment: environment,
-
-    // Transformation metadata
+    inputs,
+    outputs,
+    environment,
     transformation: {
       tool: 'kgen',
-      version: getKgenVersion(),
+      version: await getKgenVersion(),
       command: process.argv.join(' '),
       workingDir: process.cwd()
     },
-
-    // Aggregate hashes
     hashes: {
-      inputs: computeMerkleRoot(inputs.map(i => i.digest)),
-      outputs: computeMerkleRoot(outputs.map(o => o.digest)),
+      inputs: await merkleRoot(inputs.map(i => i.digest.split(':')[1])),
+      outputs: await merkleRoot(outputs.map(o => o.digest.split(':')[1])),
       manifest: manifestHash,
-      environment: computeHash(JSON.stringify(environment))
+      environment: (await blake3Hash(JSON.stringify(environment))).hex
     },
-
-    // Reproducibility guarantee
     guarantee: {
       deterministic: true,
       reproducible: true,
       hermetic: environment.hermetic,
-      attestation: 'Given identical inputs and environment, outputs will be byte-identical'
+      attestation: 'Identical inputs and environment yield byte-identical outputs'
     }
   };
 
-  // Write proof file
-  writeFileSync(outputPath, JSON.stringify(proof, null, 2));
+  // Write proof
+  await writeJson(outputPath, proof);
 
-  // Create README explaining the proof
-  const readmePath = join(determinismDir, 'README.md');
+  // Create README
+  const readmePath = join(dirname(outputPath), 'README.md');
   const readme = `# Determinism Proof
 
-This directory contains cryptographic proofs that this KPack generates
-deterministic outputs from its inputs.
+Cryptographic proof of deterministic generation.
 
 ## Files
-
-- \`proof.json\` - Complete determinism proof with input/output hashes
-- \`environment.json\` - Captured build environment for reproducibility
-- \`verification.log\` - Results of determinism verification
+- \`proof.json\` - Complete determinism proof
+- \`verification.log\` - Verification results
 
 ## Verification
-
-To verify determinism:
 \`\`\`bash
 kgen determinism verify --pack-dir . --proof DETERMINISM/proof.json
 \`\`\`
 
-## Guarantees
-
-- **Byte-identical outputs**: Same inputs → same outputs
-- **Hermetic builds**: No external dependencies affect generation
-- **Reproducible**: Can be rebuilt from source with identical results
-- **Auditable**: All transformations are logged and hashed
-
-## Input Hash: ${proof.hashes.inputs}
-## Output Hash: ${proof.hashes.outputs}
+## Hashes
+- Input: ${proof.hashes.inputs}
+- Output: ${proof.hashes.outputs}
 `;
 
-  writeFileSync(readmePath, readme);
+  await fs.writeFile(readmePath, readme);
 
   if (args.json) {
     console.log(JSON.stringify(proof, null, 2));
@@ -202,30 +227,30 @@ async function verifyDeterminismProof(args) {
   const packDir = args.packDir;
   const proofPath = args.proof || join(packDir, 'DETERMINISM', 'proof.json');
 
-  if (!existsSync(proofPath)) {
+  if (!await exists(proofPath)) {
     throw new Error(`Proof file not found: ${proofPath}`);
   }
 
-  const proof = JSON.parse(readFileSync(proofPath, 'utf8'));
+  const proof = await readJson(proofPath);
   const results = {
     valid: true,
     checks: [],
     errors: []
   };
 
-  // Verify inputs match
+  // Verify inputs
   for (const input of proof.inputs) {
     const filePath = join(packDir, input.path);
-    if (!existsSync(filePath)) {
+    if (!await exists(filePath)) {
       results.valid = false;
       results.errors.push(`Missing input: ${input.path}`);
       continue;
     }
 
-    const content = readFileSync(filePath);
-    const actualDigest = computeHash(content);
+    const buffer = await readNormalized(packDir, input.path);
+    const { hex } = await blake3Hash(buffer);
 
-    if (actualDigest !== input.digest.split(':')[1]) {
+    if (hex !== input.digest.split(':')[1]) {
       results.valid = false;
       results.errors.push(`Input hash mismatch: ${input.path}`);
     } else {
@@ -233,19 +258,18 @@ async function verifyDeterminismProof(args) {
     }
   }
 
-  // Verify outputs match
+  // Verify outputs
   for (const output of proof.outputs) {
     const filePath = join(packDir, output.path);
-    if (!existsSync(filePath)) {
+    if (!await exists(filePath)) {
       results.valid = false;
       results.errors.push(`Missing output: ${output.path}`);
       continue;
     }
 
-    const content = readFileSync(filePath);
-    const actualDigest = computeHash(content);
+    const { hex } = await blake3File(filePath);
 
-    if (actualDigest !== output.digest.split(':')[1]) {
+    if (hex !== output.digest.split(':')[1]) {
       results.valid = false;
       results.errors.push(`Output hash mismatch: ${output.path}`);
     } else {
@@ -253,27 +277,26 @@ async function verifyDeterminismProof(args) {
     }
   }
 
-  // Verify environment if strict mode
+  // Verify environment if strict
   if (args.strict) {
     const currentEnv = captureEnvironment();
-    const proofEnv = proof.environment;
+    const comparison = compareEnvironments(currentEnv, proof.environment);
 
-    if (currentEnv.locale !== proofEnv.locale) {
-      results.errors.push(`Locale mismatch: ${currentEnv.locale} != ${proofEnv.locale}`);
-    }
-    if (currentEnv.timezone !== proofEnv.timezone) {
-      results.errors.push(`Timezone mismatch: ${currentEnv.timezone} != ${proofEnv.timezone}`);
+    if (!comparison.compatible) {
+      comparison.differences.forEach(diff => {
+        results.errors.push(`${diff.field} mismatch: ${diff.env1} != ${diff.env2}`);
+      });
+      results.valid = false;
     }
   }
 
   // Log results
   const logPath = join(dirname(proofPath), 'verification.log');
-  const log = {
+  await writeJson(logPath, {
     timestamp: new Date().toISOString(),
     proofFile: proofPath,
-    results: results
-  };
-  writeFileSync(logPath, JSON.stringify(log, null, 2));
+    results
+  });
 
   if (args.json) {
     console.log(JSON.stringify(results, null, 2));
@@ -300,8 +323,8 @@ async function compareDeterminismProofs(args) {
     throw new Error('Both --proof and --output required for compare');
   }
 
-  const proof1 = JSON.parse(readFileSync(proof1Path, 'utf8'));
-  const proof2 = JSON.parse(readFileSync(proof2Path, 'utf8'));
+  const proof1 = await readJson(proof1Path);
+  const proof2 = await readJson(proof2Path);
 
   const comparison = {
     identical: proof1.hashes.outputs === proof2.hashes.outputs,
@@ -346,108 +369,4 @@ async function compareDeterminismProofs(args) {
   return comparison.identical;
 }
 
-// Helper functions
-
-function scanDirectory(dir, prefix, results) {
-  const entries = readdirSync(dir);
-
-  for (const entry of entries) {
-    const fullPath = join(dir, entry);
-    const stat = statSync(fullPath);
-
-    if (stat.isFile()) {
-      const content = readFileSync(fullPath);
-      const digest = computeHash(content);
-
-      results.push({
-        path: `${prefix}/${entry}`,
-        digest: `blake3-256:${digest}`,
-        size: stat.size,
-        mtime: stat.mtime.toISOString()
-      });
-    } else if (stat.isDirectory()) {
-      scanDirectory(fullPath, `${prefix}/${entry}`, results);
-    }
-  }
-}
-
-function captureEnvironment() {
-  return {
-    // Locale settings affect sorting and formatting
-    locale: process.env.LC_ALL || process.env.LANG || 'C',
-    timezone: process.env.TZ || 'UTC',
-
-    // Build environment
-    node: process.version,
-    platform: process.platform,
-    arch: process.arch,
-
-    // Determinism seeds
-    timestamp: '0', // Always use epoch for reproducibility
-    random: 'deterministic', // No randomness in generation
-
-    // Hermetic build indicator
-    hermetic: !process.env.CI && !process.env.GITHUB_ACTIONS,
-
-    // User/system independent
-    user: 'anonymous',
-    hostname: 'localhost',
-    cwd: '/workspace'
-  };
-}
-
-function computeHash(data) {
-  // TODO: Replace with real BLAKE3 when library is added
-  return crypto.createHash('sha256').update(data).digest('hex');
-}
-
-function computeMerkleRoot(hashes) {
-  if (hashes.length === 0) return '0'.repeat(64);
-  if (hashes.length === 1) return hashes[0].replace(/^.*:/, '');
-
-  // Build merkle tree
-  let level = hashes.map(h => h.replace(/^.*:/, ''));
-
-  while (level.length > 1) {
-    const nextLevel = [];
-    for (let i = 0; i < level.length; i += 2) {
-      const left = level[i];
-      const right = level[i + 1] || left;
-      const combined = computeHash(left + right);
-      nextLevel.push(combined);
-    }
-    level = nextLevel;
-  }
-
-  return level[0];
-}
-
-function canonicalizeJson(obj) {
-  // RFC 8785 JCS
-  const sortedObj = sortObjectKeys(obj);
-  return JSON.stringify(sortedObj);
-}
-
-function sortObjectKeys(obj) {
-  if (Array.isArray(obj)) {
-    return obj.map(sortObjectKeys);
-  } else if (obj && typeof obj === 'object') {
-    const sorted = {};
-    Object.keys(obj).sort().forEach(key => {
-      sorted[key] = sortObjectKeys(obj[key]);
-    });
-    return sorted;
-  }
-  return obj;
-}
-
-function getKgenVersion() {
-  try {
-    const packagePath = join(process.cwd(), 'package.json');
-    const pkg = JSON.parse(readFileSync(packagePath, 'utf8'));
-    return pkg.version || '1.0.0';
-  } catch {
-    return '1.0.0';
-  }
-}
 export default determinismCommand;

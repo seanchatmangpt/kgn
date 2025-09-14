@@ -1,0 +1,147 @@
+{
+  "apiVersion": "kpack/ingest-v1",
+  "name": "sales-data-ingestion",
+  "version": "1.0.0",
+  "description": "Ingests sales data from Excel spreadsheets into knowledge graph",
+
+  "defaultSource": "./data/sales-2024.xlsx",
+
+  "adapters": {
+    "excel": {
+      "sheets": ["Sales", "Customers", "Products"],
+      "namedRanges": ["MonthlyTotals", "TopCustomers"]
+    },
+    "csv": {
+      "delimiter": ",",
+      "encoding": "utf8",
+      "headers": true
+    }
+  },
+
+  "mapping": {
+    "ontology": "./ontologies/sales-ontology.ttl",
+    "model": "claude-3-5-sonnet-20241022",
+    "temperature": 0,
+    "query": "PREFIX ex: <http://example.org/sales/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nCONSTRUCT {\n  ?sale a ex:Sale ;\n    ex:saleId ?id ;\n    ex:customer ?customer ;\n    ex:product ?product ;\n    ex:quantity ?quantity ;\n    ex:amount ?amount ;\n    ex:date ?date .\n    \n  ?customer a ex:Customer ;\n    ex:customerId ?customerId ;\n    ex:name ?customerName ;\n    ex:region ?region .\n    \n  ?product a ex:Product ;\n    ex:productId ?productId ;\n    ex:name ?productName ;\n    ex:category ?category ;\n    ex:price ?price .\n}\nWHERE {\n  # Map from source JSON structure\n  BIND(URI(CONCAT('http://example.org/sales/sale/', ?id)) AS ?sale)\n  BIND(URI(CONCAT('http://example.org/sales/customer/', ?customerId)) AS ?customer)\n  BIND(URI(CONCAT('http://example.org/sales/product/', ?productId)) AS ?product)\n}"
+  },
+
+  "validation": {
+    "shapes": "./shapes/sales-shapes.shacl.ttl",
+    "severity": "Violation",
+    "quarantine": true
+  },
+
+  "precompute": {
+    "queries": [
+      {
+        "name": "monthly-revenue",
+        "description": "Aggregate revenue by month",
+        "query": "PREFIX ex: <http://example.org/sales/>\nSELECT ?month (SUM(?amount) AS ?total)\nWHERE {\n  ?sale a ex:Sale ;\n    ex:date ?date ;\n    ex:amount ?amount .\n  BIND(MONTH(?date) AS ?month)\n}\nGROUP BY ?month\nORDER BY ?month",
+        "output": "json"
+      },
+      {
+        "name": "top-customers",
+        "description": "Top 10 customers by revenue",
+        "query": "PREFIX ex: <http://example.org/sales/>\nSELECT ?customer ?name (SUM(?amount) AS ?total)\nWHERE {\n  ?sale a ex:Sale ;\n    ex:customer ?customer ;\n    ex:amount ?amount .\n  ?customer ex:name ?name .\n}\nGROUP BY ?customer ?name\nORDER BY DESC(?total)\nLIMIT 10",
+        "output": "json"
+      },
+      {
+        "name": "product-performance",
+        "description": "Product sales performance metrics",
+        "query": "PREFIX ex: <http://example.org/sales/>\nSELECT ?product ?name ?category (COUNT(?sale) AS ?sales) (SUM(?quantity) AS ?units) (SUM(?amount) AS ?revenue)\nWHERE {\n  ?sale a ex:Sale ;\n    ex:product ?product ;\n    ex:quantity ?quantity ;\n    ex:amount ?amount .\n  ?product ex:name ?name ;\n    ex:category ?category .\n}\nGROUP BY ?product ?name ?category\nORDER BY DESC(?revenue)",
+        "output": "json"
+      }
+    ],
+    "aggregations": [
+      {
+        "name": "total-sales",
+        "type": "count",
+        "field": "sale"
+      },
+      {
+        "name": "total-revenue",
+        "type": "sum",
+        "field": "amount"
+      },
+      {
+        "name": "avg-sale-amount",
+        "type": "avg",
+        "field": "amount"
+      },
+      {
+        "name": "sales-by-region",
+        "type": "group",
+        "field": "amount",
+        "groupBy": "region"
+      }
+    ]
+  },
+
+  "pipeline": {
+    "stages": [
+      {
+        "name": "source-adaptation",
+        "type": "adapt",
+        "enabled": true,
+        "config": {
+          "validateSchema": true,
+          "normalizeTypes": true
+        }
+      },
+      {
+        "name": "llm-transpilation",
+        "type": "transpile",
+        "enabled": true,
+        "config": {
+          "maxRetries": 3,
+          "validateOutput": true
+        }
+      },
+      {
+        "name": "shacl-validation",
+        "type": "validate",
+        "enabled": true,
+        "config": {
+          "reportFormat": "json",
+          "includeWarnings": true
+        }
+      },
+      {
+        "name": "answer-precomputation",
+        "type": "precompute",
+        "enabled": true,
+        "config": {
+          "parallel": true,
+          "cacheResults": true
+        }
+      },
+      {
+        "name": "kpack-creation",
+        "type": "package",
+        "enabled": true,
+        "config": {
+          "includeProvenance": true,
+          "signArtifacts": false
+        }
+      },
+      {
+        "name": "attestation",
+        "type": "attest",
+        "enabled": true,
+        "config": {
+          "format": "slsa",
+          "signingKey": null
+        }
+      }
+    ],
+    "errorHandling": "quarantine",
+    "deterministic": true,
+    "gitAnchor": true
+  },
+
+  "output": {
+    "directory": "./INGESTED/sales",
+    "format": "kpack",
+    "compress": false
+  }
+}
