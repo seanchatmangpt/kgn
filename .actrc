@@ -1,0 +1,38 @@
+# act configuration for local GitHub Actions testing
+# https://github.com/nektos/act
+
+# Default Docker image for ubuntu-latest
+-P ubuntu-latest=node:20-bullseye
+
+# Container architecture (for M1 Macs, use linux/arm64)
+--container-architecture linux/amd64
+
+# Reuse containers between runs for faster execution
+--reuse
+
+# Directory for storing artifacts
+--artifact-server-path .act/artifacts
+
+# Default workflow file if not specified
+# --workflows .github/workflows/e2e-ingest-generate.yml
+
+# Environment variables
+--env DETERMINISTIC=true
+--env TZ=UTC
+--env LC_ALL=C.UTF-8
+--env CI=true
+
+# Verbose output for debugging (uncomment when needed)
+# -v
+
+# Use local .env file if present
+# --env-file .env
+
+# Pull Docker images if not present
+--pull=false
+
+# Bind working directory
+--bind
+
+# Container options
+--container-daemon-socket -

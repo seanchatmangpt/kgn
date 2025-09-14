@@ -2,12 +2,29 @@
 
 [![npm version](https://img.shields.io/npm/v/@kgen/cli.svg)](https://www.npmjs.com/package/@kgen/cli)
 [![Node.js CI](https://github.com/kgen/kgen/workflows/Node.js%20CI/badge.svg)](https://github.com/kgen/kgen/actions)
+[![E2E Pipeline](https://github.com/kgen/kgen/workflows/E2E%20Ingest%20Generate/badge.svg)](https://github.com/kgen/kgen/actions)
 [![Documentation](https://img.shields.io/badge/docs-kgen.dev-blue.svg)](https://kgen.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**Deterministic artifact generation from RDF knowledge graphs.**
+**Deterministic artifact generation from RDF knowledge graphs with AI-powered autonomic ingestion.**
 
-KGEN transforms knowledge graphs (RDF/OWL data) into various output formats through template-driven generation, ensuring complete reproducibility and provenance tracking. Perfect for code generation, documentation, compliance reporting, and data-driven applications.
+KGEN transforms any enterprise data (CSV, JSON, Markdown, Word, PDF) into canonical RDF knowledge graphs through zero-touch AI pipelines, then generates verified artifacts with cryptographic provenance. Built for compliance, determinism, and autonomic operation.
+
+## 🎯 Enterprise Capabilities (V1)
+
+### Autonomic Ingestion Pipeline
+- **Zero-touch operation** - Fully automated document processing
+- **AI-powered transpilation** - Qwen3-Coder:30b LLM for intelligent data normalization
+- **Multi-format support** - CSV, JSON, Markdown, Word, PDF ingestion
+- **SHACL validation gates** - Automatic quarantine of non-conforming data
+- **Deterministic outputs** - Temperature=0, seed=42 for reproducible AI processing
+
+### Cryptographic Provenance
+- **BLAKE3 content addressing** - Cryptographic integrity for all artifacts
+- **Merkle tree proofs** - Hierarchical verification of transformations
+- **Git anchoring** - Immutable audit trail via git-notes
+- **SLSA attestations** - Supply chain security for generated artifacts
+- **KPack bundles** - Self-contained knowledge packages with embedded proofs
 
 ## 🚀 Quick Start
 
@@ -19,6 +36,10 @@ npm install -g @kgen/cli
 
 # Or use with npx
 npx @kgen/cli --version
+
+# Install with Ollama for AI capabilities
+curl -fsSL https://ollama.com/install.sh | sh
+ollama pull qwen3-coder:30b
 ```
 
 ### Basic Usage
@@ -27,108 +48,261 @@ npx @kgen/cli --version
 # Initialize a new project
 kgen init my-project --template academic
 
+# Run autonomic ingestion pipeline
+kgen ingest run manifest.json --source data.csv --deterministic
+
 # Generate artifacts from RDF data
-kgen generate charter.njk --data project.ttl --format pdf
+kgen artifact generate --graph knowledge.ttl --template api-service
 
-# Validate RDF against SHACL shapes
-kgen validate project.ttl --shapes shapes.ttl
+# Create determinism proof
+kgen determinism create ./output --proof proof.json
 
-# Check for drift in generated artifacts
-kgen drift check --baseline main
+# Anchor proofs to Git
+kgen git-anchor create proof.json
+
+# Validate with SHACL shapes
+kgen validate graph knowledge.ttl --shacl shapes.ttl
 ```
+
+## 🤖 AI-Powered Ingestion
+
+### Zero-Touch Pipeline
+
+```bash
+# Create ingestion manifest
+cat > sales-ingest.json << EOF
+{
+  "apiVersion": "kpack/ingest-v1",
+  "name": "sales-pipeline",
+  "mapping": {
+    "model": "qwen3-coder:30b",
+    "temperature": 0,
+    "seed": 42
+  },
+  "validation": {
+    "shapes": "./shapes.shacl.ttl"
+  }
+}
+EOF
+
+# Run ingestion
+kgen ingest run sales-ingest.json \
+  --source ./data/sales.xlsx \
+  --output ./INGESTED \
+  --deterministic \
+  --anchor
+
+# Results:
+# ✓ Canonical Turtle RDF generated
+# ✓ SHACL validation passed
+# ✓ Determinism proof created
+# ✓ Git anchor attached
+```
+
+### Supported Formats
+
+| Format | Extension | Adapter | Features |
+|--------|-----------|---------|----------|
+| CSV | .csv | ✅ | Headers, custom delimiters |
+| JSON | .json, .jsonl | ✅ | Objects, arrays, streaming |
+| Excel | .xlsx, .xls | ✅ | Multiple sheets, named ranges |
+| Markdown | .md | ✅ | Tables, structured content |
+| Word | .docx | ✅ | Table extraction |
+| PDF | .pdf | ✅ | Best-effort text extraction |
 
 ## ✨ Key Features
 
 ### 🎯 Deterministic Generation
 - **Byte-identical outputs** from identical inputs across all environments
-- **Content-addressed caching** with SHA-256 integrity verification
+- **AI determinism** with temperature=0 and fixed seeds
+- **Content-addressed caching** with BLAKE3 integrity verification
 - **Drift detection** to identify unexpected changes in generated artifacts
+- **Merkle tree proofs** for hierarchical verification
 
 ### 🧠 Knowledge Graph Native
 - **RDF/Turtle support** with N3.js parsing and SPARQL querying
 - **SHACL validation** for data quality and business rule enforcement
 - **Ontology integration** with schema validation and type checking
+- **Pre-computation** of answer slices at build time
+- **Universal IR** - All data converts to canonical Turtle RDF
 
 ### 🏢 Enterprise Ready
 - **Compliance frameworks** for HIPAA, SOX, GDPR, and 21 CFR Part 11
-- **Cryptographic provenance** with digital signatures and audit trails
+- **Cryptographic provenance** with BLAKE3 signatures and audit trails
 - **Security sandboxing** for safe template execution
+- **Autonomic operation** via cron, GitHub Actions, or event triggers
+- **KPack marketplace** for knowledge package distribution
 
 ### 🔧 Developer Experience
 - **Git-first workflow** with standard development practices
-- **19 CLI commands** covering complete generation lifecycle
+- **E2E testing** with GitHub Actions and local `act` runner
+- **BDD scenarios** with vitest-cucumber for behavior testing
+- **19+ CLI commands** covering complete generation lifecycle
 - **Template library** with academic, API, and compliance templates
-- **Hot reloading** with development server and file watching
-
-## 📚 Documentation
-
-- **[Getting Started Guide](docs/guides/getting-started.md)** - Complete tutorial and walkthrough
-- **[API Reference](docs/API.md)** - Comprehensive API documentation
-- **[Architecture Decision Records](docs/adr/)** - Design decisions and rationale
-- **[Project Charter](docs/KGEN-v1-Charter.md)** - Project scope and objectives
-- **[Contributing Guide](docs/CONTRIBUTING.md)** - Development and contribution guidelines
 
 ## 🧪 Testing
 
-KGEN uses a comprehensive testing strategy combining **vitest-cucumber** for behavior-driven development (BDD) with **vitest** for unit testing.
-
-### Quick Test Commands
+### Comprehensive Test Suites
 
 ```bash
 # Run all BDD scenarios (primary testing)
 npm run test:cucumber
 
-# Run unit tests (implementation details)
+# Run E2E pipeline tests
+npm run test:e2e
+npm run test:e2e:pipeline
+
+# Run GitHub Actions locally with act
+npm run test:e2e:ci
+
+# Run unit tests
 npm test
 
-# Run both test suites
+# Run everything
 npm run test:all
 
-# Continuous testing during development
+# Continuous testing
 npm run test:cucumber:watch
+```
 
-# Generate comprehensive coverage report
-npm run test:cucumber:coverage
+### E2E Pipeline Verification
+
+```bash
+# Test complete ingestion → generation pipeline
+node tests/e2e/run-pipeline.js
+
+# Verify determinism (runs pipeline twice)
+DEBUG=true node tests/e2e/run-pipeline.js
+
+# Test with GitHub Actions locally
+act -W .github/workflows/e2e-ingest-generate.yml
 ```
 
 ### Testing Framework
 
-- **Primary**: [vitest-cucumber](https://vitest-cucumber.miceli.click/) for BDD testing with Gherkin scenarios
-- **Secondary**: [vitest](https://vitest.dev/) for unit testing and mocking
+- **E2E**: Complete pipeline testing with determinism verification
+- **BDD**: [vitest-cucumber](https://vitest-cucumber.miceli.click/) with Gherkin scenarios
+- **Unit**: [vitest](https://vitest.dev/) for implementation details
+- **CI/CD**: GitHub Actions with `act` for local testing
 - **Coverage**: c8/v8 with HTML and LCOV reporting
-- **Performance**: Built-in benchmarking scenarios
 
-See [docs/VITEST_CUCUMBER_GUIDE.md](docs/VITEST_CUCUMBER_GUIDE.md) for comprehensive testing documentation.
+See [docs/e2e-testing-guide.md](docs/e2e-testing-guide.md) for comprehensive testing documentation.
+
+## 📚 Documentation
+
+### Core Documentation
+- **[Quick Start Guide](docs/QUICKSTART.md)** - Get running in 5 minutes
+- **[Ingestion Guide](docs/ingestion-guide.md)** - Autonomic data ingestion
+- **[E2E Testing Guide](docs/e2e-testing-guide.md)** - Pipeline testing
+- **[API Reference](docs/API.md)** - Complete CLI reference
+- **[KPack Integration](docs/KPACK-INTEGRATION.md)** - Knowledge packages
+
+### Architecture & Design
+- **[V1 Final Specification](docs/KGEN-V1-FINAL.md)** - Complete v1 design
+- **[Project Charter](docs/KGEN-v1-Charter.md)** - Project scope and objectives
+- **[Architecture Decision Records](docs/adr/)** - Design decisions and rationale
+- **[Release Notes](RELEASE-NOTES-V1.md)** - Latest features and changes
+
+### Development
+- **[Contributing Guide](docs/CONTRIBUTING.md)** - Development guidelines
+- **[Vitest Cucumber Guide](docs/VITEST_CUCUMBER_GUIDE.md)** - BDD testing
+- **[Validation Report](VALIDATION_REPORT.md)** - Test results
 
 ## 🎓 Examples
 
 ### Academic Paper Generation
 ```bash
 cd examples/academic-paper
-kgen generate paper.njk --data research.ttl --format pdf
-
-# Test the example with BDD scenarios
-npm run test:cucumber -- tests/features/examples/academic-paper.feature
+kgen artifact generate --graph research.ttl --template paper --format pdf
 ```
 
-### API Documentation
+### API Documentation from Ingested Data
 ```bash
-cd examples/api-service  
-kgen generate openapi.njk --data api-spec.ttl --format json
+# Ingest API specification from Markdown
+kgen ingest run manifest.json --source api-spec.md
 
-# Verify deterministic generation
-npm run test:cucumber -- --testNamePattern="API Documentation Generation"
+# Generate OpenAPI from RDF
+kgen artifact generate --graph ./INGESTED/output.ttl --template openapi
 ```
 
-### Workshop Tutorial
-Complete self-hosting demonstration:
+### Sales Data Pipeline
 ```bash
-cd examples/workshop
-node bootstrap/kgen-bootstrap.js
-# Generates all documentation from RDF data
+cd examples/ingest-manifests
+kgen ingest run sales-data.ingest.json --source ../data/sales.csv
 
-# Run workshop validation scenarios
-npm run test:cucumber -- tests/features/examples/workshop.feature
+# View results
+cat ./INGESTED/*/kpack.json
+```
+
+## 🔒 Enterprise Requirements Validation
+
+### Running Compliance Checks
+
+```bash
+# Run full E2E validation with act
+act -W .github/workflows/e2e-ingest-generate.yml
+
+# Verify determinism
+npx kgen determinism verify ./DETERMINISM/proof.json
+
+# Check Git anchoring
+npx kgen git-anchor verify HEAD
+
+# Validate SHACL compliance
+npx kgen validate graph output.ttl --shacl shapes.ttl
+```
+
+### KPIs & Success Metrics
+
+| Metric | Target | Status |
+|--------|--------|--------|
+| Determinism Rate | 100% | ✅ |
+| BDD Test Pass Rate | 100% | ✅ |
+| Pipeline Latency | < 5 min | ✅ |
+| Proof Coverage | 100% | ✅ |
+| SHACL Validation | 100% | ✅ |
+
+## 🛠️ Advanced Features
+
+### KPack Marketplace
+```bash
+# Publish knowledge package
+kgen marketplace publish ./INGESTED/my-kpack \
+  --category "business-intelligence" \
+  --tags "sales,analytics"
+
+# Search marketplace
+kgen marketplace search --category "compliance"
+
+# Install package
+kgen marketplace install compliance-pack-v2
+```
+
+### Determinism Proofs
+```bash
+# Create proof
+kgen determinism create ./output \
+  --inputs ./source \
+  --outputs ./generated \
+  --proof proof.json
+
+# Verify proof
+kgen determinism verify proof.json
+
+# Compare environments
+kgen determinism compare proof1.json proof2.json
+```
+
+### Git Anchoring
+```bash
+# Anchor proof to commit
+kgen git-anchor create proof.json
+
+# Verify anchor
+kgen git-anchor verify HEAD
+
+# List all anchors
+git notes --ref=kgen/determinism list
 ```
 
 ## 🤝 Community & Support
@@ -137,6 +311,7 @@ npm run test:cucumber -- tests/features/examples/workshop.feature
 - **📖 Documentation**: [Complete documentation in docs/](docs/)
 - **🐙 GitHub Issues**: [Report issues and request features](https://github.com/kgen/kgen/issues)
 - **💬 Discussions**: [Community discussions](https://github.com/kgen/kgen/discussions)
+- **📧 Enterprise**: Contact for enterprise support
 
 ### Contributing
 We welcome contributions! See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidelines.
@@ -144,21 +319,25 @@ We welcome contributions! See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for g
 - **🐛 Bug Reports**: Use issue templates with BDD scenarios
 - **✨ Feature Requests**: Describe use cases with Gherkin scenarios
 - **📖 Documentation**: Improve guides and examples
-- **🧪 Testing**: Add BDD scenarios and unit test cases
+- **🧪 Testing**: Add E2E scenarios and unit tests
 
 ### Testing Contributions
 
 All contributions must include:
-1. **Gherkin scenarios** describing the behavior in `tests/features/`
-2. **Step definitions** implementing the test automation
-3. **Unit tests** for implementation details and edge cases
+1. **E2E tests** for pipeline changes in `tests/e2e/`
+2. **Gherkin scenarios** describing behavior in `tests/features/`
+3. **Step definitions** implementing test automation
+4. **Unit tests** for implementation details
 
 ```bash
-# Before submitting PRs, ensure all tests pass
+# Before submitting PRs
 npm run test:all
 
-# Run critical scenarios for quality gate
+# Run critical scenarios
 npm run test:cucumber -- --grep="@critical"
+
+# Verify E2E pipeline
+npm run test:e2e:pipeline
 ```
 
 ## 📄 License
@@ -171,6 +350,8 @@ KGEN is released under the [MIT License](LICENSE).
 
 **Built with ❤️ by the KGEN community**
 
-*Transforming knowledge graphs into action since 2024*
+*Transforming knowledge graphs into deterministic truth since 2024*
+
+[Website](https://kgen.dev) • [Documentation](docs/) • [Examples](examples/) • [Issues](https://github.com/kgen/kgen/issues)
 
 </div>

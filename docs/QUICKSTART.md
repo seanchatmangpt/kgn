@@ -1,167 +1,381 @@
 # KGEN Quick Start Guide
 
-## 5-Minute Setup
+Get up and running with KGEN in 5 minutes. This guide covers installation, basic usage, and your first knowledge graph transformation.
 
-### Install KGEN
+## Prerequisites
+
+- Node.js 18+ (20+ recommended)
+- npm or pnpm package manager
+- Git (for anchoring features)
+- Ollama (optional, for AI features)
+
+## Installation
+
+### Basic Installation
+
 ```bash
+# Install globally
+npm install -g @kgen/cli
+
+# Verify installation
+kgen --version
+```
+
+### AI-Powered Installation (Recommended)
+
+For AI-powered ingestion capabilities:
+
+```bash
+# Install Ollama
+curl -fsSL https://ollama.com/install.sh | sh
+
+# Start Ollama service
+ollama serve
+
+# Pull the default model
+ollama pull qwen3-coder:30b
+
+# Install KGEN
 npm install -g @kgen/cli
 ```
 
-### Your First Generation
+## Your First Ingestion
 
-1. **Create a data model** (model.ttl):
-```turtle
-@prefix app: <http://myapp.com/> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+Transform CSV data into RDF knowledge graph:
 
-app:User a rdfs:Class ;
-    rdfs:label "User" ;
-    rdfs:comment "Application user entity" .
+### 1. Create Test Data
 
-app:username a rdfs:Property ;
-    rdfs:domain app:User ;
-    rdfs:range xsd:string ;
-    rdfs:comment "User's login name" .
-
-app:email a rdfs:Property ;
-    rdfs:domain app:User ;
-    rdfs:range xsd:string ;
-    rdfs:comment "User's email address" .
-```
-
-2. **Generate code**:
 ```bash
-# Generate JavaScript class
-kgen artifact generate --graph model.ttl --template js-class
-
-# Generate Python class
-kgen artifact generate --graph model.ttl --template python-class
-
-# Generate SQL schema
-kgen artifact generate --graph model.ttl --template sql-schema
+# Create sample CSV
+cat > users.csv << EOF
+id,name,email,role
+001,Alice Johnson,alice@example.com,admin
+002,Bob Smith,bob@example.com,user
+003,Charlie Brown,charlie@example.com,moderator
+EOF
 ```
 
-3. **Track changes**:
+### 2. Create Ingestion Manifest
+
 ```bash
-# Save current state
-kgen artifact drift ./generated --save-baseline baseline.json
-
-# Later, check for manual edits
-kgen artifact drift ./generated --baseline baseline.json
-```
-
-## Common Patterns
-
-### Generate API from Model
-```bash
-# REST API endpoints
-kgen artifact generate --graph api.ttl --template express-routes
-
-# GraphQL schema
-kgen artifact generate --graph api.ttl --template graphql-schema
-
-# OpenAPI specification
-kgen artifact generate --graph api.ttl --template openapi-spec
-```
-
-### Generate Documentation
-```bash
-# Technical report
-kgen document generate --graph system.ttl --template latex-report
-
-# Business document
-kgen document generate --graph data.ttl --template word-report
-```
-
-### Validate Your Data
-```bash
-# Check RDF syntax and structure
-kgen validate graph model.ttl
-
-# Validate against SHACL rules
-kgen validate graph model.ttl --shacl shapes.ttl
-```
-
-## Project Structure
-
-```
-my-project/
-├── kgen.config.js       # Configuration
-├── models/              # RDF data models
-│   ├── domain.ttl      # Domain model
-│   └── api.ttl         # API definitions
-├── templates/           # Custom templates
-│   └── my-template.njk # Your templates
-├── generated/           # Generated code
-│   ├── src/            # Source files
-│   └── docs/           # Documentation
-└── .kgen/              # Cache and metadata
-    └── cache/          # Content-addressed storage
-```
-
-## Tips for Success
-
-### 1. Start Small
-Begin with one entity, generate code, then expand your model.
-
-### 2. Use Existing Templates
-Check available templates first:
-```bash
-kgen generators list
-kgen document list
-```
-
-### 3. Version Everything
-```bash
-git add models/*.ttl
-git add templates/*.njk
-git commit -m "Data models and templates"
-```
-
-### 4. Automate Validation
-Add to package.json:
-```json
+cat > manifest.json << EOF
 {
-  "scripts": {
-    "generate": "kgen artifact generate --graph models/domain.ttl",
-    "validate": "kgen artifact drift ./generated --exit-code"
+  "apiVersion": "kpack/ingest-v1",
+  "name": "quickstart",
+  "version": "1.0.0",
+  "mapping": {
+    "model": "qwen3-coder:30b",
+    "temperature": 0,
+    "seed": 42
+  },
+  "pipeline": {
+    "stages": [
+      { "name": "adapt", "type": "adapt" },
+      { "name": "transpile", "type": "transpile" }
+    ],
+    "deterministic": true
+  },
+  "output": {
+    "directory": "./INGESTED"
   }
 }
+EOF
 ```
 
-### 5. Create Custom Templates
-```njk
-// templates/my-class.njk
-class {{ className }} {
-  constructor() {
-    {% for prop in properties %}
-    this.{{ prop.name }} = null;
-    {% endfor %}
-  }
-}
+### 3. Run Ingestion
+
+```bash
+# Run the ingestion pipeline
+kgen ingest run manifest.json --source users.csv --deterministic
+
+# Check the output
+ls -la ./INGESTED/
+cat ./INGESTED/*/output.ttl
+```
+
+### 4. Verify Determinism
+
+```bash
+# Create determinism proof
+kgen determinism create ./INGESTED --proof proof.json
+
+# Verify the proof
+kgen determinism verify proof.json
+```
+
+## Basic Commands
+
+### Ingestion Pipeline
+
+```bash
+# Run full pipeline with all features
+kgen ingest run manifest.json \
+  --source data.csv \
+  --output ./output \
+  --deterministic \
+  --anchor \
+  --json
+
+# Generate mapping from data to ontology
+kgen ingest map \
+  --source data.csv \
+  --ontology ontology.ttl \
+  --output mapping.rq
+
+# Validate data without processing
+kgen ingest validate \
+  --source data.csv \
+  --manifest manifest.json \
+  --verbose
+```
+
+### Artifact Generation
+
+```bash
+# Generate from RDF graph
+kgen artifact generate \
+  --graph knowledge.ttl \
+  --template api-service \
+  --output ./generated
+
+# Check for drift
+kgen artifact drift \
+  --directory ./generated \
+  --baseline main
+
+# Explain artifacts
+kgen artifact explain \
+  --file generated/api.yaml
+```
+
+### Validation
+
+```bash
+# Validate RDF against SHACL
+kgen validate graph data.ttl \
+  --shacl shapes.ttl \
+  --report report.json
+
+# Validate artifacts
+kgen validate artifacts ./generated \
+  --manifest kpack.json
+```
+
+### Determinism & Provenance
+
+```bash
+# Create determinism proof
+kgen determinism create ./output \
+  --inputs ./source \
+  --outputs ./generated \
+  --proof proof.json
+
+# Verify proof
+kgen determinism verify proof.json
+
+# Compare two proofs
+kgen determinism compare proof1.json proof2.json
+
+# Anchor to Git
+kgen git-anchor create proof.json
+
+# Verify anchor
+kgen git-anchor verify HEAD
+```
+
+## Project Templates
+
+Initialize projects with templates:
+
+```bash
+# Academic paper project
+kgen init my-paper --template academic
+cd my-paper
+kgen artifact generate --graph research.ttl --template paper
+
+# API service project
+kgen init my-api --template api-service
+cd my-api
+kgen artifact generate --graph api.ttl --template openapi
+
+# Compliance project
+kgen init compliance --template hipaa
+cd compliance
+kgen artifact generate --graph patient.ttl --template compliance-report
+```
+
+## Testing Your Pipeline
+
+### E2E Pipeline Test
+
+```bash
+# Run complete E2E test
+npm run test:e2e:pipeline
+
+# Test with GitHub Actions locally
+npm run test:e2e:ci
+
+# Debug mode
+DEBUG=true node tests/e2e/run-pipeline.js
+```
+
+### BDD Testing
+
+```bash
+# Run behavior tests
+npm run test:cucumber
+
+# Watch mode
+npm run test:cucumber:watch
+
+# Specific scenarios
+npm run test:cucumber -- --grep "@critical"
+```
+
+## Environment Variables
+
+Configure KGEN behavior:
+
+```bash
+# Set deterministic mode
+export DETERMINISTIC=true
+
+# Set timezone for reproducibility
+export TZ=UTC
+export LC_ALL=C.UTF-8
+
+# Enable debug output
+export DEBUG=true
+export KGEN_DEBUG=true
+
+# Use mock LLM (for testing)
+export USE_MOCK_LLM=true
+```
+
+## Common Workflows
+
+### Data to Knowledge Graph
+
+```bash
+# 1. Prepare your data (CSV, JSON, Markdown)
+# 2. Create ingestion manifest
+# 3. Run ingestion
+kgen ingest run manifest.json --source data.csv
+
+# 4. Validate output
+kgen validate graph ./INGESTED/output.ttl --shacl shapes.ttl
+
+# 5. Generate artifacts
+kgen artifact generate --graph ./INGESTED/output.ttl --template report
+```
+
+### CI/CD Integration
+
+```yaml
+# .github/workflows/kgen.yml
+name: KGEN Pipeline
+on: [push]
+
+jobs:
+  ingest-generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: npm install -g @kgen/cli
+      - run: kgen ingest run manifest.json --source data.csv
+      - run: kgen determinism verify ./DETERMINISM/proof.json
+```
+
+### Local Development
+
+```bash
+# Watch for changes
+kgen server start --watch
+
+# Development server
+kgen server start --port 3000
+
+# Hot reload templates
+kgen template watch --input templates/ --output generated/
 ```
 
 ## Troubleshooting
 
-### "File not found"
-- Use absolute paths or run from project root
-- Check file extensions (.ttl, .njk)
+### Ollama Not Available
 
-### "Invalid RDF"
-- Validate syntax: `kgen validate graph file.ttl`
-- Check namespace declarations (@prefix)
+If Ollama is not installed or running:
 
-### "Drift detected"
-- Expected behavior if you edited generated files
-- Update baseline: `--save-baseline baseline.json`
+```bash
+# Check if Ollama is running
+curl http://localhost:11434/api/tags
 
-### "Template not found"
-- List templates: `kgen generators list`
-- Check templates directory in kgen.config.js
+# Install if needed
+curl -fsSL https://ollama.com/install.sh | sh
+
+# Start service
+ollama serve &
+
+# Pull model
+ollama pull qwen3-coder:30b
+```
+
+### Determinism Issues
+
+Ensure environment is configured:
+
+```bash
+# Set deterministic environment
+export DETERMINISTIC=true
+export TZ=UTC
+export LC_ALL=C.UTF-8
+
+# Clear cache
+rm -rf .kgen/cache
+
+# Run with fixed seed
+kgen ingest run manifest.json --seed 42
+```
+
+### Git Anchor Failures
+
+Initialize Git if needed:
+
+```bash
+# Initialize repository
+git init
+
+# Configure notes
+git config notes.displayRef refs/notes/kgen
+
+# Create initial commit
+git add .
+git commit -m "Initial commit"
+```
 
 ## Next Steps
 
-- Read full documentation: [KGEN-V1-FINAL.md](./KGEN-V1-FINAL.md)
-- Explore examples: [examples/](../examples/)
-- Create custom templates: [templates/README.md](../templates/README.md)
-- Join community: https://github.com/yourorg/kgen/discussions
+- 📖 Read the [Ingestion Guide](ingestion-guide.md) for advanced ingestion
+- 🧪 Explore [E2E Testing](e2e-testing-guide.md) for pipeline validation
+- 📦 Learn about [KPack Integration](KPACK-INTEGRATION.md)
+- 🎓 Try the [Examples](../examples/) for real-world usage
+- 🤝 Join the [Community](https://github.com/kgen/kgen/discussions)
+
+## Getting Help
+
+```bash
+# Built-in help
+kgen --help
+kgen ingest --help
+kgen artifact generate --help
+
+# Documentation
+open https://kgen.dev/docs
+
+# Community
+open https://github.com/kgen/kgen/discussions
+```
+
+---
+
+**Ready to transform your data into knowledge?** Start with the examples and build from there!

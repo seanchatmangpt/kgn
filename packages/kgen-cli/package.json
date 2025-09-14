@@ -20,12 +20,15 @@
     "test:coverage": "vitest run --coverage",
     "test:cucumber": "vitest --config vitest.cucumber.config.js",
     "test:cucumber:watch": "vitest --config vitest.cucumber.config.js --watch",
-    "test:all": "npm run test && npm run test:cucumber",
+    "test:e2e": "vitest --config vitest.e2e.config.js",
+    "test:e2e:pipeline": "node tests/e2e/run-pipeline.js",
+    "test:e2e:ci": "act -W .github/workflows/e2e-ingest-generate.yml",
+    "test:all": "npm run test && npm run test:cucumber && npm run test:e2e",
     "lint": "eslint src/ --ext .js,.mjs",
     "lint:fix": "eslint src/ --ext .js,.mjs --fix",
     "typecheck": "echo 'kgen-cli - JavaScript validation not configured'",
     "dev": "node --watch bin/kgen",
-    "clean": "rm -rf coverage .nyc_output dist build"
+    "clean": "rm -rf coverage .nyc_output dist build .tmp .act"
   },
   "dependencies": {
     "@ai-sdk/openai": "^1.0.0",
