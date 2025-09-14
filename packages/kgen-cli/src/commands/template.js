@@ -14,9 +14,12 @@ async function importTemplateModules() {
   try {
     const templateModule = await import('@kgen/templates');
     return {
-      TemplateEngine: templateModule.TemplateEngine,
+      TemplateEngine: templateModule.TemplateEngine || templateModule.EnhancedTemplateEngine,
       DeterministicRenderer: templateModule.DeterministicRenderer,
-      TemplateLinter: templateModule.TemplateLinter
+      TemplateLinter: templateModule.TemplateLinter,
+      KGenTemplateBase: templateModule.KGenTemplateBase,
+      createEngine: templateModule.createEngine,
+      renderTemplate: templateModule.renderTemplate
     };
   } catch (error) {
     throw new Error(`Failed to import @kgen/templates: ${error.message}`);
@@ -86,10 +89,46 @@ export default defineCommand({
         name: 'render',
         description: 'Render template with context data'
       },
+      args: {
+        template: {
+          type: 'positional',
+          description: 'Template file to render (.njk, .html, .md)',
+          required: true
+        },
+        data: {
+          type: 'string',
+          description: 'JSON data file for template context',
+          alias: 'd'
+        },
+        context: {
+          type: 'string',
+          description: 'JSON context string (alternative to --data)',
+          alias: 'c'
+        },
+        output: {
+          type: 'string',
+          description: 'Output file path (default: stdout)',
+          alias: 'o'
+        },
+        strict: {
+          type: 'boolean',
+          description: 'Enable strict mode - fail on undefined variables',
+          default: false
+        },
+        deterministic: {
+          type: 'boolean',
+          description: 'Enable deterministic rendering mode',
+          default: true
+        },
+        templatesDir: {
+          type: 'string',
+          description: 'Templates directory (default: ./templates)',
+          default: './templates'
+        }
+      },
       async run(ctx) {
-        const { args, parent } = ctx;
-        const parentArgs = parent?.args || {};
-        return await renderTemplate({ ...parentArgs, ...args });
+        const { args } = ctx;
+        return await renderTemplate(args);
       }
     }),
     analyze: defineCommand({
@@ -97,10 +136,21 @@ export default defineCommand({
         name: 'analyze',
         description: 'Analyze template structure and variables'
       },
+      args: {
+        template: {
+          type: 'positional',
+          description: 'Template file to analyze (.njk, .html, .md)',
+          required: true
+        },
+        templatesDir: {
+          type: 'string',
+          description: 'Templates directory (default: ./templates)',
+          default: './templates'
+        }
+      },
       async run(ctx) {
-        const { args, parent } = ctx;
-        const parentArgs = parent?.args || {};
-        return await analyzeTemplate({ ...parentArgs, ...args, analyze: true });
+        const { args } = ctx;
+        return await analyzeTemplate({ ...args, analyze: true });
       }
     }),
     verify: defineCommand({
@@ -128,34 +178,41 @@ export default defineCommand({
   },
   async run(ctx) {
     const { args } = ctx;
-    try {
-      // Default action is to render
-      if (args.analyze) {
-        return await analyzeTemplate(args);
-      } else if (args.verify) {
-        return await verifyTemplate(args);
-      } else if (args.lint) {
-        return await lintTemplate(args);
-      } else {
-        return await renderTemplate(args);
-      }
-    } catch (error) {
-      const result = {
-        success: false,
-        operation: 'template',
-        error: {
-          code: 'TEMPLATE_ERROR',
-          message: error.message,
-          stack: process.env.KGEN_DEBUG ? error.stack : undefined
-        },
-        metadata: {
-          templatePath: args.template,
-          timestamp: new Date().toISOString()
-        }
-      };
 
-      console.error(JSON.stringify(result, null, 2));
-      process.exit(1);
+    // If no subcommand was used and template is specified, default to render
+    if (args.template && !['render', 'analyze', 'verify', 'lint'].includes(args.template)) {
+      try {
+        // Default action is to render
+        if (args.analyze) {
+          return await analyzeTemplate(args);
+        } else if (args.verify) {
+          return await verifyTemplate(args);
+        } else if (args.lint) {
+          return await lintTemplate(args);
+        } else {
+          return await renderTemplate(args);
+        }
+      } catch (error) {
+        const result = {
+          success: false,
+          operation: 'template',
+          error: {
+            code: 'TEMPLATE_ERROR',
+            message: error.message,
+            stack: process.env.KGEN_DEBUG ? error.stack : undefined
+          },
+          metadata: {
+            templatePath: args.template,
+            timestamp: new Date().toISOString()
+          }
+        };
+
+        console.error(JSON.stringify(result, null, 2));
+        process.exit(1);
+      }
+    } else {
+      // No template specified or subcommand used, show help
+      return { success: false, error: 'Template argument required or use subcommands' };
     }
   }
 });
@@ -174,8 +231,11 @@ async function renderTemplate(args) {
   // Load context data
   const context = await loadContextData(args);
 
+  // Resolve template path
+  const templatePath = path.resolve(args.templatesDir, args.template);
+
   // Render template
-  const result = await engine.render(args.template, context, {
+  const result = await engine.render(templatePath, context, {
     validateVars: args.strict
   });
 
@@ -197,7 +257,7 @@ async function renderTemplate(args) {
     success: true,
     operation: 'template:render',
     data: {
-      templatePath: path.resolve(args.template),
+      templatePath,
       outputPath: args.output ? path.resolve(args.output) : null,
       contentHash: result.contentHash,
       variableCount: result.variables.length,
@@ -223,7 +283,10 @@ async function analyzeTemplate(args) {
     templatesDir: args.templatesDir
   });
 
-  const analysis = await engine.analyzeTemplate(args.template);
+  // Resolve template path
+  const templatePath = path.resolve(args.templatesDir, args.template);
+
+  const analysis = await engine.analyzeTemplate(templatePath);
 
   if (!analysis.success) {
     throw new Error(analysis.error);

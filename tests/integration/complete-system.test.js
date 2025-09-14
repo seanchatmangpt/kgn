@@ -16,6 +16,24 @@ import { tmpdir } from 'os';
 // Test utilities
 import { TestWorld } from '../london-school-setup.js';
 
+// Import KGEN core components
+import { CAS, CASManager } from '@kgen/core';
+import { TemplateEngine } from '@kgen/templates';
+
+// Mock the missing components for now
+const rdfProcessor = {
+  processStream: async (input, filters, output) => {
+    // Simple mock RDF processing
+    return {
+      processedTriples: 10,
+      processedChunks: 2
+    };
+  }
+};
+
+// Create a CAS manager instance
+let casManager;
+
 describe('Complete KGEN System Integration', () => {
   let tempDir;
   let testWorld;
@@ -24,6 +42,10 @@ describe('Complete KGEN System Integration', () => {
     // Setup test environment
     tempDir = await fs.mkdtemp(join(tmpdir(), 'kgen-integration-test-'));
     testWorld = new TestWorld();
+
+    // Initialize CAS manager
+    casManager = new CAS({ storageDir: tempDir });
+    await casManager.init();
 
     console.log(`Integration test using temporary directory: ${tempDir}`);
   });

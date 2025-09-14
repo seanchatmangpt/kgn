@@ -14,6 +14,9 @@ importers:
       fs-extra:
         specifier: ^11.3.1
         version: 11.3.1
+      n3:
+        specifier: ^1.26.0
+        version: 1.26.0
     devDependencies:
       '@amiceli/vitest-cucumber':
         specifier: 4.1.1

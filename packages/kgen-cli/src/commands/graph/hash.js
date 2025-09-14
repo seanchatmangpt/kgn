@@ -13,6 +13,7 @@
 import { defineCommand } from 'citty';
 import { readFileSync, existsSync } from 'fs';
 import crypto from 'crypto';
+import { Parser } from 'n3';
 
 import { success, error, output } from '../../utils/output.js';
 
@@ -60,14 +61,42 @@ export default defineCommand({
       }
 
       const content = readFileSync(args.file, 'utf8');
-      const hash = crypto.createHash('sha256').update(content).digest('hex');
-      
+
+      let hash, mode, triples = 0;
+
+      if (args.semantic) {
+        // Use N3.js for semantic hashing
+        try {
+          const parser = new Parser();
+          const quads = parser.parse(content);
+
+          // Sort quads for deterministic hashing
+          const sortedQuads = quads
+            .map(quad => quad.subject.value + ' ' + quad.predicate.value + ' ' + quad.object.value + ' .')
+            .sort()
+            .join('\n');
+
+          hash = crypto.createHash(args.algorithm).update(sortedQuads).digest('hex');
+          mode = 'semantic-n3';
+          triples = quads.length;
+        } catch (parseError) {
+          // Fallback to simple hashing
+          hash = crypto.createHash(args.algorithm).update(content).digest('hex');
+          mode = 'fallback-parse-error';
+        }
+      } else {
+        // Simple content hashing
+        hash = crypto.createHash(args.algorithm).update(content).digest('hex');
+        mode = 'content';
+      }
+
       const result = success('graph:hash', {
         file: args.file,
         hash: hash,
         size: content.length,
-        mode: 'fallback',
-        algorithm: 'sha256'
+        triples: triples,
+        mode: mode,
+        algorithm: args.algorithm
       });
       
       output(result, 'json');

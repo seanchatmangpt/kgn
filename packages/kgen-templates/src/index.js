@@ -21,6 +21,7 @@ export { DeterministicRenderer } from './renderer/deterministic.js';
 
 // Base template system
 export * as BaseTemplates from './base/index.js';
+export { KGenTemplateBase } from './base/template-base.js';
 
 // Template packs
 export * as NextJSTemplates from './templates/nextjs/index.js';

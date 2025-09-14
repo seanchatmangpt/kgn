@@ -78,13 +78,15 @@ export function createTemplateSystem(options = {}) {
   };
 }
 
-// Default export
-export default {
-  KGenTemplateBase,
-  KGenMacroTemplates,
-  KGenFilterTemplates,
-  KGenSHACLTemplates,
-  KGenInjectionTargets,
+// Default export object
+const BaseTemplates = {
+  get KGenTemplateBase() { return KGenTemplateBase; },
+  get KGenMacroTemplates() { return KGenMacroTemplates; },
+  get KGenFilterTemplates() { return KGenFilterTemplates; },
+  get KGenSHACLTemplates() { return KGenSHACLTemplates; },
+  get KGenInjectionTargets() { return KGenInjectionTargets; },
   createBaseTemplate,
   createTemplateSystem
 };
+
+export default BaseTemplates;
