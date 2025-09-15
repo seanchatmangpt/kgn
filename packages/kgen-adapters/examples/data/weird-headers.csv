@@ -1,0 +1,6 @@
+Customer Name,Order #,Product (SKU),Qty Ordered,Unit $ Price,Total Amount,Ship-To Country,Status!,%%Discount
+John Smith,ORD-001,ABC-123,5,99.99,499.95,United States,Shipped,10
+Jane Doe,ORD-002,XYZ-789,2,149.50,299.00,Canada,Processing,0
+Bob Johnson,ORD-003,ABC-123,1,99.99,99.99,United Kingdom,Delivered,5
+Alice Brown,ORD-004,DEF-456,10,29.99,299.90,Australia,Pending,15
+Charlie Wilson,ORD-005,XYZ-789,3,149.50,448.50,United States,Shipped,0

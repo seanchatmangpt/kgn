@@ -1,0 +1,234 @@
+@prefix : <https://kgen.dev/cli#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# OWL Ontology for CLI Command Generation
+
+:CLIOntology a owl:Ontology ;
+    dcterms:title "CLI Command Ontology" ;
+    dcterms:description "Defines structure for generating CLI commands from semantic data" ;
+    owl:versionInfo "1.0.0" .
+
+# Classes
+
+:CLIApplication a owl:Class ;
+    rdfs:label "CLI Application" ;
+    rdfs:comment "A command-line application with commands and options" .
+
+:Command a owl:Class ;
+    rdfs:label "Command" ;
+    rdfs:comment "A CLI command that can be executed" .
+
+:Option a owl:Class ;
+    rdfs:label "Option" ;
+    rdfs:comment "A command-line option or flag" .
+
+:Argument a owl:Class ;
+    rdfs:label "Argument" ;
+    rdfs:comment "A positional argument for a command" .
+
+:OptionType a owl:Class ;
+    rdfs:label "Option Type" ;
+    rdfs:comment "The data type of an option" .
+
+# Properties
+
+:hasCommand a owl:ObjectProperty ;
+    rdfs:domain :CLIApplication ;
+    rdfs:range :Command ;
+    rdfs:label "has command" .
+
+:hasOption a owl:ObjectProperty ;
+    rdfs:domain :Command ;
+    rdfs:range :Option ;
+    rdfs:label "has option" .
+
+:hasArgument a owl:ObjectProperty ;
+    rdfs:domain :Command ;
+    rdfs:range :Argument ;
+    rdfs:label "has argument" .
+
+:hasAlias a owl:DatatypeProperty ;
+    rdfs:domain :Option ;
+    rdfs:range xsd:string ;
+    rdfs:label "has alias" ;
+    rdfs:comment "Short form of the option (e.g., -f for --format)" .
+
+:hasDefaultValue a owl:DatatypeProperty ;
+    rdfs:domain :Option ;
+    rdfs:range xsd:string ;
+    rdfs:label "has default value" .
+
+:isRequired a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf ( :Option :Argument ) ] ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "is required" .
+
+:hasType a owl:ObjectProperty ;
+    rdfs:domain [ owl:unionOf ( :Option :Argument ) ] ;
+    rdfs:range :OptionType ;
+    rdfs:label "has type" .
+
+:hasDescription a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf ( :CLIApplication :Command :Option :Argument ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:label "has description" .
+
+:hasName a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf ( :CLIApplication :Command :Option :Argument ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:label "has name" .
+
+:hasVersion a owl:DatatypeProperty ;
+    rdfs:domain :CLIApplication ;
+    rdfs:range xsd:string ;
+    rdfs:label "has version" .
+
+:hasPosition a owl:DatatypeProperty ;
+    rdfs:domain :Argument ;
+    rdfs:range xsd:integer ;
+    rdfs:label "has position" ;
+    rdfs:comment "The position of the argument (0-based)" .
+
+# Option Types
+:StringType a :OptionType ;
+    rdfs:label "string" .
+
+:NumberType a :OptionType ;
+    rdfs:label "number" .
+
+:BooleanType a :OptionType ;
+    rdfs:label "boolean" .
+
+:ArrayType a :OptionType ;
+    rdfs:label "array" .
+
+# Example Instance: Mini-Engine CLI
+
+:MiniEngineCLI a :CLIApplication ;
+    :hasName "mini-engine" ;
+    :hasVersion "2.0.0" ;
+    :hasDescription "Universal semantic data processor with multi-format output" ;
+    :hasCommand :ProcessCommand .
+
+:ProcessCommand a :Command ;
+    :hasName "process" ;
+    :hasDescription "Process a template with data and generate output" ;
+    :hasArgument :TemplateArg ;
+    :hasOption :FormatOption ;
+    :hasOption :OutputOption ;
+    :hasOption :BaseIRIOption ;
+    :hasOption :DebugOption .
+
+:TemplateArg a :Argument ;
+    :hasName "template" ;
+    :hasDescription "Template file with frontmatter configuration" ;
+    :hasPosition 0 ;
+    :isRequired true ;
+    :hasType :StringType .
+
+:FormatOption a :Option ;
+    :hasName "format" ;
+    :hasAlias "f" ;
+    :hasDescription "Output format: md, latex, docx, xlsx, pptx, html" ;
+    :hasDefaultValue "md" ;
+    :isRequired false ;
+    :hasType :StringType .
+
+:OutputOption a :Option ;
+    :hasName "output" ;
+    :hasAlias "o" ;
+    :hasDescription "Output file path" ;
+    :isRequired false ;
+    :hasType :StringType .
+
+:BaseIRIOption a :Option ;
+    :hasName "base-iri" ;
+    :hasAlias "b" ;
+    :hasDescription "Base IRI for RDF data" ;
+    :hasDefaultValue "http://example.org/" ;
+    :isRequired false ;
+    :hasType :StringType .
+
+:DebugOption a :Option ;
+    :hasName "debug" ;
+    :hasAlias "d" ;
+    :hasDescription "Enable debug output" ;
+    :hasDefaultValue "false" ;
+    :isRequired false ;
+    :hasType :BooleanType .
+
+# Another Example: KGEN CLI
+
+:KGENCLI a :CLIApplication ;
+    :hasName "kgen" ;
+    :hasVersion "1.0.0" ;
+    :hasDescription "Knowledge Graph Enhanced Code Generation" ;
+    :hasCommand :ValidateCommand ;
+    :hasCommand :GenerateCommand ;
+    :hasCommand :DriftCommand .
+
+:ValidateCommand a :Command ;
+    :hasName "validate" ;
+    :hasDescription "Validate graph against SHACL shapes" ;
+    :hasArgument :GraphFileArg ;
+    :hasOption :ShaclOption .
+
+:GenerateCommand a :Command ;
+    :hasName "generate" ;
+    :hasDescription "Generate code from knowledge graph" ;
+    :hasArgument :GraphFileArg ;
+    :hasOption :TemplateOption ;
+    :hasOption :OutputDirOption .
+
+:DriftCommand a :Command ;
+    :hasName "drift" ;
+    :hasDescription "Check for semantic drift in generated artifacts" ;
+    :hasArgument :DirectoryArg ;
+    :hasOption :ExitCodeOption .
+
+:GraphFileArg a :Argument ;
+    :hasName "graph" ;
+    :hasDescription "Knowledge graph file (TTL format)" ;
+    :hasPosition 0 ;
+    :isRequired true ;
+    :hasType :StringType .
+
+:DirectoryArg a :Argument ;
+    :hasName "directory" ;
+    :hasDescription "Directory containing generated artifacts" ;
+    :hasPosition 0 ;
+    :isRequired true ;
+    :hasType :StringType .
+
+:ShaclOption a :Option ;
+    :hasName "shacl" ;
+    :hasAlias "s" ;
+    :hasDescription "SHACL shapes file for validation" ;
+    :isRequired false ;
+    :hasType :StringType .
+
+:TemplateOption a :Option ;
+    :hasName "template" ;
+    :hasAlias "t" ;
+    :hasDescription "Template for code generation" ;
+    :isRequired false ;
+    :hasType :StringType .
+
+:OutputDirOption a :Option ;
+    :hasName "output-dir" ;
+    :hasAlias "o" ;
+    :hasDescription "Output directory for generated code" ;
+    :hasDefaultValue "./generated" ;
+    :isRequired false ;
+    :hasType :StringType .
+
+:ExitCodeOption a :Option ;
+    :hasName "exit-code" ;
+    :hasDescription "Exit with non-zero code if drift detected" ;
+    :hasDefaultValue "false" ;
+    :isRequired false ;
+    :hasType :BooleanType .
