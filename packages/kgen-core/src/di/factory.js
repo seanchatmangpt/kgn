@@ -9,6 +9,7 @@ import { DIContainer, Lifecycle } from './container.js';
 import { createProductionAdapters } from './adapters.js';
 import { validatePortInterface } from './ports.js';
 import CASManager from '../cas/manager.js';
+import crypto from 'crypto';
 // Note: Using CAS manager correctly now
 
 /**
@@ -91,18 +92,104 @@ export function makeKgen(config = {}) {
       return {
         store: rdfStore,
         logger,
+
         async loadGraph(path) {
           // Load RDF graph from file
+          logger.info(`Loading RDF graph from: ${path}`);
+
           const fs = container.resolve('fileSystem');
           const content = await fs.readFile(path, 'utf8');
-          // Parse and load into store
-          return content;
+
+          // Parse and load into RDF store
+          const result = await rdfStore.loadFromTurtle(content);
+
+          logger.info(`Loaded ${result.quadCount} triples from ${path}`);
+
+          return {
+            path,
+            content,
+            quadCount: result.quadCount,
+            prefixes: result.prefixes,
+            success: true
+          };
         },
+
         async saveGraph(path, format = 'turtle') {
           // Save RDF graph to file
+          logger.info(`Saving RDF graph to: ${path} (format: ${format})`);
+
           const fs = container.resolve('fileSystem');
-          // Serialize and save
-          return true;
+
+          if (format === 'turtle' || format === 'ttl') {
+            const turtleContent = await rdfStore.exportAsTurtle();
+            await fs.writeFile(path, turtleContent, 'utf8');
+
+            logger.info(`Saved RDF graph as Turtle to: ${path}`);
+            return {
+              path,
+              format,
+              size: turtleContent.length,
+              success: true
+            };
+          } else {
+            throw new Error(`Unsupported format: ${format}`);
+          }
+        },
+
+        async queryGraph(sparql) {
+          // Execute SPARQL query
+          logger.debug(`Executing SPARQL query: ${sparql.substring(0, 100)}...`);
+
+          const result = await rdfStore.query(sparql);
+
+          logger.debug(`Query returned ${result.bindings.length} results`);
+
+          return result;
+        },
+
+        async getEntitiesByType(typeUri) {
+          // Get entities of specific type
+          logger.debug(`Getting entities of type: ${typeUri}`);
+
+          const entities = await rdfStore.getEntitiesByType(typeUri);
+
+          logger.debug(`Found ${entities.length} entities of type ${typeUri}`);
+
+          return entities;
+        },
+
+        async getEntityProperties(entityUri) {
+          // Get all properties for an entity
+          logger.debug(`Getting properties for entity: ${entityUri}`);
+
+          const properties = await rdfStore.getEntityProperties(entityUri);
+
+          logger.debug(`Found ${Object.keys(properties).length} properties for ${entityUri}`);
+
+          return properties;
+        },
+
+        async constructGraph(constructQuery) {
+          // Execute SPARQL CONSTRUCT query
+          logger.debug(`Executing CONSTRUCT query: ${constructQuery.substring(0, 100)}...`);
+
+          const result = await rdfStore.construct(constructQuery);
+
+          logger.debug(`CONSTRUCT returned ${result.length} triples`);
+
+          return result;
+        },
+
+        async getGraphStats() {
+          // Get graph statistics
+          const size = await rdfStore.size();
+          const namespaces = Array.from(rdfStore.namespaces.entries());
+
+          return {
+            tripleCount: size,
+            namespaces: Object.fromEntries(namespaces),
+            storeType: 'N3Store'
+          };
         }
       };
     }, ['rdfStore', 'logger'])
@@ -122,8 +209,118 @@ export function makeKgen(config = {}) {
           return await templateEngine.renderString(templateString, graphContext);
         },
         async buildGraphContext(context) {
-          // Merge context with RDF data
-          return { ...context, graph: rdfStore };
+          // Enhanced buildContext function for knowledge graph integration
+          logger.debug('Building graph context for template rendering');
+
+          try {
+            // Start with provided context
+            const enrichedContext = { ...context };
+
+            // Add RDF store reference
+            enrichedContext.graph = rdfStore;
+
+            // Extract entities from RDF store if available
+            if (rdfStore && rdfStore.store && rdfStore.store.size > 0) {
+              // Get all subjects (entities)
+              const subjects = new Set();
+              const predicates = new Map();
+              const types = new Set();
+
+              const quads = rdfStore.store.getQuads();
+
+              for (const quad of quads) {
+                const subjectValue = quad.subject.value;
+                const predicateValue = quad.predicate.value;
+                const objectValue = quad.object.value;
+
+                subjects.add(subjectValue);
+
+                if (!predicates.has(subjectValue)) {
+                  predicates.set(subjectValue, new Map());
+                }
+
+                if (!predicates.get(subjectValue).has(predicateValue)) {
+                  predicates.get(subjectValue).set(predicateValue, []);
+                }
+
+                predicates.get(subjectValue).get(predicateValue).push(objectValue);
+
+                // Track types specifically
+                if (predicateValue.includes('rdf-syntax-ns#type')) {
+                  types.add(objectValue);
+                }
+              }
+
+              // Convert to template-friendly format
+              enrichedContext.entities = Array.from(subjects).map(subject => ({
+                uri: subject,
+                properties: predicates.get(subject) ?
+                  Object.fromEntries(predicates.get(subject)) : {}
+              }));
+
+              enrichedContext.types = Array.from(types);
+              enrichedContext.totalTriples = quads.length;
+
+              logger.debug(`Enriched context with ${enrichedContext.entities.length} entities, ${enrichedContext.types.length} types`);
+            } else {
+              enrichedContext.entities = [];
+              enrichedContext.types = [];
+              enrichedContext.totalTriples = 0;
+
+              logger.debug('No RDF data available, using empty context');
+            }
+
+            // Add utility functions for templates
+            enrichedContext.utils = {
+              // Find entities by type
+              entitiesByType: (typeUri) => {
+                return enrichedContext.entities.filter(entity =>
+                  entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type']?.includes(typeUri)
+                );
+              },
+
+              // Get property value for entity
+              getProperty: (entityUri, propertyUri) => {
+                const entity = enrichedContext.entities.find(e => e.uri === entityUri);
+                return entity?.properties[propertyUri]?.[0] || null;
+              },
+
+              // Get all properties for entity
+              getAllProperties: (entityUri) => {
+                const entity = enrichedContext.entities.find(e => e.uri === entityUri);
+                return entity?.properties || {};
+              },
+
+              // Filter entities by property existence
+              entitiesWithProperty: (propertyUri) => {
+                return enrichedContext.entities.filter(entity =>
+                  entity.properties[propertyUri]
+                );
+              }
+            };
+
+            // Add timestamp and metadata
+            enrichedContext.generationMetadata = {
+              timestamp: container.resolve('clock').timestamp(),
+              generator: 'kgen-core',
+              version: '1.0.0',
+              contextKeys: Object.keys(enrichedContext)
+            };
+
+            return enrichedContext;
+
+          } catch (error) {
+            logger.error('Failed to build graph context:', error);
+            // Return minimal context on error
+            return {
+              ...context,
+              graph: rdfStore,
+              entities: [],
+              types: [],
+              totalTriples: 0,
+              error: error.message
+            };
+          }
         }
       };
     }, ['templateEngine', 'rdfStore', 'logger'])
@@ -149,38 +346,116 @@ export function makeKgen(config = {}) {
         cas: casManager,
         fs: fileSystem,
         logger,
+
         async generate(templateName, context, options = {}) {
-          // Validate input if shapes provided
-          if (options.shapes) {
-            const validation = await validator.validateData(context, options.shapes);
-            if (!validation.conforms) {
-              throw new Error(`Input validation failed: ${validation.text}`);
+          logger.info(`Generating artifact with template: ${templateName}`);
+
+          try {
+            // Load RDF graph if provided
+            if (options.graphPath) {
+              logger.info(`Loading RDF graph from: ${options.graphPath}`);
+              const graphOps = container.resolve('graphOperations');
+              const graphResult = await graphOps.loadGraph(options.graphPath);
+
+              // Merge graph context with provided context
+              context = { ...context, graphData: graphResult };
+              logger.info(`Graph loaded successfully: ${graphResult.quadCount} triples`);
             }
-          }
 
-          // Render template
-          const content = await templateRenderer.render(templateName, context);
-
-          // Store in CAS if requested
-          if (options.cache !== false) {
-            const hash = await casManager.storage.store(templateName, {
-              key: templateName,
-              hash: this.calculateHash(content),
-              content,
-              metadata: {
-                template: templateName,
-                context: JSON.stringify(context),
-                timestamp: container.resolve('clock').timestamp()
+            // Validate input if shapes provided
+            if (options.shapes) {
+              const validation = await validator.validateData(context, options.shapes);
+              if (!validation.conforms) {
+                throw new Error(`Input validation failed: ${validation.text}`);
               }
-            });
-            return { content, hash };
-          }
+            }
 
-          return { content };
+            // Build enriched context for template
+            const enrichedContext = await templateRenderer.buildGraphContext(context);
+
+            // Render template with enriched context
+            const renderResult = await templateRenderer.render(templateName, enrichedContext);
+
+            let content;
+            if (typeof renderResult === 'string') {
+              content = renderResult;
+            } else if (renderResult.content) {
+              content = renderResult.content;
+            } else {
+              throw new Error('Template rendering returned unexpected format');
+            }
+
+            // Calculate content hash
+            const contentHash = this.calculateHash(content);
+
+            // Store in CAS if requested
+            if (options.cache !== false) {
+              const casKey = `${templateName}-${contentHash}`;
+
+              try {
+                const storeResult = await casManager.storage?.store(casKey, {
+                  key: casKey,
+                  hash: contentHash,
+                  content,
+                  metadata: {
+                    template: templateName,
+                    contextKeys: Object.keys(context),
+                    graphPath: options.graphPath || null,
+                    timestamp: container.resolve('clock').timestamp(),
+                    generator: 'kgen-artifact-generator'
+                  }
+                });
+
+                logger.info(`Artifact cached with hash: ${contentHash}`);
+                return {
+                  content,
+                  hash: contentHash,
+                  cached: true,
+                  casResult: storeResult
+                };
+              } catch (casError) {
+                logger.warn(`CAS storage failed: ${casError.message}, proceeding without cache`);
+                return { content, hash: contentHash, cached: false };
+              }
+            }
+
+            logger.info(`Artifact generated successfully (${content.length} bytes)`);
+            return { content, hash: contentHash };
+
+          } catch (error) {
+            logger.error(`Artifact generation failed: ${error.message}`);
+            throw error;
+          }
         },
+
+        async generateFromGraph(templateName, graphPath, outputOptions = {}) {
+          // Convenience method for generating artifacts directly from RDF graphs
+          logger.info(`Generating artifact from graph: ${graphPath} -> ${templateName}`);
+
+          const graphOps = container.resolve('graphOperations');
+
+          // Load the graph
+          const graphResult = await graphOps.loadGraph(graphPath);
+
+          // Get graph statistics for context
+          const graphStats = await graphOps.getGraphStats();
+
+          // Build context from graph
+          const context = {
+            graphPath,
+            graphStats,
+            sourceGraph: graphResult
+          };
+
+          return await this.generate(templateName, context, {
+            ...outputOptions,
+            graphPath
+          });
+        },
+
         calculateHash(content) {
-          const rng = container.resolve('rng');
-          return `hash-${rng.uuid()}`;
+          // Use crypto for deterministic hashing
+          return crypto.createHash('sha256').update(content, 'utf8').digest('hex');
         }
       };
     }, ['templateRenderer', 'validator', 'casManager', 'fileSystem', 'logger']);

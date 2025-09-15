@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve, dirname, join, basename } from 'path';
 import crypto from 'crypto';
 import { TemplateEngine } from '@kgen/templates';
+import { makeKgen } from '@kgen/core';
 
 import { success, error, output, getDeterministicTimestamp } from '../../utils/output.js';
 import { loadKgenConfig, validateTurtleFile, hashContent } from '../../utils/config.js';
@@ -205,24 +206,39 @@ export default defineCommand({
       let contentHash;
 
       if (templatePath && existsSync(templatePath)) {
-        // Use TemplateEngine for proper template rendering
-        const engine = new TemplateEngine({
-          templatesDir: dirname(templatePath),
-          deterministicMode: true
-        });
+        // Create KGEN core engine with RDF integration
+        const kgen = makeKgen();
+
+        // Load RDF graph into the core engine
+        await kgen.loadGraph(args.graph);
 
         // Add timestamp to context
         context.timestamp = getDeterministicTimestamp();
 
-        // Render template with context
-        const renderResult = await engine.render(templatePath, context);
+        // Use core engine for enhanced template rendering with RDF context
+        const renderResult = await kgen.generateArtifact(templatePath, context, {
+          graphPath: args.graph
+        });
 
         let deterministicContent;
-        if (renderResult.success) {
+        if (renderResult && renderResult.content) {
           deterministicContent = renderResult.content;
         } else {
-          // Fallback to raw template if engine fails
-          throw new Error(`Template rendering failed: ${renderResult.error || 'Unknown error'}`);
+          // Fallback to basic template engine if core engine fails
+          console.warn('Core engine failed, falling back to basic template engine...');
+
+          const fallbackEngine = new TemplateEngine({
+            templatesDir: dirname(templatePath),
+            deterministicMode: true
+          });
+
+          const fallbackResult = await fallbackEngine.render(templatePath, context);
+
+          if (fallbackResult.success) {
+            deterministicContent = fallbackResult.content;
+          } else {
+            throw new Error(`Template rendering failed: ${fallbackResult.error || 'Core and fallback engines both failed'}`);
+          }
         }
 
         contentHash = crypto.createHash('sha256').update(deterministicContent).digest('hex');

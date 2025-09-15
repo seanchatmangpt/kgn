@@ -1,0 +1,1424 @@
+openapi: 3.0.3
+info:
+  title: KGEN API
+  description: |
+    Knowledge Graph Enhanced Code Generation (KGEN) API - A formal system for
+    domain-specific language generation with semantic validation and deterministic
+    artifact creation.
+
+    KGEN provides:
+    - Deterministic template rendering with cryptographic attestation
+    - RDF knowledge graph processing and SPARQL querying
+    - Content-addressed storage with immutable provenance
+    - Port-based architecture for external system integration
+    - BDD-validated workflows with comprehensive testing
+
+    ## Key Features
+
+    - **Deterministic Generation**: Same input always produces identical output
+    - **Content-Addressed Storage**: Immutable artifact storage with provenance
+    - **Port System**: Clean interfaces to Git, signing, and packaging systems
+    - **Template Engine**: Advanced template processing with filter system
+    - **RDF Processing**: Full semantic web stack with SPARQL support
+
+    ## Authentication
+
+    KGEN uses cryptographic signatures for authentication and attestation.
+    Private keys can be provided via:
+    - Request headers (`X-KGEN-Private-Key`)
+    - Environment variables (`KGEN_PRIVATE_KEY`)
+    - Configuration files
+
+    ## Error Handling
+
+    All API responses use consistent error format:
+    ```json
+    {
+      "success": false,
+      "error": "Error message",
+      "code": "ERROR_CODE",
+      "details": {},
+      "timestamp": "2024-01-01T00:00:00.000Z"
+    }
+    ```
+  version: 1.0.0
+  contact:
+    name: KGEN API Support
+    url: https://github.com/dfllss/kgen
+    email: support@kgen.dev
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  x-logo:
+    url: https://kgen.dev/logo.png
+    altText: KGEN Logo
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+  - url: https://api.kgen.dev/v1
+    description: Production API server
+
+security:
+  - ApiKeyAuth: []
+  - SignatureAuth: []
+
+paths:
+  # =====================================
+  # ARTIFACT GENERATION
+  # =====================================
+  /artifacts/generate:
+    post:
+      tags: [Artifacts]
+      summary: Generate artifacts from knowledge graphs
+      description: |
+        Generate code, documentation, or other artifacts from RDF knowledge graphs
+        using deterministic template rendering. Supports multiple output formats
+        and includes cryptographic attestation.
+      operationId: generateArtifact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateArtifactRequest'
+            examples:
+              api-service:
+                summary: Generate API service from model
+                value:
+                  graph: "@prefix ex: <http://example.org/> . ex:UserAPI a ex:Service ."
+                  template: "api-service"
+                  context:
+                    serviceName: "UserAPI"
+                    version: "1.0.0"
+                  options:
+                    format: "typescript"
+                    enableAttestation: true
+              documentation:
+                summary: Generate documentation
+                value:
+                  graphPath: "./models/api-model.ttl"
+                  template: "api-docs"
+                  options:
+                    format: "markdown"
+                    includeExamples: true
+      responses:
+        '200':
+          description: Artifact generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateArtifactResponse'
+              examples:
+                typescript-service:
+                  summary: Generated TypeScript service
+                  value:
+                    success: true
+                    hash: "sha256:abc123..."
+                    content: "export class UserAPI { ... }"
+                    metadata:
+                      template: "api-service"
+                      renderTime: "2024-01-01T00:00:00.000Z"
+                      deterministic: true
+                    attestation:
+                      signature: "ed25519:def456..."
+                      signer: "kgen-system"
+                      timestamp: 1640995200000
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /artifacts/validate:
+    post:
+      tags: [Artifacts]
+      summary: Validate artifacts against templates
+      description: |
+        Validate that generated artifacts conform to their original templates
+        and haven't experienced semantic drift.
+      operationId: validateArtifact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateArtifactRequest'
+      responses:
+        '200':
+          description: Validation completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResponse'
+
+  /artifacts/drift:
+    post:
+      tags: [Artifacts]
+      summary: Check for semantic drift in artifacts
+      description: |
+        Analyze artifacts to detect semantic drift from their original
+        specifications. Returns detailed drift analysis and recommendations.
+      operationId: checkDrift
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriftCheckRequest'
+      responses:
+        '200':
+          description: Drift analysis completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriftCheckResponse'
+
+  # =====================================
+  # TEMPLATE MANAGEMENT
+  # =====================================
+  /templates:
+    get:
+      tags: [Templates]
+      summary: List available templates
+      description: Get a list of all available templates with their metadata
+      operationId: listTemplates
+      parameters:
+        - name: category
+          in: query
+          description: Filter templates by category
+          schema:
+            type: string
+            enum: [api, documentation, compliance, testing]
+        - name: format
+          in: query
+          description: Response format
+          schema:
+            type: string
+            enum: [json, yaml]
+            default: json
+      responses:
+        '200':
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateListResponse'
+
+    post:
+      tags: [Templates]
+      summary: Create new template
+      description: |
+        Register a new template in the KGEN system. Templates must follow
+        the deterministic rendering specification.
+      operationId: createTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTemplateRequest'
+      responses:
+        '201':
+          description: Template created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponse'
+
+  /templates/{templateId}:
+    get:
+      tags: [Templates]
+      summary: Get template details
+      description: Retrieve detailed information about a specific template
+      operationId: getTemplate
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          description: Template identifier
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Template details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponse'
+
+  /templates/{templateId}/render:
+    post:
+      tags: [Templates]
+      summary: Render template with context
+      description: |
+        Render a template with provided context data using the deterministic
+        template engine. Supports the complete 4-phase pipeline: plan → render → post → attest.
+      operationId: renderTemplate
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          description: Template identifier
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenderTemplateRequest'
+      responses:
+        '200':
+          description: Template rendered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RenderTemplateResponse'
+
+  # =====================================
+  # RDF GRAPH OPERATIONS
+  # =====================================
+  /graphs:
+    post:
+      tags: [RDF Graphs]
+      summary: Load RDF graph
+      description: Load and parse RDF data in various formats (Turtle, JSON-LD, etc.)
+      operationId: loadGraph
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoadGraphRequest'
+          text/turtle:
+            schema:
+              type: string
+              example: |
+                @prefix ex: <http://example.org/> .
+                ex:Project a ex:SoftwareProject ;
+                  ex:name "KGEN" ;
+                  ex:version "1.0.0" .
+      responses:
+        '200':
+          description: Graph loaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GraphResponse'
+
+  /graphs/{graphId}/query:
+    post:
+      tags: [RDF Graphs]
+      summary: Execute SPARQL query
+      description: |
+        Execute SPARQL SELECT, CONSTRUCT, ASK, or DESCRIBE queries against
+        a loaded RDF graph.
+      operationId: queryGraph
+      parameters:
+        - name: graphId
+          in: path
+          required: true
+          description: Graph identifier
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SPARQLQueryRequest'
+          application/sparql-query:
+            schema:
+              type: string
+              example: |
+                SELECT ?project ?name ?version
+                WHERE {
+                  ?project a ex:SoftwareProject ;
+                           ex:name ?name ;
+                           ex:version ?version .
+                }
+      responses:
+        '200':
+          description: Query executed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SPARQLQueryResponse'
+
+  /graphs/{graphId}/validate:
+    post:
+      tags: [RDF Graphs]
+      summary: Validate graph against SHACL shapes
+      description: |
+        Validate an RDF graph against SHACL shape constraints to ensure
+        data quality and semantic consistency.
+      operationId: validateGraph
+      parameters:
+        - name: graphId
+          in: path
+          required: true
+          description: Graph identifier
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SHACLValidationRequest'
+      responses:
+        '200':
+          description: Validation completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SHACLValidationResponse'
+
+  # =====================================
+  # CONTENT-ADDRESSED STORAGE
+  # =====================================
+  /cas/store:
+    post:
+      tags: [CAS]
+      summary: Store content in CAS
+      description: |
+        Store content in the content-addressed storage system with
+        cryptographic hash and optional metadata.
+      operationId: storeContent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CASStoreRequest'
+      responses:
+        '200':
+          description: Content stored successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CASStoreResponse'
+
+  /cas/retrieve/{hash}:
+    get:
+      tags: [CAS]
+      summary: Retrieve content by hash
+      description: Retrieve content from CAS using its cryptographic hash
+      operationId: retrieveContent
+      parameters:
+        - name: hash
+          in: path
+          required: true
+          description: Content hash (SHA-256)
+          schema:
+            type: string
+            pattern: '^sha256:[a-f0-9]{64}$'
+            example: 'sha256:abc123...'
+      responses:
+        '200':
+          description: Content retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CASRetrieveResponse'
+        '404':
+          description: Content not found
+
+  /cas/diff:
+    post:
+      tags: [CAS]
+      summary: Generate diff between content versions
+      description: |
+        Generate a cryptographically verifiable diff between two content
+        versions stored in CAS.
+      operationId: generateDiff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CASDiffRequest'
+      responses:
+        '200':
+          description: Diff generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CASDiffResponse'
+
+  # =====================================
+  # PORT SYSTEM
+  # =====================================
+  /ports/sign:
+    post:
+      tags: [Ports]
+      summary: Create cryptographic signature
+      description: |
+        Create Ed25519 or secp256k1 cryptographic signatures with
+        deterministic attestation metadata.
+      operationId: signContent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignRequest'
+      responses:
+        '200':
+          description: Content signed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignResponse'
+
+  /ports/verify:
+    post:
+      tags: [Ports]
+      summary: Verify cryptographic signature
+      description: Verify a signature against content and public key
+      operationId: verifySignature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+      responses:
+        '200':
+          description: Signature verification completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyResponse'
+
+  /ports/git/receipts:
+    get:
+      tags: [Ports]
+      summary: Get Git receipts
+      description: Retrieve audit trail receipts stored in Git notes
+      operationId: getGitReceipts
+      parameters:
+        - name: type
+          in: query
+          description: Filter receipts by type
+          schema:
+            type: string
+            enum: [content_stored, content_retrieved, diff_generated, attestation_created]
+        - name: since
+          in: query
+          description: Get receipts since timestamp
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Receipts retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitReceiptsResponse'
+
+  /ports/pack/archive:
+    post:
+      tags: [Ports]
+      summary: Create deterministic archive
+      description: |
+        Create a deterministic TAR archive with optional compression
+        and cryptographic signing.
+      operationId: createArchive
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateArchiveRequest'
+      responses:
+        '200':
+          description: Archive created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateArchiveResponse'
+
+  # =====================================
+  # SYSTEM OPERATIONS
+  # =====================================
+  /system/health:
+    get:
+      tags: [System]
+      summary: Health check
+      description: Get system health status and component readiness
+      operationId: healthCheck
+      responses:
+        '200':
+          description: System healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: System unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /system/metrics:
+    get:
+      tags: [System]
+      summary: Get system metrics
+      description: Retrieve performance metrics and usage statistics
+      operationId: getMetrics
+      responses:
+        '200':
+          description: Metrics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsResponse'
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    SignatureAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: 'ed25519:signature'
+
+  schemas:
+    # =====================================
+    # ARTIFACT SCHEMAS
+    # =====================================
+    GenerateArtifactRequest:
+      type: object
+      required: [template]
+      properties:
+        graph:
+          type: string
+          description: RDF graph content in Turtle format
+          example: "@prefix ex: <http://example.org/> . ex:Service a ex:APIService ."
+        graphPath:
+          type: string
+          description: Path to RDF graph file
+          example: "./models/api-model.ttl"
+        template:
+          type: string
+          description: Template identifier
+          example: "api-service"
+        context:
+          type: object
+          description: Additional template variables
+          additionalProperties: true
+          example:
+            serviceName: "UserAPI"
+            version: "1.0.0"
+        options:
+          $ref: '#/components/schemas/GenerationOptions'
+
+    GenerationOptions:
+      type: object
+      properties:
+        format:
+          type: string
+          enum: [typescript, javascript, python, java, csharp, markdown, html, pdf]
+          default: typescript
+        enableAttestation:
+          type: boolean
+          description: Include cryptographic attestation
+          default: true
+        enableCaching:
+          type: boolean
+          description: Use content-addressed caching
+          default: true
+        deterministicMode:
+          type: boolean
+          description: Ensure deterministic output
+          default: true
+        shapesPath:
+          type: string
+          description: Path to SHACL shapes for validation
+        outputPath:
+          type: string
+          description: Output file path
+
+    GenerateArtifactResponse:
+      type: object
+      required: [success, hash, content]
+      properties:
+        success:
+          type: boolean
+        hash:
+          type: string
+          pattern: '^sha256:[a-f0-9]{64}$'
+          description: Content hash for caching and verification
+        content:
+          type: string
+          description: Generated artifact content
+        metadata:
+          $ref: '#/components/schemas/GenerationMetadata'
+        attestation:
+          $ref: '#/components/schemas/Attestation'
+        validation:
+          $ref: '#/components/schemas/ValidationSummary'
+
+    GenerationMetadata:
+      type: object
+      properties:
+        template:
+          type: string
+        templateHash:
+          type: string
+        contextHash:
+          type: string
+        renderTime:
+          type: string
+          format: date-time
+        duration:
+          type: number
+          description: Generation time in milliseconds
+        deterministic:
+          type: boolean
+        cacheHit:
+          type: boolean
+
+    # =====================================
+    # TEMPLATE SCHEMAS
+    # =====================================
+    TemplateListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateSummary'
+        total:
+          type: integer
+
+    TemplateSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        version:
+          type: string
+        supportedFormats:
+          type: array
+          items:
+            type: string
+        requiredVariables:
+          type: array
+          items:
+            type: string
+
+    CreateTemplateRequest:
+      type: object
+      required: [name, content]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        content:
+          type: string
+          description: Template content in KGEN format
+        metadata:
+          type: object
+          additionalProperties: true
+
+    TemplateResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        template:
+          $ref: '#/components/schemas/Template'
+
+    Template:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        version:
+          type: string
+        content:
+          type: string
+        frontmatter:
+          type: object
+          additionalProperties: true
+        variables:
+          type: array
+          items:
+            type: string
+        filters:
+          type: array
+          items:
+            type: string
+        complexity:
+          type: integer
+        hash:
+          type: string
+
+    RenderTemplateRequest:
+      type: object
+      required: [context]
+      properties:
+        context:
+          type: object
+          description: Template context variables
+          additionalProperties: true
+        options:
+          type: object
+          properties:
+            deterministicMode:
+              type: boolean
+              default: true
+            enableAttestation:
+              type: boolean
+              default: true
+            skipPostProcessing:
+              type: boolean
+              default: false
+
+    RenderTemplateResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        content:
+          type: string
+        metadata:
+          $ref: '#/components/schemas/RenderMetadata'
+        attestation:
+          $ref: '#/components/schemas/Attestation'
+
+    RenderMetadata:
+      type: object
+      properties:
+        phase:
+          type: string
+          enum: [plan, render, post, attest]
+        renderTime:
+          type: string
+          format: date-time
+        templateHash:
+          type: string
+        contextHash:
+          type: string
+        deterministic:
+          type: boolean
+
+    # =====================================
+    # RDF GRAPH SCHEMAS
+    # =====================================
+    LoadGraphRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          description: RDF content
+        format:
+          type: string
+          enum: [turtle, jsonld, ntriples, rdfxml, trig]
+          default: turtle
+        graphId:
+          type: string
+          description: Optional graph identifier
+
+    GraphResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        graphId:
+          type: string
+        triples:
+          type: integer
+          description: Number of triples loaded
+        metadata:
+          type: object
+          properties:
+            format:
+              type: string
+            size:
+              type: integer
+            hash:
+              type: string
+
+    SPARQLQueryRequest:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: string
+          description: SPARQL query
+          example: |
+            SELECT ?s ?p ?o
+            WHERE { ?s ?p ?o }
+            LIMIT 10
+        format:
+          type: string
+          enum: [json, csv, xml, turtle]
+          default: json
+
+    SPARQLQueryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        results:
+          type: object
+          properties:
+            bindings:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+        metadata:
+          type: object
+          properties:
+            duration:
+              type: number
+            resultCount:
+              type: integer
+
+    SHACLValidationRequest:
+      type: object
+      required: [shapes]
+      properties:
+        shapes:
+          type: string
+          description: SHACL shapes content or path
+        format:
+          type: string
+          enum: [turtle, jsonld, rdfxml]
+          default: turtle
+
+    SHACLValidationResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        conforms:
+          type: boolean
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SHACLResult'
+        summary:
+          type: object
+          properties:
+            total:
+              type: integer
+            violations:
+              type: integer
+            warnings:
+              type: integer
+
+    SHACLResult:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [violation, warning, info]
+        severity:
+          type: string
+        focusNode:
+          type: string
+        path:
+          type: string
+        message:
+          type: string
+        value:
+          type: string
+
+    # =====================================
+    # CAS SCHEMAS
+    # =====================================
+    CASStoreRequest:
+      type: object
+      required: [content]
+      properties:
+        key:
+          type: string
+          description: Optional key for content
+        content:
+          type: string
+          description: Content to store
+        metadata:
+          type: object
+          additionalProperties: true
+
+    CASStoreResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        hash:
+          type: string
+          pattern: '^sha256:[a-f0-9]{64}$'
+        size:
+          type: integer
+        existed:
+          type: boolean
+        operationId:
+          type: string
+
+    CASRetrieveResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        hash:
+          type: string
+        content:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+        size:
+          type: integer
+
+    CASDiffRequest:
+      type: object
+      required: [fromHash, toHash]
+      properties:
+        fromHash:
+          type: string
+          pattern: '^sha256:[a-f0-9]{64}$'
+        toHash:
+          type: string
+          pattern: '^sha256:[a-f0-9]{64}$'
+        options:
+          type: object
+          properties:
+            contextLines:
+              type: integer
+              default: 3
+
+    CASDiffResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        diffHash:
+          type: string
+        operations:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum: [insert, delete, modify]
+              line:
+                type: integer
+              content:
+                type: string
+
+    # =====================================
+    # PORT SCHEMAS
+    # =====================================
+    SignRequest:
+      type: object
+      required: [content, privateKey]
+      properties:
+        content:
+          type: string
+          description: Content to sign
+        privateKey:
+          type: string
+          description: Private key in hex format
+        scheme:
+          type: string
+          enum: [ed25519, secp256k1]
+          default: ed25519
+        options:
+          type: object
+          properties:
+            deterministic:
+              type: boolean
+              default: true
+
+    SignResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        signature:
+          type: string
+        contentHash:
+          type: string
+        scheme:
+          type: string
+        timestamp:
+          type: integer
+          format: int64
+        attestation:
+          $ref: '#/components/schemas/Attestation'
+
+    VerifyRequest:
+      type: object
+      required: [content, signature, publicKey]
+      properties:
+        content:
+          type: string
+        signature:
+          type: string
+        publicKey:
+          type: string
+        scheme:
+          type: string
+          enum: [ed25519, secp256k1]
+          default: ed25519
+
+    VerifyResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        valid:
+          type: boolean
+        details:
+          type: object
+          properties:
+            contentHash:
+              type: string
+            signatureScheme:
+              type: string
+
+    GitReceiptsResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        receipts:
+          type: array
+          items:
+            $ref: '#/components/schemas/GitReceipt'
+        total:
+          type: integer
+
+    GitReceipt:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        operation:
+          type: string
+        hash:
+          type: string
+        timestamp:
+          type: integer
+          format: int64
+        details:
+          type: object
+          additionalProperties: true
+
+    CreateArchiveRequest:
+      type: object
+      required: [sourcePath]
+      properties:
+        sourcePath:
+          type: string
+        compression:
+          type: string
+          enum: [none, gzip]
+          default: gzip
+        deterministic:
+          type: boolean
+          default: true
+        excludePatterns:
+          type: array
+          items:
+            type: string
+
+    CreateArchiveResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        archiveHash:
+          type: string
+        size:
+          type: integer
+        compressionRatio:
+          type: number
+        entries:
+          type: integer
+
+    # =====================================
+    # COMMON SCHEMAS
+    # =====================================
+    Attestation:
+      type: object
+      properties:
+        signer:
+          type: string
+        timestamp:
+          type: integer
+          format: int64
+        scheme:
+          type: string
+        contentHash:
+          type: string
+        signature:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+
+    ValidationSummary:
+      type: object
+      properties:
+        conforms:
+          type: boolean
+        violations:
+          type: integer
+        warnings:
+          type: integer
+        details:
+          type: array
+          items:
+            type: string
+
+    ValidateArtifactRequest:
+      type: object
+      required: [artifact, template]
+      properties:
+        artifact:
+          type: string
+          description: Artifact content or path
+        template:
+          type: string
+          description: Template identifier
+        originalContext:
+          type: object
+          additionalProperties: true
+
+    DriftCheckRequest:
+      type: object
+      required: [artifactPath]
+      properties:
+        artifactPath:
+          type: string
+        baselinePath:
+          type: string
+        options:
+          type: object
+          properties:
+            semanticOnly:
+              type: boolean
+              default: true
+
+    DriftCheckResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        hasDrift:
+          type: boolean
+        driftScore:
+          type: number
+          minimum: 0
+          maximum: 1
+        analysis:
+          type: object
+          properties:
+            semanticChanges:
+              type: array
+              items:
+                type: string
+            structuralChanges:
+              type: array
+              items:
+                type: string
+            recommendations:
+              type: array
+              items:
+                type: string
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+        components:
+          type: object
+          properties:
+            cas:
+              $ref: '#/components/schemas/ComponentHealth'
+            templates:
+              $ref: '#/components/schemas/ComponentHealth'
+            rdf:
+              $ref: '#/components/schemas/ComponentHealth'
+            ports:
+              $ref: '#/components/schemas/ComponentHealth'
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+
+    ComponentHealth:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+        message:
+          type: string
+        lastCheck:
+          type: string
+          format: date-time
+
+    MetricsResponse:
+      type: object
+      properties:
+        system:
+          type: object
+          properties:
+            uptime:
+              type: number
+            memory:
+              type: object
+              properties:
+                used:
+                  type: number
+                total:
+                  type: number
+        operations:
+          type: object
+          properties:
+            artifactsGenerated:
+              type: integer
+            templatesRendered:
+              type: integer
+            casOperations:
+              type: integer
+        performance:
+          type: object
+          properties:
+            avgGenerationTime:
+              type: number
+            cacheHitRate:
+              type: number
+        timestamp:
+          type: string
+          format: date-time
+
+    # =====================================
+    # ERROR SCHEMAS
+    # =====================================
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          description: Human-readable error message
+        code:
+          type: string
+          description: Machine-readable error code
+        details:
+          type: object
+          additionalProperties: true
+          description: Additional error details
+        timestamp:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+          description: Request correlation ID
+
+  responses:
+    BadRequest:
+      description: Bad request - validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error: "Validation failed"
+            code: "VALIDATION_ERROR"
+            details:
+              field: "template"
+              reason: "Template not found"
+            timestamp: "2024-01-01T00:00:00.000Z"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error: "Resource not found"
+            code: "NOT_FOUND"
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error: "Internal server error"
+            code: "INTERNAL_ERROR"
+
+tags:
+  - name: Artifacts
+    description: |
+      Artifact generation, validation, and drift detection operations.
+      Create deterministic code and documentation from knowledge graphs.
+  - name: Templates
+    description: |
+      Template management including creation, retrieval, and rendering.
+      Supports the 4-phase deterministic rendering pipeline.
+  - name: RDF Graphs
+    description: |
+      RDF graph loading, SPARQL querying, and SHACL validation.
+      Full semantic web stack for knowledge processing.
+  - name: CAS
+    description: |
+      Content-addressed storage with immutable, cryptographically verified content.
+      Supports diff generation and provenance tracking.
+  - name: Ports
+    description: |
+      External system integrations including cryptographic signing,
+      Git operations, and archive creation.
+  - name: System
+    description: |
+      System health monitoring, metrics, and operational endpoints.
+
+externalDocs:
+  description: KGEN Documentation
+  url: https://kgen.dev/docs

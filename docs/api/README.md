@@ -14,8 +14,8 @@ Welcome to the KGEN (Knowledge Graph Enhanced Code Generation) API documentation
 - [**Integrated Workflows**](./workflows-api.md) - ByteStar compliance, attestation workflows
 
 ### Template System
+- [**Template Engine API Reference**](./template-engine-api.md) - Complete template engine with 4-phase pipeline
 - [**Filter System Reference**](./filters-api.md) - Complete filter library with examples
-- [**Template Engine Usage**](./template-engine.md) - Advanced template patterns and inheritance
 
 ### Migration & Guides
 - [**Unjucks to KGEN Migration Guide**](./migration-guide.md) - Step-by-step migration from Unjucks

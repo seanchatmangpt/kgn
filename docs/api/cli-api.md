@@ -1,819 +1,106 @@
 # KGEN CLI API Reference
 
-Complete command-line interface reference for KGEN v1.0.
+The KGEN Command Line Interface provides powerful tools for knowledge graph processing, artifact generation, and template management. This documentation covers all CLI commands, interactive features, and automation capabilities.
 
-## Overview
+## Table of Contents
 
-KGEN CLI follows a noun-verb pattern: `kgen <tool> <verb> [options]`
+- [Installation](#installation)
+- [Global Options](#global-options)
+- [Interactive Mode](#interactive-mode)
+- [Artifact Commands](#artifact-commands)
+- [Template Management](#template-management)
+- [Graph Operations](#graph-operations)
+- [Validation Commands](#validation-commands)
+- [Cache Management](#cache-management)
+- [Generator System](#generator-system)
+- [Project Management](#project-management)
+- [Configuration](#configuration)
+- [Examples](#examples)
+- [Automation](#automation)
 
-### Available Tools
+## Installation
 
-| Tool | Description | Interactive |
-|------|-------------|-------------|
-| [**artifact**](#artifact-commands) | Generate, validate, and explain artifacts | ✅ |
-| [**generators**](#generators-commands) | Discover, select, and execute code generators | ✅ |
-| [**graph**](#graph-commands) | Process and analyze knowledge graphs | ❌ |
-| [**validate**](#validate-commands) | Validate graphs, artifacts, and compliance | ❌ |
-| [**cache**](#cache-commands) | Manage content-addressed storage | ❌ |
-| [**template**](#template-commands) | Render templates with deterministic output | ❌ |
-| [**project**](#project-commands) | Project lifecycle management | ❌ |
-| [**init**](#init-command) | Initialize new KGEN project | ✅ |
-| [**completion**](#completion-command) | Install shell completion support | ❌ |
-
-### Global Options
-
-All commands support these global options:
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--config, -c` | Path to kgen.config.js file | - |
-| `--verbose, -v` | Enable verbose output for debugging | `false` |
-| `--format, -f` | Output format (json\|yaml\|text\|auto) | `auto` |
-| `--interactive, -i` | Force interactive mode on/off | - |
-| `--help` | Show help for command | - |
-
-## Quick Start
+### NPM Installation
 
 ```bash
-# Initialize new project
-kgen init
+# Install globally for CLI access
+npm install -g @kgen/cli
 
-# Generate artifacts interactively (prompts for missing arguments)
-kgen artifact generate
+# Install locally in project
+npm install @kgen/cli
 
-# List available generators
-kgen generators list
-
-# Execute generator with variables
-kgen generators execute api-service --variables-json '{"name":"UserAPI"}'
-
-# Validate knowledge graph
-kgen validate graph ./models/api-model.ttl --shapes ./shapes/api-shapes.ttl
-
-# Check cache statistics
-kgen cache stats
+# Verify installation
+kgen --version
+kgen --help
 ```
 
-## Commands Reference
-
-### Init Command
-
-Initialize a new KGEN project with templates and configuration.
+### Package Manager Installation
 
 ```bash
-kgen init [directory] [options]
+# Using pnpm
+pnpm add -g @kgen/cli
+
+# Using yarn
+yarn global add @kgen/cli
+
+# Using bun
+bun add -g @kgen/cli
 ```
 
-#### Arguments
-
-| Argument | Description | Required |
-|----------|-------------|----------|
-| `directory` | Target directory for initialization | ❌ (default: `.`) |
-
-#### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--template` | Project template (basic\|advanced\|enterprise) | `basic` |
-| `--force` | Overwrite existing files | `false` |
-
-#### Examples
+### Environment Setup
 
 ```bash
-# Initialize in current directory
-kgen init
+# Set up environment variables
+export KGEN_CONFIG_PATH="./kgen.config.js"
+export KGEN_CACHE_DIR="./.kgen/cache"
+export KGEN_TEMPLATES_DIR="./templates"
 
-# Initialize with advanced template
-kgen init ./my-project --template advanced
+# Enable debug mode
+export DEBUG="kgen:*"
 
-# Force overwrite existing files
-kgen init --force
+# Set default format
+export KGEN_FORMAT="json"
 ```
 
-### Artifact Commands
+## Global Options
 
-Generate, validate, and explain artifacts from knowledge graphs.
-
-#### `kgen artifact generate`
-
-Generate code and documentation artifacts from RDF knowledge graphs.
+All KGEN commands support these global options:
 
 ```bash
-kgen artifact generate [options]
+--config, -c <path>     Configuration file path (default: kgen.config.js)
+--verbose, -v           Enable verbose output
+--quiet, -q             Suppress non-error output
+--dry-run               Preview changes without executing
+--format, -f <format>   Output format (json, yaml, table, auto)
+--no-color              Disable colored output
+--help, -h              Show help information
+--version               Show version information
 ```
 
-##### Options
+### Configuration File
 
-| Option | Description | Required | Default |
-|--------|-------------|----------|---------|
-| `--graph` | Path to RDF knowledge graph file | ✅ | - |
-| `--template` | Template name or path | ✅ | - |
-| `--output` | Output directory | ❌ | `./generated` |
-| `--variables` | JSON string with template variables | ❌ | `{}` |
-| `--variables-file` | Path to JSON variables file | ❌ | - |
-| `--dry-run` | Preview without creating files | ❌ | `false` |
-| `--force` | Overwrite existing files | ❌ | `false` |
-| `--cache` | Enable template caching | ❌ | `true` |
-| `--deterministic` | Enable deterministic mode | ❌ | `true` |
-| `--parallel` | Enable parallel processing | ❌ | `false` |
-
-##### Interactive Mode
-
-When required options are missing, KGEN enters interactive mode with prompts:
-
-```bash
-$ kgen artifact generate
-? Select knowledge graph file: (Use arrow keys)
-  ❯ ./models/api-model.ttl
-    ./models/data-model.ttl
-    ./models/ui-model.ttl
-
-? Select template: (Use arrow keys)
-  ❯ api-service
-    react-component
-    documentation
-```
-
-##### Examples
-
-```bash
-# Basic generation
-kgen artifact generate --graph ./api-model.ttl --template api-service
-
-# With custom variables
-kgen artifact generate \
-  --graph ./api-model.ttl \
-  --template api-service \
-  --variables '{"serviceName":"UserAPI","version":"1.0.0"}'
-
-# Using variables file
-kgen artifact generate \
-  --graph ./api-model.ttl \
-  --template api-service \
-  --variables-file ./config/api-vars.json
-
-# Preview mode
-kgen artifact generate \
-  --graph ./api-model.ttl \
-  --template api-service \
-  --dry-run
-
-# Interactive mode (prompts for missing arguments)
-kgen artifact generate
-```
-
-#### `kgen artifact drift`
-
-Check for drift between expected and actual artifacts.
-
-```bash
-kgen artifact drift --directory <path> [options]
-```
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--directory` | Directory containing artifacts | Required |
-| `--baseline` | Baseline directory or commit | - |
-| `--threshold` | Drift threshold percentage (0-100) | `5` |
-| `--exit-code` | Exit with non-zero if drift detected | `false` |
-| `--detailed` | Include detailed diff information | `false` |
-
-##### Examples
-
-```bash
-# Check drift in generated directory
-kgen artifact drift --directory ./generated
-
-# With custom threshold
-kgen artifact drift --directory ./generated --threshold 10
-
-# Exit with error code if drift detected (useful for CI)
-kgen artifact drift --directory ./generated --exit-code
-
-# Detailed drift analysis
-kgen artifact drift --directory ./generated --detailed
-```
-
-#### `kgen artifact explain`
-
-Explain artifact provenance and generation details.
-
-```bash
-kgen artifact explain --artifact <path> [options]
-```
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--artifact` | Path to artifact to explain | Required |
-| `--detailed` | Include detailed provenance | `false` |
-| `--trace` | Include generation trace | `false` |
-
-##### Examples
-
-```bash
-# Basic explanation
-kgen artifact explain --artifact ./generated/UserAPI.js
-
-# Detailed provenance
-kgen artifact explain --artifact ./generated/UserAPI.js --detailed
-
-# Full trace
-kgen artifact explain --artifact ./generated/UserAPI.js --trace
-```
-
-### Generators Commands
-
-Discover, select, and execute code generators with intelligent matching.
-
-#### `kgen generators discover`
-
-Scan templates directory to discover available generators.
-
-```bash
-kgen generators discover [options]
-```
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--templates-dir, -t` | Templates directory path | `./templates` |
-| `--cached` | Use cached results if available | `true` |
-| `--ontology, -o` | Filter by ontology dependency | - |
-| `--capability, -c` | Filter by capability | - |
-| `--max-complexity, -m` | Max complexity (low\|medium\|high) | - |
-| `--verify-integrity` | Verify generator integrity | `false` |
-| `--nested` | Include nested generators | `true` |
-
-##### Examples
-
-```bash
-# Discover all generators
-kgen generators discover
-
-# Filter by capability
-kgen generators discover --capability validation
-
-# Filter by ontology
-kgen generators discover --ontology "schema.org"
-
-# Verify integrity during discovery
-kgen generators discover --verify-integrity
-```
-
-#### `kgen generators list`
-
-List generators with filtering, sorting, and pagination.
-
-```bash
-kgen generators list [options]
-```
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--detailed, -d` | Show detailed information | `false` |
-| `--minimal` | Show only generator names | `false` |
-| `--ontology, -o` | Filter by ontology dependency | - |
-| `--capability, -c` | Filter by capability | - |
-| `--search, -s` | Search by name or description | - |
-| `--sort` | Sort by (name\|version\|modified\|size) | `name` |
-| `--limit, -l` | Limit number of results | - |
-| `--offset` | Skip number of results | `0` |
-
-##### Examples
-
-```bash
-# List all generators
-kgen generators list
-
-# Detailed listing
-kgen generators list --detailed
-
-# Search generators
-kgen generators list --search "API"
-
-# Filter and sort
-kgen generators list --capability "validation" --sort "version"
-
-# Paginated results
-kgen generators list --limit 10 --offset 20
-
-# Minimal output (just names)
-kgen generators list --minimal
-```
-
-#### `kgen generators select`
-
-Select generator with intelligent matching and recommendations.
-
-```bash
-kgen generators select [generator] [options]
-```
-
-##### Arguments
-
-| Argument | Description | Required |
-|----------|-------------|----------|
-| `generator` | Generator name or criteria | ❌ |
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--interactive, -i` | Interactive selection mode | `false` |
-| `--ontology, -o` | Filter by ontology requirement | - |
-| `--capability, -c` | Filter by capability requirement | - |
-| `--context-aware` | Enable context-aware recommendations | `true` |
-| `--auto-select-best` | Auto-select best match | `false` |
-| `--max-complexity, -m` | Maximum complexity level | - |
-| `--min-version` | Minimum version requirement | - |
-
-##### Examples
-
-```bash
-# Select specific generator
-kgen generators select api-service
-
-# Interactive selection
-kgen generators select --interactive
-
-# Context-aware selection with requirements
-kgen generators select \
-  --capability "REST API" \
-  --ontology "schema.org" \
-  --context-aware
-
-# Auto-select best match
-kgen generators select "API service" --auto-select-best
-```
-
-#### `kgen generators execute`
-
-Execute generator with variables and advanced options.
-
-```bash
-kgen generators execute <generator> [options]
-```
-
-##### Arguments
-
-| Argument | Description | Required |
-|----------|-------------|----------|
-| `generator` | Generator name to execute | ✅ |
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--variables-file, -f` | JSON file with variables | - |
-| `--variables-json, -j` | JSON string with variables | - |
-| `--output-dir, -o` | Output directory | `.` |
-| `--dry-run, -n` | Preview without creating files | `false` |
-| `--force` | Overwrite existing files | `false` |
-| `--atomic` | Use atomic operations with rollback | `true` |
-| `--hooks` | Enable pre/post generation hooks | `false` |
-| `--parallel, -p` | Enable parallel processing | `false` |
-| `--store-cas` | Store in content-addressed storage | `false` |
-| `--deterministic` | Enable deterministic mode | `true` |
-| `--metrics` | Include performance metrics | `false` |
-
-##### Dynamic Variables
-
-You can also pass variables directly as command-line arguments:
-
-```bash
-kgen generators execute api-service \
-  --serviceName "UserAPI" \
-  --version "1.0.0" \
-  --port 3000
-```
-
-##### Examples
-
-```bash
-# Execute with variables file
-kgen generators execute api-service --variables-file ./vars.json
-
-# Execute with inline JSON
-kgen generators execute api-service \
-  --variables-json '{"name":"UserAPI","port":3000}'
-
-# Execute with direct variables
-kgen generators execute api-service \
-  --serviceName "UserAPI" \
-  --version "1.0.0"
-
-# Preview mode
-kgen generators execute api-service \
-  --variables-json '{"name":"TestAPI"}' \
-  --dry-run
-
-# Atomic execution with rollback
-kgen generators execute api-service \
-  --variables-file ./vars.json \
-  --atomic \
-  --output-dir ./generated
-
-# Parallel execution with metrics
-kgen generators execute complex-generator \
-  --variables-file ./vars.json \
-  --parallel \
-  --metrics
-```
-
-#### `kgen generators help`
-
-Get help and documentation for generators.
-
-```bash
-kgen generators help [generator] [options]
-```
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--interactive, -i` | Interactive help browser | `false` |
-| `--search, -s` | Search help content | - |
-| `--context-aware` | Show context-aware recommendations | `false` |
-| `--focus` | Focus on aspect (variables\|templates\|examples\|ontologies\|capabilities) | - |
-| `--examples` | Show detailed examples | `false` |
-| `--lang` | Language for help content | `en` |
-| `--export` | Export format (markdown\|html\|json) | - |
-| `--output` | Output directory for exported docs | - |
-
-### Graph Commands
-
-Process and analyze RDF knowledge graphs.
-
-#### `kgen graph hash`
-
-Generate hash for knowledge graph content.
-
-```bash
-kgen graph hash <file> [options]
-```
-
-#### `kgen graph diff`
-
-Compare two knowledge graphs and show differences.
-
-```bash
-kgen graph diff <graph1> <graph2> [options]
-```
-
-#### `kgen graph index`
-
-Create searchable index of knowledge graph.
-
-```bash
-kgen graph index <graph> [options]
-```
-
-### Validate Commands
-
-Validate graphs, artifacts, and compliance.
-
-#### `kgen validate graph`
-
-Validate RDF knowledge graph against SHACL shapes.
-
-```bash
-kgen validate graph <graph> [options]
-```
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--shapes` | Path to SHACL shapes file | - |
-| `--format` | RDF format (turtle\|n3\|rdf\|jsonld) | `turtle` |
-| `--strict` | Enable strict validation mode | `false` |
-| `--detailed` | Include detailed validation report | `false` |
-
-##### Examples
-
-```bash
-# Basic validation
-kgen validate graph ./api-model.ttl
-
-# With SHACL shapes
-kgen validate graph ./api-model.ttl --shapes ./api-shapes.ttl
-
-# Strict validation with detailed report
-kgen validate graph ./api-model.ttl \
-  --shapes ./api-shapes.ttl \
-  --strict \
-  --detailed
-```
-
-#### `kgen validate artifacts`
-
-Validate generated artifacts against expectations.
-
-```bash
-kgen validate artifacts <directory> [options]
-```
-
-### Cache Commands
-
-Manage content-addressed storage system.
-
-#### `kgen cache stats`
-
-Display cache statistics and performance metrics.
-
-```bash
-kgen cache stats [options]
-```
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--detailed` | Show detailed statistics | `false` |
-| `--human-readable` | Format sizes in human-readable format | `true` |
-
-##### Examples
-
-```bash
-# Basic stats
-kgen cache stats
-
-# Detailed statistics
-kgen cache stats --detailed
-
-# Raw bytes (not human-readable)
-kgen cache stats --human-readable false
-```
-
-#### `kgen cache gc`
-
-Run garbage collection on content-addressed storage.
-
-```bash
-kgen cache gc [options]
-```
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--max-age` | Maximum age in milliseconds | `86400000` (24h) |
-| `--dry-run` | Show what would be deleted | `false` |
-| `--force` | Force deletion without confirmation | `false` |
-
-##### Examples
-
-```bash
-# Clean entries older than 24 hours
-kgen cache gc
-
-# Custom age (7 days)
-kgen cache gc --max-age 604800000
-
-# Preview what would be deleted
-kgen cache gc --dry-run
-
-# Force cleanup without confirmation
-kgen cache gc --force
-```
-
-#### `kgen cache show`
-
-Show specific cache entry details.
-
-```bash
-kgen cache show <key-or-hash> [options]
-```
-
-### Template Commands
-
-Render templates with deterministic output.
-
-#### `kgen template render`
-
-Render Nunjucks template with KGEN's enhanced engine.
-
-```bash
-kgen template render <template> [options]
-```
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--variables` | JSON string with template variables | `{}` |
-| `--variables-file` | Path to JSON variables file | - |
-| `--output` | Output file path | - |
-| `--deterministic` | Enable deterministic mode | `true` |
-| `--filters` | Path to custom filters directory | - |
-| `--inheritance` | Enable template inheritance | `true` |
-
-##### Examples
-
-```bash
-# Render template to stdout
-kgen template render ./template.njk --variables '{"name":"test"}'
-
-# Render to file
-kgen template render ./template.njk \
-  --variables-file ./vars.json \
-  --output ./result.txt
-
-# With custom filters
-kgen template render ./template.njk \
-  --variables '{"name":"test"}' \
-  --filters ./custom-filters/
-```
-
-#### `kgen template analyze`
-
-Analyze template for determinism and variable usage.
-
-```bash
-kgen template analyze <template> [options]
-```
-
-#### `kgen template verify`
-
-Verify template deterministic behavior.
-
-```bash
-kgen template verify <template> [options]
-```
-
-### Project Commands
-
-Manage project lifecycle and configuration.
-
-#### `kgen project lock`
-
-Generate project lock file with dependency hashes.
-
-```bash
-kgen project lock [options]
-```
-
-### Completion Command
-
-Install shell completion support for enhanced CLI experience.
-
-#### `kgen completion install`
-
-Install shell completions for KGEN CLI.
-
-```bash
-kgen completion install [options]
-```
-
-##### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--shell` | Shell type (bash\|zsh) | `bash` |
-
-##### Examples
-
-```bash
-# Install bash completion
-kgen completion install --shell bash
-
-# Install zsh completion
-kgen completion install --shell zsh
-```
-
-## Output Formats
-
-KGEN CLI supports multiple output formats for different use cases:
-
-### JSON Format
-
-Machine-readable output perfect for automation and scripting:
-
-```bash
-kgen artifact generate --graph api.ttl --template service --format json
-```
-
-```json
-{
-  "success": true,
-  "operation": "artifact:generate",
-  "data": {
-    "artifacts": [
-      {
-        "path": "./generated/UserService.js",
-        "hash": "sha256:abc123...",
-        "size": 2048,
-        "contentType": "application/javascript"
-      }
-    ]
-  },
-  "timestamp": "2024-01-15T10:30:00Z"
-}
-```
-
-### YAML Format
-
-Human-readable structured output:
-
-```bash
-kgen cache stats --format yaml
-```
-
-```yaml
-success: true
-operation: cache:stats
-data:
-  totalEntries: 42
-  totalSize: 1048576
-  hitRate: 0.85
-  lastGC: "2024-01-15T09:00:00Z"
-```
-
-### Text Format
-
-Terminal-friendly output with colors and formatting:
-
-```bash
-kgen generators list --format text
-```
-
-```
-✅ KGEN Generators List
-
-📦 api-service v1.2.0
-   Generate REST API service with OpenAPI documentation
-   🏷️  Capabilities: REST API, OpenAPI, Validation
-   🔗 Ontologies: schema.org, OpenAPI
-
-📦 react-component v2.0.1
-   Generate React components with TypeScript support
-   🏷️  Capabilities: React, TypeScript, Storybook
-   🔗 Ontologies: React, Component
-```
-
-### Auto Format
-
-Automatically selects appropriate format based on context:
-- **JSON**: When `--format json` or in non-interactive terminals
-- **Text**: When in interactive terminals with TTY support
-- **YAML**: When explicitly requested
-
-## Error Handling
-
-KGEN CLI provides structured error handling with actionable suggestions:
-
-```json
-{
-  "success": false,
-  "operation": "artifact:generate",
-  "error": {
-    "code": "TEMPLATE_NOT_FOUND",
-    "message": "Template 'unknown-template' not found",
-    "details": {
-      "template": "unknown-template",
-      "searchPaths": ["./templates", "~/.kgen/templates"],
-      "suggestions": ["api-service", "react-component", "documentation"]
-    }
-  },
-  "timestamp": "2024-01-15T10:30:00Z"
-}
-```
-
-## Configuration
-
-### Global Configuration
-
-Create `kgen.config.js` in your project root:
+KGEN uses configuration files for default settings:
 
 ```javascript
+// kgen.config.js
 export default {
   templates: {
-    searchPaths: ['./templates', './custom-templates'],
+    defaultDir: './templates',
     deterministicMode: true,
-    cacheEnabled: true
+    enableCache: true
   },
-  generators: {
-    defaultOutputDir: './generated',
-    atomicOperations: true,
-    enableMetrics: false
+  artifacts: {
+    outputDir: './generated',
+    enableAttestation: true
   },
-  cache: {
-    maxSize: 1000,
-    maxAge: 86400000, // 24 hours
-    enableDiskCache: true
+  graph: {
+    defaultFormat: 'turtle',
+    validateOnLoad: true
   },
   cli: {
     interactive: true,
     format: 'auto',
-    verbose: false
+    colorOutput: true
   }
 };
 ```
@@ -822,98 +109,1091 @@ export default {
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `KGEN_CONFIG` | Path to configuration file | `./kgen.config.js` |
-| `KGEN_TEMPLATES_DIR` | Default templates directory | `./templates` |
+| `KGEN_CONFIG_PATH` | Configuration file path | `./kgen.config.js` |
 | `KGEN_CACHE_DIR` | Cache directory | `./.kgen/cache` |
+| `KGEN_TEMPLATES_DIR` | Templates directory | `./templates` |
 | `KGEN_FORMAT` | Default output format | `auto` |
-| `KGEN_VERBOSE` | Enable verbose output | `false` |
+| `KGEN_VERBOSE` | Enable verbose logging | `false` |
+| `DEBUG` | Debug namespaces | _(none)_ |
 
-## Exit Codes
+## Interactive Mode
 
-KGEN CLI uses standard exit codes for automation and CI/CD:
+KGEN provides rich interactive experiences for complex operations:
 
-| Code | Meaning |
-|------|---------|
-| `0` | Success |
-| `1` | General error |
-| `2` | Validation error |
-| `3` | Template error |
-| `4` | File system error |
-| `5` | Network error |
-| `6` | Configuration error |
-| `10` | Drift detected (when using `--exit-code` flag) |
-
-## Best Practices
-
-### For Automation
-
-1. **Use JSON format**: `--format json` for machine-readable output
-2. **Check exit codes**: Always check the exit code in scripts
-3. **Use absolute paths**: Avoid relative paths in automated environments
-4. **Enable deterministic mode**: Ensure reproducible outputs
-
-### For Development
-
-1. **Use interactive mode**: Let KGEN prompt for missing arguments
-2. **Enable verbose output**: Use `--verbose` for debugging
-3. **Use dry-run mode**: Preview changes with `--dry-run`
-4. **Install completions**: Use `kgen completion install` for better UX
-
-### For CI/CD
-
-1. **Use exit-code flags**: For drift detection and validation
-2. **Cache templates**: Enable caching for faster builds
-3. **Atomic operations**: Use `--atomic` for rollback capabilities
-4. **Store artifacts**: Use `--store-cas` for content addressing
-
-## Examples
-
-### Complete Workflow Example
+### Interactive Initialization
 
 ```bash
-#!/bin/bash
-set -e
+# Interactive project setup
+kgen init --interactive
 
-# Initialize project
-kgen init ./my-api-project --template advanced
+# Output:
+? Project name: my-api-project
+? Project type: (Use arrow keys)
+❯ API Service
+  Documentation Site
+  Compliance Report
+  Custom
+? Enable Git integration? Yes
+? Template language: TypeScript
+? Include examples? Yes
 
-cd my-api-project
+✅ Project initialized successfully!
+📁 Created: ./my-api-project/
+📄 Generated: kgen.config.js
+📚 Added: example templates
+🔧 Configured: package.json
+```
 
-# Generate API service
+### Interactive Artifact Generation
+
+```bash
+# Interactive artifact generation
+kgen artifact generate --interactive
+
+# Output:
+? Select knowledge graph:
+❯ ./models/user-api.ttl (User Management API)
+  ./models/payment-api.ttl (Payment Processing API)
+  ./models/inventory.ttl (Inventory System)
+  📁 Browse for file...
+
+? Select template:
+❯ api-service (Generate TypeScript API service)
+  api-client (Generate API client SDK)
+  documentation (Generate API documentation)
+  tests (Generate test suites)
+  📁 Browse templates...
+
+? Output format:
+❯ TypeScript
+  JavaScript
+  Python
+  Java
+
+? Enable features:
+◉ Cryptographic attestation
+◉ Content caching
+◯ Git integration
+◉ Validation
+
+? Output directory: ./generated/user-api/
+
+🚀 Generating artifact...
+✅ Generated: UserAPIService.ts
+🔐 Attestation: sha256:abc123...
+📊 Size: 2.4 KB
+⚡ Duration: 142ms
+```
+
+## Artifact Commands
+
+Artifact commands handle the generation, validation, and management of code artifacts from knowledge graphs.
+
+### `kgen artifact generate`
+
+Generate artifacts from RDF knowledge graphs using templates.
+
+```bash
+# Basic usage
+kgen artifact generate --graph ./model.ttl --template api-service
+
+# With custom context
+kgen artifact generate \
+  --graph ./user-model.ttl \
+  --template api-service \
+  --context '{"serviceName": "UserAPI", "version": "2.0.0"}' \
+  --output ./generated/
+
+# Interactive mode
+kgen artifact generate --interactive
+
+# From configuration
+kgen artifact generate --config ./generation-config.yaml
+```
+
+#### Options
+
+| Option | Description | Example |
+|--------|-------------|----------|
+| `--graph, -g <path>` | RDF graph file path | `--graph ./api-model.ttl` |
+| `--template, -t <name>` | Template identifier | `--template api-service` |
+| `--context <json>` | Template context variables | `--context '{"name": "API"}'` |
+| `--output, -o <path>` | Output directory | `--output ./generated/` |
+| `--format <format>` | Output format | `--format typescript` |
+| `--shapes <path>` | SHACL shapes for validation | `--shapes ./shapes.ttl` |
+| `--enable-cache` | Enable content caching | `--enable-cache` |
+| `--no-attestation` | Disable cryptographic attestation | `--no-attestation` |
+| `--interactive, -i` | Interactive mode | `--interactive` |
+
+#### Examples
+
+```bash
+# Generate TypeScript API service
 kgen artifact generate \
   --graph ./models/user-api.ttl \
   --template api-service \
-  --variables-json '{
-    "serviceName": "UserAPI",
-    "version": "1.0.0",
-    "port": 3000,
-    "database": "postgresql"
-  }' \
-  --output ./src/generated \
-  --deterministic
+  --format typescript \
+  --context '{"serviceName": "UserAPI", "version": "1.0.0"}' \
+  --output ./src/services/
 
-# Validate generated artifacts
-kgen validate artifacts ./src/generated
-
-# Check for drift (exit with error if detected)
-kgen artifact drift --directory ./src/generated --exit-code
+# Generate with validation
+kgen artifact generate \
+  --graph ./models/payment-api.ttl \
+  --template api-service \
+  --shapes ./shapes/api-shapes.ttl \
+  --format typescript
 
 # Generate documentation
-kgen generators execute documentation \
-  --apiSpec "./src/generated/openapi.yaml" \
-  --output ./docs \
-  --format "markdown"
+kgen artifact generate \
+  --graph ./models/complete-api.ttl \
+  --template api-docs \
+  --format markdown \
+  --output ./docs/api/
+```
 
-# Cache cleanup
-kgen cache gc --max-age 604800000  # 7 days
+### `kgen artifact explain`
 
-echo "✅ API service generated successfully!"
+Explain the provenance and generation details of an artifact.
+
+```bash
+# Explain artifact generation
+kgen artifact explain ./generated/UserAPI.ts
+
+# Output:
+📄 Artifact: ./generated/UserAPI.ts
+🏷️  Template: api-service (v1.2.0)
+📊 Graph: ./models/user-api.ttl (142 triples)
+🔐 Hash: sha256:abc123def456...
+⏰ Generated: 2024-01-15T10:30:00.000Z
+⚡ Duration: 245ms
+
+📋 Context Variables:
+  serviceName: "UserAPI"
+  version: "1.0.0"
+  endpoints: [5 items]
+  authentication: "JWT"
+
+🔍 Provenance Chain:
+  1. Graph loaded: user-api.ttl
+  2. Template resolved: api-service
+  3. Context merged: 4 variables
+  4. Rendered: 156 lines
+  5. Post-processed: whitespace normalized
+  6. Attested: ed25519 signature
+
+✅ Verification: Valid
+🔗 Attestation: ed25519:def789abc123...
+```
+
+#### Options
+
+| Option | Description |
+|--------|-------------|
+| `--format <format>` | Output format (json, yaml, table) |
+| `--show-content` | Include artifact content in output |
+| `--verify` | Verify attestation signature |
+| `--trace` | Show detailed generation trace |
+
+### `kgen artifact drift`
+
+Detect semantic drift between generated artifacts and their specifications.
+
+```bash
+# Check for drift in directory
+kgen artifact drift ./generated/ --baseline ./baseline/
+
+# Check specific artifact
+kgen artifact drift ./UserAPI.ts --baseline ./UserAPI.baseline.ts
+
+# Exit with code on drift
+kgen artifact drift ./generated/ --exit-code
+
+# Generate drift report
+kgen artifact drift ./generated/ --report drift-report.html
+```
+
+#### Options
+
+| Option | Description |
+|--------|-------------|
+| `--baseline, -b <path>` | Baseline directory or file |
+| `--exit-code` | Exit with non-zero code if drift detected |
+| `--report, -r <path>` | Generate HTML drift report |
+| `--semantic-only` | Only check semantic changes |
+| `--threshold <number>` | Drift threshold (0-1) |
+
+### `kgen artifact validate`
+
+Validate artifacts against their original templates and specifications.
+
+```bash
+# Validate single artifact
+kgen artifact validate ./UserAPI.ts
+
+# Validate directory
+kgen artifact validate ./generated/ --recursive
+
+# Validate with custom shapes
+kgen artifact validate ./generated/ --shapes ./validation-shapes.ttl
+```
+
+## Template Management
+
+Template management commands handle template discovery, validation, and lifecycle.
+
+### `kgen template list`
+
+List available templates with their metadata.
+
+```bash
+# List all templates
+kgen template list
+
+# Filter by category
+kgen template list --category api
+
+# Show detailed information
+kgen template list --detailed
+
+# Output:
+📚 Available Templates:
+
+🔧 API Templates:
+  ├── api-service     Generate TypeScript API service classes
+  ├── api-client      Generate API client SDKs
+  ├── api-docs        Generate API documentation
+  └── api-tests       Generate comprehensive test suites
+
+📋 Documentation Templates:
+  ├── user-guide      Generate user documentation
+  ├── api-reference   Generate API reference docs
+  └── changelog       Generate changelog from commits
+
+🛡️  Compliance Templates:
+  ├── audit-report    Generate compliance audit reports
+  ├── security-scan   Generate security analysis
+  └── privacy-policy  Generate privacy policy documents
+
+Total: 9 templates
+```
+
+#### Options
+
+| Option | Description |
+|--------|-------------|
+| `--category, -c <name>` | Filter by category (api, docs, compliance) |
+| `--format <format>` | Output format (table, json, yaml) |
+| `--detailed` | Show detailed template information |
+| `--search <term>` | Search templates by name or description |
+
+### `kgen template show`
+
+Show detailed information about a specific template.
+
+```bash
+# Show template details
+kgen template show api-service
+
+# Output:
+📄 Template: api-service
+📝 Description: Generate TypeScript API service classes with full CRUD operations
+🏷️  Category: api
+📦 Version: 1.2.0
+👤 Author: KGEN Team
+📅 Updated: 2024-01-15
+
+🔧 Supported Formats:
+  ✅ TypeScript
+  ✅ JavaScript
+  ✅ Python
+  ❌ Java
+
+📋 Required Variables:
+  • serviceName (string) - Name of the service class
+  • entityName (string) - Entity name for CRUD operations
+  • version (string) - Service version
+  • endpoints (array) - API endpoint definitions
+
+🎯 Optional Variables:
+  • authentication (string) - Auth method (default: "none")
+  • database (string) - Database type (default: "memory")
+  • enableSwagger (boolean) - Generate Swagger docs (default: true)
+
+💡 Example Usage:
+  kgen artifact generate \
+    --template api-service \
+    --context '{
+      "serviceName": "UserAPI",
+      "entityName": "User",
+      "version": "1.0.0",
+      "endpoints": ["create", "read", "update", "delete"]
+    }'
+
+🔗 Dependencies:
+  • @nestjs/common
+  • @nestjs/typeorm
+  • class-validator
+
+📁 Files Generated:
+  • {serviceName}.service.ts
+  • {serviceName}.controller.ts
+  • {serviceName}.module.ts
+  • entities/{entityName}.entity.ts
+  • dto/create-{entityName}.dto.ts
+  • dto/update-{entityName}.dto.ts
+```
+
+#### Options
+
+| Option | Description |
+|--------|-------------|
+| `--format <format>` | Output format (table, json, yaml) |
+| `--show-content` | Show template source content |
+| `--show-examples` | Show usage examples |
+| `--validate` | Validate template syntax |
+
+### `kgen template validate`
+
+Validate template syntax and dependencies.
+
+```bash
+# Validate specific template
+kgen template validate api-service
+
+# Validate template file
+kgen template validate ./custom-template.njk
+
+# Validate all templates
+kgen template validate --all
+
+# Output:
+🔍 Validating Template: api-service
+
+✅ Syntax: Valid
+✅ Variables: All declared
+✅ Filters: All available
+✅ Includes: All found
+✅ Dependencies: All satisfied
+
+📊 Complexity Score: 7/10
+⚡ Estimated render time: ~150ms
+💾 Memory usage: ~2MB
+
+✅ Template validation passed
+```
+
+### `kgen template create`
+
+Create a new template interactively.
+
+```bash
+# Create new template
+kgen template create --interactive
+
+# Create from existing file
+kgen template create --from ./my-template.njk --name my-template
+
+# Interactive flow:
+? Template name: my-api-template
+? Description: Custom API template for my project
+? Category: api
+? Supported formats: TypeScript, JavaScript
+? Required variables: serviceName, endpoints
+? Template content: (opens editor)
+
+✅ Template created successfully!
+📁 Saved to: ./templates/my-api-template.njk
+📋 Metadata: ./templates/my-api-template.meta.json
+```
+
+## Graph Operations
+
+Graph operations handle RDF knowledge graph loading, querying, and manipulation.
+
+### `kgen graph load`
+
+Load and parse RDF graphs in various formats.
+
+```bash
+# Load Turtle file
+kgen graph load ./user-model.ttl
+
+# Load with custom graph ID
+kgen graph load ./api-model.ttl --id api-graph
+
+# Load multiple formats
+kgen graph load ./data.jsonld --format jsonld
+kgen graph load ./data.rdf --format rdfxml
+
+# Validate while loading
+kgen graph load ./model.ttl --validate --shapes ./shapes.ttl
+
+# Output:
+📊 Loading Graph: ./user-model.ttl
+
+✅ Parsed successfully
+📈 Triples: 342
+🏷️  Namespaces: 8
+📁 Format: Turtle
+🔐 Hash: sha256:def456abc789...
+⚡ Load time: 45ms
+💾 Size: 15.2 KB
+
+🏷️  Detected Namespaces:
+  • ex: http://example.org/
+  • foaf: http://xmlns.com/foaf/0.1/
+  • rdfs: http://www.w3.org/2000/01/rdf-schema#
+  • owl: http://www.w3.org/2002/07/owl#
+
+✅ Graph loaded as 'user-model'
+```
+
+### `kgen graph query`
+
+Execute SPARQL queries against loaded graphs.
+
+```bash
+# Simple query
+kgen graph query "SELECT ?s ?p ?o WHERE { ?s ?p ?o } LIMIT 10" --graph user-model
+
+# Query from file
+kgen graph query --file ./queries/get-users.sparql --graph user-model
+
+# Interactive query mode
+kgen graph query --interactive --graph user-model
+
+# Export results
+kgen graph query --file ./queries/export-data.sparql --format csv --output ./export.csv
+```
+
+#### Example Queries
+
+```sparql
+# Get all API endpoints
+SELECT ?endpoint ?method ?path ?description
+WHERE {
+  ?endpoint a ex:APIEndpoint ;
+            ex:httpMethod ?method ;
+            ex:path ?path ;
+            ex:description ?description .
+}
+ORDER BY ?path
+
+# Get service dependencies
+CONSTRUCT {
+  ?service ex:dependsOn ?dependency .
+}
+WHERE {
+  ?service a ex:Service ;
+           ex:uses ?dependency .
+  ?dependency a ex:Service .
+}
+
+# Check for circular dependencies
+ASK {
+  ?service ex:dependsOn+ ?service .
+}
+```
+
+### `kgen graph validate`
+
+Validate graphs against SHACL shape constraints.
+
+```bash
+# Validate with shapes
+kgen graph validate ./api-model.ttl --shapes ./shapes/api-shapes.ttl
+
+# Validate multiple graphs
+kgen graph validate ./models/*.ttl --shapes ./shapes/ --recursive
+
+# Generate validation report
+kgen graph validate ./model.ttl --shapes ./shapes.ttl --report validation-report.html
+
+# Output:
+🔍 Validating Graph: ./api-model.ttl
+🛡️  Using Shapes: ./shapes/api-shapes.ttl
+
+✅ Conforms: true
+📊 Results: 0 violations, 2 warnings
+
+⚠️  Warnings:
+  1. Missing optional property: ex:version on ex:Service
+     Focus: ex:UserService
+     Suggestion: Add version information
+
+  2. Deprecated property used: ex:oldEndpoint
+     Focus: ex:GetUsers
+     Suggestion: Use ex:endpoint instead
+
+✅ Validation completed
+📄 Report saved: validation-report.html
+```
+
+### `kgen graph info`
+
+Get detailed information about loaded graphs.
+
+```bash
+# Show graph information
+kgen graph info user-model
+
+# List all loaded graphs
+kgen graph info --list
+
+# Show statistics
+kgen graph info user-model --stats
+```
+
+## Validation Commands
+
+Validation commands ensure data quality and compliance.
+
+### `kgen validate graph`
+
+Validate RDF graphs against SHACL shapes.
+
+```bash
+# Basic validation
+kgen validate graph ./model.ttl --shapes ./shapes.ttl
+
+# Validation with custom severity
+kgen validate graph ./model.ttl --shapes ./shapes.ttl --severity warning
+
+# Batch validation
+kgen validate graph ./models/*.ttl --shapes ./shapes/ --recursive
+```
+
+### `kgen validate artifacts`
+
+Validate generated artifacts against specifications.
+
+```bash
+# Validate artifact directory
+kgen validate artifacts ./generated/
+
+# Validate with baseline
+kgen validate artifacts ./generated/ --baseline ./expected/
+
+# Validate specific patterns
+kgen validate artifacts ./generated/ --pattern "**/*.ts"
+```
+
+### `kgen validate templates`
+
+Validate template syntax and dependencies.
+
+```bash
+# Validate all templates
+kgen validate templates
+
+# Validate specific template
+kgen validate templates api-service
+
+# Validate template files
+kgen validate templates ./custom-templates/
+```
+
+## Cache Management
+
+Cache commands manage KGEN's content-addressed cache system.
+
+### `kgen cache stats`
+
+Show cache statistics and usage information.
+
+```bash
+# Show cache stats
+kgen cache stats
+
+# Output:
+📊 Cache Statistics:
+
+💾 Storage:
+  • Total size: 47.3 MB
+  • Objects: 1,247
+  • Average size: 39.2 KB
+  • Hit rate: 87.3%
+
+📁 Directories:
+  • Cache: ./.kgen/cache (47.3 MB)
+  • Logs: ./.kgen/logs (2.1 MB)
+  • Temp: ./.kgen/temp (0 bytes)
+
+⚡ Performance:
+  • Cache hits: 3,421
+  • Cache misses: 498
+  • Average lookup: 0.3ms
+  • Average store: 2.1ms
+
+🧹 Maintenance:
+  • Last cleanup: 2 days ago
+  • Expired entries: 23
+  • Orphaned entries: 0
+```
+
+### `kgen cache show`
+
+Show specific cache entries.
+
+```bash
+# Show cache entry
+kgen cache show sha256:abc123...
+
+# List cache entries
+kgen cache show --list
+
+# Search cache
+kgen cache show --search "api-service"
+```
+
+### `kgen cache gc`
+
+Run garbage collection on cache.
+
+```bash
+# Run garbage collection
+kgen cache gc
+
+# Aggressive cleanup
+kgen cache gc --aggressive
+
+# Clean by age
+kgen cache gc --max-age 30d
+
+# Preview cleanup
+kgen cache gc --dry-run
+```
+
+## Generator System
+
+The generator system provides higher-level code generation workflows.
+
+### `kgen generators list`
+
+List available code generators.
+
+```bash
+# List all generators
+kgen generators list
+
+# Filter by type
+kgen generators list --type api
+
+# Show detailed info
+kgen generators list --detailed
+
+# Output:
+🏭 Available Generators:
+
+🔧 API Generators:
+  ├── nest-api        NestJS API with TypeORM
+  ├── express-api     Express.js REST API
+  ├── fastify-api     Fastify high-performance API
+  └── graphql-api     GraphQL API with Apollo
+
+🖥️  Frontend Generators:
+  ├── react-app       React application with TypeScript
+  ├── vue-app         Vue.js 3 application
+  └── angular-app     Angular application
+
+📚 Documentation Generators:
+  ├── api-docs        OpenAPI/Swagger documentation
+  ├── user-guide      User documentation site
+  └── dev-docs        Developer documentation
+
+Total: 9 generators
+```
+
+### `kgen generators execute`
+
+Execute a specific generator.
+
+```bash
+# Execute generator interactively
+kgen generators execute nest-api --interactive
+
+# Execute with parameters
+kgen generators execute nest-api \
+  --param serviceName=UserAPI \
+  --param database=postgresql \
+  --param auth=jwt
+
+# Execute from config
+kgen generators execute nest-api --config ./generator-config.yaml
+
+# Preview without executing
+kgen generators execute nest-api --dry-run --interactive
+```
+
+### `kgen generators info`
+
+Get detailed information about a generator.
+
+```bash
+# Show generator info
+kgen generators info nest-api
+
+# Output:
+🏭 Generator: nest-api
+📝 Description: Generate a complete NestJS API with TypeORM, authentication, and documentation
+👤 Author: KGEN Team
+📦 Version: 2.1.0
+🏷️  Tags: api, nestjs, typescript, typeorm
+
+🎯 Parameters:
+  • serviceName (required) - Name of the API service
+  • database (optional) - Database type (postgresql, mysql, sqlite)
+  • auth (optional) - Authentication method (jwt, oauth, basic)
+  • enableSwagger (optional) - Generate Swagger documentation
+  • enableTesting (optional) - Include test setup
+
+📁 Generated Structure:
+  src/
+  ├── app.module.ts
+  ├── main.ts
+  ├── auth/
+  ├── users/
+  │   ├── users.service.ts
+  │   ├── users.controller.ts
+  │   ├── users.module.ts
+  │   └── entities/user.entity.ts
+  ├── common/
+  └── config/
+
+  📄 Additional files:
+  • package.json
+  • tsconfig.json
+  • .env.example
+  • docker-compose.yml
+  • README.md
+
+🔗 Dependencies:
+  • @nestjs/core
+  • @nestjs/typeorm
+  • typeorm
+  • class-validator
+  • passport-jwt
+
+💡 Example:
+  kgen generators execute nest-api \
+    --param serviceName="UserAPI" \
+    --param database="postgresql" \
+    --param auth="jwt"
+```
+
+## Project Management
+
+Project management commands handle KGEN project lifecycle.
+
+### `kgen init`
+
+Initialize a new KGEN project.
+
+```bash
+# Interactive initialization
+kgen init --interactive
+
+# Initialize with template
+kgen init --template api-project
+
+# Initialize in custom directory
+kgen init ./my-project --name "My API Project"
+
+# Initialize with Git
+kgen init --git --interactive
+```
+
+### `kgen project info`
+
+Show project information and status.
+
+```bash
+# Show project info
+kgen project info
+
+# Output:
+📋 Project Information:
+
+📝 Name: My API Project
+📁 Directory: /Users/dev/my-api-project
+📦 Version: 1.0.0
+📄 Config: ./kgen.config.js
+
+📊 Statistics:
+  • Templates: 12
+  • Generators: 5
+  • Artifacts: 23
+  • Knowledge graphs: 3
+
+🔧 Configuration:
+  • Deterministic mode: ✅ Enabled
+  • Cache: ✅ Enabled (1.2 GB)
+  • Attestation: ✅ Enabled
+  • Git integration: ✅ Enabled
+
+📚 Templates:
+  • api-service (v1.2.0)
+  • api-client (v1.1.0)
+  • documentation (v2.0.0)
+  • tests (v1.0.0)
+
+🏭 Generators:
+  • nest-api (v2.1.0)
+  • express-api (v1.3.0)
+  • react-client (v1.0.0)
+
+✅ Project status: Healthy
+```
+
+### `kgen project lock`
+
+Create project lockfile for reproducible builds.
+
+```bash
+# Create lockfile
+kgen project lock
+
+# Verify lockfile
+kgen project lock --verify
+
+# Update lockfile
+kgen project lock --update
+```
+
+## Configuration
+
+### `kgen config show`
+
+Display current configuration.
+
+```bash
+# Show all configuration
+kgen config show
+
+# Show specific section
+kgen config show templates
+
+# Show in different format
+kgen config show --format yaml
+```
+
+### `kgen config set`
+
+Set configuration values.
+
+```bash
+# Set simple value
+kgen config set templates.deterministicMode true
+
+# Set object value
+kgen config set templates.cache '{"maxSize": 1000, "ttl": 3600}'
+
+# Set global configuration
+kgen config set --global cli.format json
+```
+
+### `kgen config get`
+
+Get configuration values.
+
+```bash
+# Get specific value
+kgen config get templates.deterministicMode
+
+# Get object value
+kgen config get templates.cache
+
+# Get with default
+kgen config get nonexistent.key --default "default-value"
+```
+
+## Examples
+
+### Complete API Development Workflow
+
+```bash
+# 1. Initialize new API project
+kgen init --interactive
+# ? Project name: user-management-api
+# ? Project type: API Service
+# ? Language: TypeScript
+# ? Database: PostgreSQL
+# ? Authentication: JWT
+
+# 2. Create knowledge graph model
+cat > ./models/user-api.ttl << 'EOF'
+@prefix ex: <http://example.org/> .
+@prefix api: <http://api.vocab.org/> .
+
+ex:UserAPI a api:Service ;
+  api:name "User Management API" ;
+  api:version "1.0.0" ;
+  api:hasEndpoint ex:CreateUser, ex:GetUser, ex:UpdateUser, ex:DeleteUser .
+
+ex:CreateUser a api:Endpoint ;
+  api:method "POST" ;
+  api:path "/users" ;
+  api:accepts ex:CreateUserRequest ;
+  api:returns ex:User .
+
+ex:GetUser a api:Endpoint ;
+  api:method "GET" ;
+  api:path "/users/{id}" ;
+  api:returns ex:User .
+EOF
+
+# 3. Generate complete API service
+kgen generators execute nest-api \
+  --param serviceName="UserAPI" \
+  --param database="postgresql" \
+  --param auth="jwt" \
+  --param enableSwagger=true
+
+# 4. Generate API client
+kgen artifact generate \
+  --graph ./models/user-api.ttl \
+  --template api-client \
+  --format typescript \
+  --output ./client/
+
+# 5. Generate documentation
+kgen artifact generate \
+  --graph ./models/user-api.ttl \
+  --template api-docs \
+  --format markdown \
+  --output ./docs/
+
+# 6. Validate everything
+kgen validate artifacts ./src/
+kgen validate graph ./models/user-api.ttl --shapes ./shapes/api-shapes.ttl
+
+# 7. Check for drift
+kgen artifact drift ./src/ --exit-code
+
+✅ Complete API project generated!
+📁 Source: ./src/
+📚 Client: ./client/
+📄 Docs: ./docs/
+🔐 All artifacts attested
+```
+
+### Batch Template Processing
+
+```bash
+# Create batch configuration
+cat > batch-config.yaml << 'EOF'
+batch:
+  - template: api-service
+    graph: ./models/user-api.ttl
+    context:
+      serviceName: UserAPI
+      version: "1.0.0"
+    output: ./src/users/
+
+  - template: api-service
+    graph: ./models/product-api.ttl
+    context:
+      serviceName: ProductAPI
+      version: "1.0.0"
+    output: ./src/products/
+
+  - template: api-docs
+    graph: ./models/complete-api.ttl
+    output: ./docs/
+EOF
+
+# Process batch
+kgen artifact generate --batch ./batch-config.yaml
+
+# Monitor progress
+kgen artifact generate --batch ./batch-config.yaml --progress
+
+# Parallel processing
+kgen artifact generate --batch ./batch-config.yaml --parallel 4
+```
+
+### CI/CD Integration
+
+```bash
+#!/bin/bash
+# ci-generate.sh - CI/CD script for artifact generation
+
+set -e
+
+echo "🚀 Starting KGEN artifact generation..."
+
+# Validate knowledge graphs
+echo "📊 Validating knowledge graphs..."
+kgen validate graph ./models/*.ttl --shapes ./shapes/
+
+# Generate artifacts
+echo "🏷️  Generating artifacts..."
+kgen artifact generate --batch ./ci/generation-config.yaml
+
+# Validate generated artifacts
+echo "✅ Validating generated artifacts..."
+kgen validate artifacts ./generated/
+
+# Check for drift
+echo "🔍 Checking for semantic drift..."
+kgen artifact drift ./generated/ --baseline ./baseline/ --exit-code
+
+# Generate attestation report
+echo "🔐 Creating attestation report..."
+kgen artifact explain ./generated/*.ts --format json > attestation-report.json
+
+# Cache artifacts
+echo "💾 Caching artifacts..."
+kgen cache stats
+
+echo "✅ KGEN generation completed successfully!"
+```
+
+## Automation
+
+### Watch Mode
+
+```bash
+# Watch for changes and regenerate
+kgen artifact generate --watch \
+  --graph ./models/api.ttl \
+  --template api-service \
+  --output ./src/
+
+# Watch multiple files
+kgen artifact generate --watch \
+  --config ./watch-config.yaml
+```
+
+### Hooks and Triggers
+
+```bash
+# Set up Git hooks
+kgen config set hooks.pre-commit "kgen validate artifacts ./src/"
+kgen config set hooks.post-merge "kgen artifact generate --batch ./config.yaml"
+
+# File system triggers
+kgen config set triggers.file-change "./models/*.ttl" "kgen artifact generate --auto"
+```
+
+### API Server Mode
+
+```bash
+# Start KGEN API server
+kgen serve --port 3000 --enable-ui
+
+# Server with authentication
+kgen serve --port 3000 --auth-key $API_KEY
+
+# Development server with hot reload
+kgen serve --dev --watch ./templates/
 ```
 
 ---
 
 For more information:
 - [Core API Documentation](./core-api.md)
-- [Template System Reference](./templates-api.md)
-- [Port Interfaces Documentation](./ports-api.md)
+- [Template Engine Documentation](./template-engine-api.md)
+- [Port System Documentation](./ports-api.md)
+- [Performance Guide](./performance-guide.md)
 - [Migration Guide](./migration-guide.md)

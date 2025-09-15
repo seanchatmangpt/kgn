@@ -6,5 +6,21 @@
     "duration": 41.24724999999998,
     "timestamp": 1757885616406,
     "metadata": {}
+  },
+  {
+    "id": "cmd-hive-mind-1757888439019",
+    "type": "hive-mind",
+    "success": true,
+    "duration": 36.69437500000001,
+    "timestamp": 1757888439056,
+    "metadata": {}
+  },
+  {
+    "id": "cmd-automation-1757899560616",
+    "type": "automation",
+    "success": true,
+    "duration": 1003.6665,
+    "timestamp": 1757899561619,
+    "metadata": {}
   }
 ]

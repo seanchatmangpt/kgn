@@ -1,0 +1,516 @@
+name: Automated Package Publishing
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.changeset/**'
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: 'Release type (patch/minor/major)'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+      force_publish:
+        description: 'Force publish all packages'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  NODE_VERSION: '18'
+  PNPM_VERSION: '8.15.1'
+
+jobs:
+  # === VERSION DETECTION & PREPARATION ===
+  detect-changes:
+    name: 🔍 Detect Version Changes
+    runs-on: ubuntu-latest
+    outputs:
+      has-changeset: ${{ steps.changeset.outputs.has-changeset }}
+      packages-to-publish: ${{ steps.packages.outputs.packages }}
+      release-needed: ${{ steps.release.outputs.needed }}
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: 📦 Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: 📥 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 🔄 Check for changeset files
+        id: changeset
+        run: |
+          if [ -d ".changeset" ] && [ "$(ls -A .changeset/*.md 2>/dev/null | grep -v README | wc -l)" -gt 0 ]; then
+            echo "has-changeset=true" >> $GITHUB_OUTPUT
+            echo "✅ Changeset files found"
+          else
+            echo "has-changeset=false" >> $GITHUB_OUTPUT
+            echo "ℹ️ No changeset files found"
+          fi
+
+      - name: 📋 Detect packages needing publication
+        id: packages
+        run: |
+          # Check for version changes in package.json files
+          CHANGED_PACKAGES=()
+
+          if [ "${{ github.event.inputs.force_publish }}" = "true" ]; then
+            # Force publish all packages
+            CHANGED_PACKAGES=("kgen-core" "kgen-cli" "kgen-rules" "kgen-templates" "test-utils")
+            echo "🚀 Force publish mode - all packages marked for release"
+          else
+            # Detect changed packages
+            CHANGED_FILES=$(git diff --name-only HEAD~1..HEAD)
+
+            for file in $CHANGED_FILES; do
+              case "$file" in
+                packages/kgen-core/*)
+                  CHANGED_PACKAGES+=("kgen-core")
+                  ;;
+                packages/kgen-cli/*)
+                  CHANGED_PACKAGES+=("kgen-cli")
+                  ;;
+                packages/kgen-rules/*)
+                  CHANGED_PACKAGES+=("kgen-rules")
+                  ;;
+                packages/kgen-templates/*)
+                  CHANGED_PACKAGES+=("kgen-templates")
+                  ;;
+                packages/test-utils/*)
+                  CHANGED_PACKAGES+=("test-utils")
+                  ;;
+              esac
+            done
+          fi
+
+          # Remove duplicates
+          UNIQUE_PACKAGES=$(printf '%s\n' "${CHANGED_PACKAGES[@]}" | sort -u)
+
+          if [ -z "$UNIQUE_PACKAGES" ]; then
+            echo "packages=[]" >> $GITHUB_OUTPUT
+            echo "ℹ️ No packages require publishing"
+          else
+            PACKAGE_JSON=$(echo "$UNIQUE_PACKAGES" | tr ' ' '\n' | jq -R . | jq -s .)
+            echo "packages=$PACKAGE_JSON" >> $GITHUB_OUTPUT
+            echo "📦 Packages to publish: $UNIQUE_PACKAGES"
+          fi
+
+      - name: 🎯 Determine release necessity
+        id: release
+        run: |
+          if [ "${{ steps.changeset.outputs.has-changeset }}" = "true" ] ||
+             [ "${{ github.event.inputs.force_publish }}" = "true" ] ||
+             [ "${{ steps.packages.outputs.packages }}" != "[]" ]; then
+            echo "needed=true" >> $GITHUB_OUTPUT
+            echo "✅ Release is needed"
+          else
+            echo "needed=false" >> $GITHUB_OUTPUT
+            echo "ℹ️ No release needed"
+          fi
+
+  # === PRE-PUBLISH VALIDATION ===
+  pre-publish-validation:
+    name: 🔒 Pre-Publish Validation
+    runs-on: ubuntu-latest
+    needs: detect-changes
+    if: needs.detect-changes.outputs.release-needed == 'true'
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: 📦 Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: 📥 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 🏗️ Build all packages
+        run: |
+          echo "🏗️ Building all packages for publication..."
+          pnpm build
+
+      - name: 🧪 Run comprehensive tests
+        run: |
+          echo "🧪 Running full test suite before publication..."
+
+          # Unit tests
+          if pnpm test; then
+            echo "✅ Unit tests passed"
+          else
+            echo "❌ Unit tests failed - blocking publication"
+            exit 1
+          fi
+
+          # BDD tests
+          if pnpm test:cucumber || pnpm test:bdd; then
+            echo "✅ BDD tests passed"
+          else
+            echo "❌ BDD tests failed - blocking publication"
+            exit 1
+          fi
+
+          # Integration tests
+          if pnpm test:integration; then
+            echo "✅ Integration tests passed"
+          else
+            echo "⚠️ Integration tests failed or not configured"
+          fi
+
+      - name: 🔍 Package integrity verification
+        run: |
+          echo "🔍 Verifying package integrity..."
+
+          for package_dir in packages/*/; do
+            package_name=$(basename "$package_dir")
+            echo "Verifying @kgen/$package_name..."
+
+            cd "$package_dir"
+
+            # Validate package.json
+            if ! jq empty package.json; then
+              echo "❌ Invalid package.json in $package_name"
+              exit 1
+            fi
+
+            # Check required fields
+            if [ "$(jq -r '.name' package.json)" = "@kgen/$package_name" ]; then
+              echo "✅ Package name correct"
+            else
+              echo "❌ Package name mismatch in $package_name"
+              exit 1
+            fi
+
+            # Verify main entry point
+            main_file=$(jq -r '.main // "src/index.js"' package.json)
+            if [ -f "$main_file" ]; then
+              echo "✅ Main entry point exists: $main_file"
+            else
+              echo "❌ Main entry point missing: $main_file"
+              exit 1
+            fi
+
+            # Check exports field
+            if jq -e '.exports' package.json > /dev/null; then
+              echo "✅ Exports field defined"
+            else
+              echo "⚠️ No exports field defined"
+            fi
+
+            cd ../..
+          done
+
+          echo "✅ All packages passed integrity verification"
+
+      - name: 🛡️ Security audit
+        run: |
+          echo "🛡️ Running security audit before publication..."
+          pnpm audit --audit-level high || echo "⚠️ Security issues detected - review before publication"
+
+      - name: 📄 License compliance check
+        run: |
+          echo "📄 Checking license compliance..."
+
+          # Verify all packages have MIT license
+          for package_dir in packages/*/; do
+            license=$(jq -r '.license' "$package_dir/package.json")
+            if [ "$license" = "MIT" ]; then
+              echo "✅ $(basename "$package_dir") has MIT license"
+            else
+              echo "⚠️ $(basename "$package_dir") has $license license"
+            fi
+          done
+
+  # === VERSION MANAGEMENT ===
+  version-management:
+    name: 📝 Version Management
+    runs-on: ubuntu-latest
+    needs: [detect-changes, pre-publish-validation]
+    if: needs.detect-changes.outputs.release-needed == 'true'
+    outputs:
+      version-updated: ${{ steps.version.outputs.updated }}
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: 📦 Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: 📥 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 🔄 Apply changeset versions
+        id: version
+        if: needs.detect-changes.outputs.has-changeset == 'true'
+        run: |
+          echo "🔄 Applying changeset versions..."
+
+          # Apply changesets
+          pnpm changeset version
+
+          # Check if versions were updated
+          if git diff --exit-code; then
+            echo "updated=false" >> $GITHUB_OUTPUT
+            echo "ℹ️ No version changes applied"
+          else
+            echo "updated=true" >> $GITHUB_OUTPUT
+            echo "✅ Versions updated by changeset"
+
+            # Commit version changes
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add .
+            git commit -m "Version packages" -m "🤖 Generated with [Claude Code](https://claude.ai/code)" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+            git push
+          fi
+
+      - name: 📊 Manual version bump
+        if: github.event.inputs.release_type && needs.detect-changes.outputs.has-changeset == 'false'
+        run: |
+          echo "📊 Applying manual version bump: ${{ github.event.inputs.release_type }}"
+
+          # Bump versions for changed packages
+          packages='${{ needs.detect-changes.outputs.packages-to-publish }}'
+
+          for package in $(echo "$packages" | jq -r '.[]'); do
+            echo "Bumping version for @kgen/$package..."
+            cd "packages/$package"
+
+            # Get current version
+            current_version=$(jq -r '.version' package.json)
+            echo "Current version: $current_version"
+
+            # Use npm version to bump
+            npm version ${{ github.event.inputs.release_type }} --no-git-tag-version
+
+            new_version=$(jq -r '.version' package.json)
+            echo "New version: $new_version"
+
+            cd ../..
+          done
+
+          # Commit version changes
+          if ! git diff --exit-code; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add .
+            git commit -m "Bump package versions (${{ github.event.inputs.release_type }})" -m "🤖 Generated with [Claude Code](https://claude.ai/code)" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+            git push
+          fi
+
+  # === PACKAGE PUBLICATION ===
+  publish-packages:
+    name: 🚀 Publish Packages
+    runs-on: ubuntu-latest
+    needs: [detect-changes, pre-publish-validation, version-management]
+    if: needs.detect-changes.outputs.release-needed == 'true'
+    strategy:
+      matrix:
+        package: ${{ fromJson(needs.detect-changes.outputs.packages-to-publish) }}
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: master  # Ensure we have the latest version updates
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: 📦 Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: 📥 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 🏗️ Build package
+        run: |
+          echo "🏗️ Building @kgen/${{ matrix.package }}..."
+          cd packages/${{ matrix.package }}
+          pnpm build
+
+      - name: 🔍 Pre-publish verification
+        run: |
+          echo "🔍 Final verification for @kgen/${{ matrix.package }}..."
+          cd packages/${{ matrix.package }}
+
+          # Check if package can be packed
+          if pnpm pack --dry-run; then
+            echo "✅ Package can be packed successfully"
+          else
+            echo "❌ Package packing failed"
+            exit 1
+          fi
+
+          # Verify package content
+          echo "📦 Package contents:"
+          pnpm pack --dry-run | head -20
+
+      - name: 🚀 Publish to npm
+        run: |
+          echo "🚀 Publishing @kgen/${{ matrix.package }} to npm..."
+          cd packages/${{ matrix.package }}
+
+          # Get package version for logging
+          version=$(jq -r '.version' package.json)
+          echo "Publishing @kgen/${{ matrix.package }}@$version"
+
+          # Publish package
+          pnpm publish --access public --no-git-checks
+
+          echo "✅ Successfully published @kgen/${{ matrix.package }}@$version"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: 📋 Post-publish verification
+        run: |
+          echo "📋 Verifying publication of @kgen/${{ matrix.package }}..."
+          cd packages/${{ matrix.package }}
+
+          package_name=$(jq -r '.name' package.json)
+          version=$(jq -r '.version' package.json)
+
+          # Wait a moment for npm registry to update
+          sleep 10
+
+          # Verify package is available
+          if npm view "$package_name@$version" version; then
+            echo "✅ Package successfully published and available on npm"
+          else
+            echo "⚠️ Package may not be immediately available on npm registry"
+          fi
+
+  # === POST-PUBLISH ACTIONS ===
+  post-publish:
+    name: 📊 Post-Publish Actions
+    runs-on: ubuntu-latest
+    needs: [detect-changes, publish-packages]
+    if: always() && needs.detect-changes.outputs.release-needed == 'true'
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🏷️ Create release tags
+        run: |
+          echo "🏷️ Creating release tags..."
+
+          # Configure git
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          # Create tags for published packages
+          packages='${{ needs.detect-changes.outputs.packages-to-publish }}'
+
+          for package in $(echo "$packages" | jq -r '.[]'); do
+            cd "packages/$package"
+            version=$(jq -r '.version' package.json)
+            tag_name="@kgen/$package@$version"
+
+            echo "Creating tag: $tag_name"
+            git tag -a "$tag_name" -m "Release @kgen/$package@$version" -m "🤖 Generated with [Claude Code](https://claude.ai/code)" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+
+            cd ../..
+          done
+
+          # Push all tags
+          git push --tags
+
+      - name: 📝 Generate release notes
+        run: |
+          echo "📝 Generating release notes..."
+
+          cat > release-notes.md << EOF
+          # 🚀 KGEN Package Release
+
+          ## Published Packages
+          $(echo '${{ needs.detect-changes.outputs.packages-to-publish }}' | jq -r '.[] | "- @kgen/" + .')
+
+          ## Release Details
+          - **Trigger**: ${{ github.event_name }}
+          - **Branch**: ${{ github.ref_name }}
+          - **Commit**: ${{ github.sha }}
+          - **Timestamp**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
+
+          ## Publication Status
+          - **Pre-publish Validation**: ${{ needs.pre-publish-validation.result }}
+          - **Version Management**: ${{ needs.version-management.result }}
+          - **Package Publication**: ${{ needs.publish-packages.result }}
+
+          ## Package Information
+          $(cd packages && for dir in \$(echo '${{ needs.detect-changes.outputs.packages-to-publish }}' | jq -r '.[]'); do
+            if [ -d "\$dir" ]; then
+              version=\$(jq -r '.version' "\$dir/package.json")
+              echo "### @kgen/\$dir@\$version"
+              echo "- **Registry**: https://www.npmjs.com/package/@kgen/\$dir"
+              echo "- **Install**: \`npm install @kgen/\$dir@\$version\`"
+              echo ""
+            fi
+          done)
+
+          ---
+
+          *Automated release by KGEN Publishing Pipeline*
+          EOF
+
+          echo "📝 Release notes:"
+          cat release-notes.md
+
+      - name: 📤 Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: release-notes.md
+          retention-days: 90
+
+      - name: 🎉 Publish success notification
+        if: needs.publish-packages.result == 'success'
+        run: |
+          echo "🎉 KGEN package publication completed successfully!"
+          echo "✅ All packages published to npm registry"
+          echo "🔗 Packages available at: https://www.npmjs.com/org/kgen"
+
+      - name: ❌ Publish failure notification
+        if: needs.publish-packages.result == 'failure'
+        run: |
+          echo "❌ KGEN package publication failed!"
+          echo "🔍 Check the publish-packages job for details"
+          echo "🛠️ Manual intervention may be required"
+          exit 1

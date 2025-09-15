@@ -59,19 +59,43 @@ export class RDFStoreAdapter {
   }
 
   async query(sparql) {
-    // Simple SPARQL query implementation
-    // For more complex queries, integrate with a proper SPARQL engine
+    // Enhanced SPARQL query implementation
     const results = [];
     const quads = this.store.getQuads();
 
-    // Basic SELECT * implementation
+    // Parse basic SPARQL patterns
     if (sparql.includes('SELECT')) {
-      for (const quad of quads) {
-        results.push({
-          subject: quad.subject,
-          predicate: quad.predicate,
-          object: quad.object
-        });
+      // Extract variables from SELECT clause
+      const selectMatch = sparql.match(/SELECT\s+(.*?)\s+WHERE/i);
+      const variables = selectMatch ? selectMatch[1].split(/\s+/).filter(v => v.startsWith('?')) : ['?s', '?p', '?o'];
+
+      // Simple triple pattern matching
+      const whereMatch = sparql.match(/WHERE\s*\{(.*?)\}/is);
+      if (whereMatch) {
+        const patterns = whereMatch[1].trim().split('.').filter(p => p.trim());
+
+        for (const quad of quads) {
+          const binding = {};
+
+          // Basic subject-predicate-object binding
+          if (variables.includes('?s')) binding['s'] = quad.subject;
+          if (variables.includes('?p')) binding['p'] = quad.predicate;
+          if (variables.includes('?o')) binding['o'] = quad.object;
+          if (variables.includes('?subject')) binding['subject'] = quad.subject;
+          if (variables.includes('?predicate')) binding['predicate'] = quad.predicate;
+          if (variables.includes('?object')) binding['object'] = quad.object;
+
+          results.push(binding);
+        }
+      } else {
+        // Fallback: return all triples
+        for (const quad of quads) {
+          results.push({
+            subject: quad.subject,
+            predicate: quad.predicate,
+            object: quad.object
+          });
+        }
       }
     }
 
@@ -115,6 +139,117 @@ export class RDFStoreAdapter {
   getStore() {
     return this.store;
   }
+
+  /**
+   * Load RDF graph from Turtle/N3 content
+   */
+  async loadFromTurtle(turtleContent) {
+    const { Parser } = await import('n3');
+    const parser = new Parser();
+
+    return new Promise((resolve, reject) => {
+      const quads = [];
+
+      parser.parse(turtleContent, (error, quad, prefixes) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+
+        if (quad) {
+          quads.push(quad);
+          this.store.addQuad(quad);
+        } else {
+          // Parsing complete
+          resolve({
+            quadCount: quads.length,
+            prefixes: prefixes || {}
+          });
+        }
+      });
+    });
+  }
+
+  /**
+   * Export RDF graph as Turtle
+   */
+  async exportAsTurtle() {
+    const { Writer } = await import('n3');
+    const writer = new Writer();
+
+    // Add all quads from store
+    const quads = this.store.getQuads();
+    for (const quad of quads) {
+      writer.addQuad(quad);
+    }
+
+    return new Promise((resolve) => {
+      writer.end((error, result) => {
+        if (error) {
+          resolve('# Export failed: ' + error.message);
+        } else {
+          resolve(result);
+        }
+      });
+    });
+  }
+
+  /**
+   * Get entities of a specific type
+   */
+  async getEntitiesByType(typeUri) {
+    const typeQuads = this.store.getQuads(
+      null,
+      DataFactory.namedNode('http://www.w3.org/1999/02/22-rdf-syntax-ns#type'),
+      DataFactory.namedNode(typeUri)
+    );
+
+    return typeQuads.map(quad => ({
+      uri: quad.subject.value,
+      type: quad.object.value
+    }));
+  }
+
+  /**
+   * Get all properties for a specific entity
+   */
+  async getEntityProperties(entityUri) {
+    const entityQuads = this.store.getQuads(DataFactory.namedNode(entityUri));
+    const properties = {};
+
+    for (const quad of entityQuads) {
+      const predicate = quad.predicate.value;
+      const object = quad.object.value;
+
+      if (!properties[predicate]) {
+        properties[predicate] = [];
+      }
+      properties[predicate].push(object);
+    }
+
+    return properties;
+  }
+
+  /**
+   * Basic SPARQL CONSTRUCT implementation
+   */
+  async construct(constructQuery) {
+    // Very basic CONSTRUCT implementation
+    // In production, use a proper SPARQL engine
+    const results = [];
+    const quads = this.store.getQuads();
+
+    // For now, just return all quads as a basic implementation
+    for (const quad of quads) {
+      results.push({
+        subject: quad.subject.value,
+        predicate: quad.predicate.value,
+        object: quad.object.value
+      });
+    }
+
+    return results;
+  }
 }
 
 /**
@@ -149,6 +284,19 @@ export class TemplateEngineAdapter {
   }
 
   async render(templateName, context = {}) {
+    // Check if templateName is actually a file path
+    if (templateName.includes('/') || templateName.includes('\\')) {
+      // It's a path, load the template from file
+      await this.loadTemplate(templateName);
+      const name = templateName.split('/').pop().split('\\').pop();
+      const template = this.templates.get(name);
+      if (!template) {
+        throw new Error(`Template not found after loading: ${templateName}`);
+      }
+      return this.renderString(template, context);
+    }
+
+    // It's a template name, look for it in the cache
     const template = this.templates.get(templateName);
     if (!template) {
       throw new Error(`Template not found: ${templateName}`);
@@ -157,11 +305,45 @@ export class TemplateEngineAdapter {
   }
 
   async renderString(templateString, context = {}) {
-    // Simple variable substitution
-    return templateString.replace(/\{\{\s*(\w+(?:\.\w+)*)\s*\}\}/g, (match, key) => {
+    // Enhanced template rendering with support for RDF context
+    let result = templateString;
+
+    // Process RDF-specific template functions
+    if (context.entities && Array.isArray(context.entities)) {
+      // Replace entity iteration patterns
+      result = result.replace(/\{\%\s*for\s+(\w+)\s+in\s+entities\s*\%\}(.*?)\{\%\s*endfor\s*\%\}/gs, (match, varName, innerTemplate) => {
+        return context.entities.map(entity => {
+          return innerTemplate.replace(new RegExp(`\\{\\{\\s*${varName}\\.(\\w+)\\s*\\}\\}`, 'g'), (m, prop) => {
+            if (prop === 'uri') return entity.uri;
+            if (prop === 'properties') return JSON.stringify(entity.properties);
+            return entity.properties[prop] ? entity.properties[prop][0] : '';
+          });
+        }).join('');
+      });
+    }
+
+    // Process utility function calls
+    if (context.utils) {
+      // Replace utils.entitiesByType('typeUri') calls
+      result = result.replace(/\{\{\s*utils\.entitiesByType\(['"]([^'"]+)['"]\)\s*\}\}/g, (match, typeUri) => {
+        const entities = context.utils.entitiesByType(typeUri);
+        return JSON.stringify(entities);
+      });
+
+      // Replace utils.getProperty('entityUri', 'propertyUri') calls
+      result = result.replace(/\{\{\s*utils\.getProperty\(['"]([^'"]+)['"],\s*['"]([^'"]+)['"]\)\s*\}\}/g, (match, entityUri, propertyUri) => {
+        const value = context.utils.getProperty(entityUri, propertyUri);
+        return value || '';
+      });
+    }
+
+    // Standard variable substitution
+    result = result.replace(/\{\{\s*(\w+(?:\.\w+)*)\s*\}\}/g, (match, key) => {
       const value = this.getNestedProperty(context, key);
       return value !== undefined ? String(value) : match;
     });
+
+    return result;
   }
 
   addFilter(name, filterFn) {
@@ -171,8 +353,15 @@ export class TemplateEngineAdapter {
   async loadTemplate(path) {
     const fs = new FileSystemAdapter();
     const content = await fs.readFile(path, 'utf8');
-    const name = path.split('/').pop().replace(/\.[^.]+$/, '');
-    this.templates.set(name, content);
+
+    // Store template by both full filename and name without extension
+    const fullName = path.split('/').pop().split('\\').pop();
+    const nameWithoutExt = fullName.replace(/\.[^.]+$/, '');
+
+    this.templates.set(fullName, content);
+    this.templates.set(nameWithoutExt, content);
+    this.templates.set(path, content); // Also store by full path
+
     return content;
   }
 
