@@ -1,0 +1,15 @@
+Entity,Date,Account,Description,Amount,Currency,IsIntercompany
+GW-Parent,2025-10-10,OperatingExpenses,Corp HQ Rent,-58000,USD,false
+GW-US,2025-10-05,SalesRevenue,US Customer Sale #1,400000,USD,false
+GW-US,2025-10-20,CostOfGoodsSold,US COGS for Sale #1,-120000,USD,false
+GW-US,2025-11-10,SalesRevenue,Sale to GW-EU,100000,USD,true
+GW-US,2025-11-10,CostOfGoodsSold,COGS for GW-EU Sale,-56000,USD,false
+GW-US,2025-12-01,OperatingExpenses,US Office Salaries,-80000,USD,false
+GW-US,2025-12-15,TaxExpense,Q4 US Taxes,-30000,USD,false
+GW-US,2025-12-15,InterestExpense,US Loan Interest,-15000,USD,false
+GW-EU,2025-10-15,SalesRevenue,EU Customer Sale #1,200000,EUR,false
+GW-EU,2025-10-25,CostOfGoodsSold,EU COGS for Sale #1,-100000,EUR,false
+GW-EU,2025-11-12,IntercompanyCOGS,Purchase from GW-US,-90909.09,EUR,true
+GW-EU,2025-12-05,OperatingExpenses,EU Office Rent,-80000,EUR,false
+GW-EU,2025-12-20,Depreciation,Equipment Depreciation,-27272.73,EUR,false
+GW-EU,2025-12-20,Amortization,Intangible Amortization,-16363.64,EUR,false

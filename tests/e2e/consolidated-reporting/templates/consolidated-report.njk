@@ -1,0 +1,48 @@
+# Consolidated Financial Report - Global Widgets Inc.
+
+**Period:** Q4 2025
+
+---
+
+## Consolidated Income Statement (USD)
+
+| Metric | Amount |
+| :--- | ---: |
+| Gross Revenue | ${{ (queries.financials[0].grossRevenue / 100).toFixed(2) if queries.financials else '0.00' }} |
+| Less: Intercompany Revenue | ${{ (queries.financials[0].intercoRevenueElimination / 100).toFixed(2) if queries.financials else '0.00' }} |
+| **Consolidated Revenue** | **${{ (queries.financials[0].consolidatedRevenue / 100).toFixed(2) if queries.financials else '0.00' }}** |
+| | |
+| Gross COGS | ${{ (queries.financials[0].totalCogs / 100).toFixed(2) if queries.financials else '0.00' }} |
+| Plus: Intercompany COGS | ${{ (queries.financials[0].intercoCogsElimination / 100).toFixed(2) if queries.financials else '0.00' }} |
+| **Consolidated COGS** | **${{ (queries.financials[0].consolidatedCogs / 100).toFixed(2) if queries.financials else '0.00' }}** |
+| | |
+| **Consolidated Gross Profit** | **${{ (queries.financials[0].grossProfit / 100).toFixed(2) if queries.financials else '0.00' }}** |
+| Total Operating Expenses | ${{ (queries.financials[0].consolidatedOpex / 100).toFixed(2) if queries.financials else '0.00' }} |
+| **Consolidated Net Income** | **${{ (queries.financials[0].netIncome / 100).toFixed(2) if queries.financials else '0.00' }}** |
+
+---
+
+## Key Performance Indicators
+
+| Metric | Value |
+| :--- | ---: |
+| Interest Expense | ${{ (queries.financials[0].interest / 100).toFixed(2) if queries.financials else '0.00' }} |
+| Tax Expense | ${{ (queries.financials[0].tax / 100).toFixed(2) if queries.financials else '0.00' }} |
+| Depreciation | ${{ (queries.financials[0].depreciation / 100).toFixed(2) if queries.financials else '0.00' }} |
+| Amortization | ${{ (queries.financials[0].amortization / 100).toFixed(2) if queries.financials else '0.00' }} |
+| **Consolidated EBITDA** | **${{ (queries.financials[0].ebitda / 100).toFixed(2) if queries.financials else '0.00' }}** |
+| **Debt Covenant Check (EBITDA >= $200,000)** | **{% if queries.financials and queries.financials[0].covenantCheck %}PASS{% else %}FAIL{% endif %}** |
+
+---
+
+## Multi-Currency Consolidation Notes
+
+- **EUR to USD Exchange Rate:** 1.10 (Board-approved average rate)
+- **Intercompany Eliminations Applied:** Yes
+- **Entities Consolidated:** GW-Parent, GW-US, GW-EU
+
+---
+
+*This report was generated autonomically by KGEN and is cryptographically verified.*
+*Build ID: {{ context.provenance.buildId if context and context.provenance else 'N/A' }}*
+*Generated: {{ timestamp if timestamp else 'N/A' }}*
