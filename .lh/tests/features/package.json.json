@@ -1,0 +1,18 @@
+{
+    "sourceFile": "tests/features/package.json",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1757962593388,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1757962593388,
+            "name": "Commit-0",
+            "content": "{\n  \"name\": \"@kgen/feature-tests\",\n  \"version\": \"1.0.0\",\n  \"description\": \"BDD Feature Tests for KGEN using vitest-cucumber\",\n  \"type\": \"module\",\n  \"private\": true,\n  \"scripts\": {\n    \"test\": \"vitest run --config=vitest-cucumber.config.js\",\n    \"test:watch\": \"vitest --config=vitest-cucumber.config.js\",\n    \"test:ui\": \"vitest --ui --config=vitest-cucumber.config.js\",\n    \"test:coverage\": \"vitest run --coverage --config=vitest-cucumber.config.js\",\n    \"test:ci\": \"vitest run --reporter=junit --outputFile=./test-results/junit.xml --config=vitest-cucumber.config.js\",\n    \"test:core\": \"vitest run --config=vitest-cucumber.config.js tests/features/core\",\n    \"test:cli\": \"vitest run --config=vitest-cucumber.config.js tests/features/cli\", \n    \"test:templates\": \"vitest run --config=vitest-cucumber.config.js tests/features/templates\",\n    \"test:rules\": \"vitest run --config=vitest-cucumber.config.js tests/features/rules\",\n    \"test:integration\": \"vitest run --config=vitest-cucumber.config.js tests/features/integration\",\n    \"test:deterministic\": \"vitest run --grep='@deterministic' --config=vitest-cucumber.config.js\",\n    \"test:performance\": \"vitest run --grep='@performance' --config=vitest-cucumber.config.js\",\n    \"test:compliance\": \"vitest run --grep='@compliance' --config=vitest-cucumber.config.js\",\n    \"validate:features\": \"node scripts/validate-feature-files.js\",\n    \"lint\": \"echo 'No lint targets configured for feature tests'\",\n    \"lint:fix\": \"echo 'No lint targets configured for feature tests'\"\n  },\n  \"dependencies\": {\n    \"@amiceli/vitest-cucumber\": \"^4.1.1\"\n  },\n  \"devDependencies\": {\n    \"vitest\": \"^1.0.0\",\n    \"@vitest/ui\": \"^2.1.9\",\n    \"@vitest/coverage-v8\": \"^1.0.0\",\n    \"eslint\": \"^8.0.0\"\n  },\n  \"keywords\": [\n    \"bdd\",\n    \"gherkin\", \n    \"cucumber\",\n    \"vitest\",\n    \"testing\",\n    \"kgen\",\n    \"feature-tests\"\n  ]\n}"
+        }
+    ]
+}

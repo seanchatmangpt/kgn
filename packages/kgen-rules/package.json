@@ -27,17 +27,17 @@
     "validate-rules": "node scripts/validate-rules.js"
   },
   "dependencies": {
-    "n3": "^1.17.0",
     "@kgen/core": "workspace:*",
     "@kgen/test-utils": "workspace:*",
     "jsonld": "^8.3.2",
+    "n3": "^1.17.0",
     "rdflib": "^2.2.34"
   },
   "devDependencies": {
-    "vitest": "^1.2.0",
-    "eslint": "^8.56.0",
     "@amiceli/vitest-cucumber": "^4.1.1",
-    "nodemon": "^3.0.1"
+    "eslint": "^8.56.0",
+    "nodemon": "^3.0.1",
+    "vitest": "^2.1.9"
   },
   "keywords": [
     "kgen",

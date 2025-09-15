@@ -27,7 +27,7 @@
   "author": "DfLLSS Project",
   "license": "MIT",
   "dependencies": {
-    "vitest": "^1.2.0"
+    "vitest": "^2.1.9"
   },
   "engines": {
     "node": ">=18.0.0"

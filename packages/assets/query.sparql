@@ -1,0 +1,14 @@
+PREFIX ex: <https://kgen.dev/example#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?entity ?revenue ?expenses ?profit
+WHERE {
+    ?record a ex:FinancialRecord ;
+            ex:belongsTo ?org ;
+            ex:hasRevenue ?revenue ;
+            ex:hasExpenses ?expenses ;
+            ex:hasProfit ?profit .
+
+    ?org rdfs:label ?entity .
+}
+ORDER BY DESC(?revenue)

@@ -11,7 +11,7 @@
     "test:coverage": "vitest run --coverage --config=vitest-cucumber.config.js",
     "test:ci": "vitest run --reporter=junit --outputFile=./test-results/junit.xml --config=vitest-cucumber.config.js",
     "test:core": "vitest run --config=vitest-cucumber.config.js tests/features/core",
-    "test:cli": "vitest run --config=vitest-cucumber.config.js tests/features/cli", 
+    "test:cli": "vitest run --config=vitest-cucumber.config.js tests/features/cli",
     "test:templates": "vitest run --config=vitest-cucumber.config.js tests/features/templates",
     "test:rules": "vitest run --config=vitest-cucumber.config.js tests/features/rules",
     "test:integration": "vitest run --config=vitest-cucumber.config.js tests/features/integration",
@@ -26,14 +26,14 @@
     "@amiceli/vitest-cucumber": "^4.1.1"
   },
   "devDependencies": {
-    "vitest": "^1.0.0",
-    "@vitest/ui": "^1.0.0",
-    "@vitest/coverage-v8": "^1.0.0",
-    "eslint": "^8.0.0"
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "eslint": "^8.0.0",
+    "vitest": "^2.1.9"
   },
   "keywords": [
     "bdd",
-    "gherkin", 
+    "gherkin",
     "cucumber",
     "vitest",
     "testing",

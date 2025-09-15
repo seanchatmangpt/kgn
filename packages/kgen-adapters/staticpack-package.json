@@ -1,0 +1,15 @@
+{
+  "name": "staticpack-njk-rdf",
+  "type": "module",
+  "scripts": {
+    "start": "node src/demo.js"
+  },
+  "dependencies": {
+    "@comunica/query-sparql": "^3.2.0",
+    "@zazuko/env-node": "^3.0.0",
+    "gray-matter": "^4.0.3",
+    "n3": "^1.17.4",
+    "nunjucks": "^3.2.4",
+    "rdf-validate-shacl": "^2.6.7"
+  }
+}
