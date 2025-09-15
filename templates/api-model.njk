@@ -1,0 +1,68 @@
+/**
+ * Generated API Model from Knowledge Graph
+ * Generated at: {{ timestamp }}
+ */
+
+{% if entities %}
+{% for entity in entities %}
+class {{ entity.name }} {
+  constructor() {
+    {% if entity.properties %}
+    {% for prop in entity.properties %}
+    this.{{ prop }} = null;
+    {% endfor %}
+    {% endif %}
+  }
+
+  {% if entity.properties %}
+  {% for prop in entity.properties %}
+  get{{ prop | capitalize }}() {
+    return this.{{ prop }};
+  }
+
+  set{{ prop | capitalize }}(value) {
+    this.{{ prop }} = value;
+    return this;
+  }
+  {% endfor %}
+  {% endif %}
+
+  toJSON() {
+    return {
+      {% if entity.properties %}
+      {% for prop in entity.properties %}
+      {{ prop }}: this.{{ prop }}{{ "," if not loop.last }}
+      {% endfor %}
+      {% endif %}
+    };
+  }
+}
+
+{% endfor %}
+
+// Export all classes
+module.exports = {
+  {% for entity in entities %}
+  {{ entity.name }}{{ "," if not loop.last }}
+  {% endfor %}
+};
+{% else %}
+// Fallback model when no entities are available
+class DefaultModel {
+  constructor() {
+    this.id = null;
+    this.name = null;
+    this.timestamp = '{{ timestamp }}';
+  }
+
+  toJSON() {
+    return {
+      id: this.id,
+      name: this.name,
+      timestamp: this.timestamp
+    };
+  }
+}
+
+module.exports = { DefaultModel };
+{% endif %}

@@ -1,0 +1,30 @@
+{
+  "name": "ingest-ledger",
+  "version": "1.0.0",
+  "description": "Ingest CSV ledger data and convert to RDF",
+  "inputs": [
+    {
+      "name": "ledger_csv",
+      "type": "text/csv",
+      "description": "General ledger in CSV format"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ledger_rdf",
+      "type": "text/turtle",
+      "description": "RDF representation of ledger data"
+    }
+  ],
+  "mappers": [
+    {
+      "source": "ledger_csv",
+      "target": "ledger_rdf",
+      "mapper": "ledger-to-rdf.rq"
+    }
+  ],
+  "validation": {
+    "ontology": "ontologies/finance-canon.ttl",
+    "shapes": "shapes/accounting-principles.ttl"
+  }
+}

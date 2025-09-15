@@ -1,0 +1,8 @@
+Date,Account,Description,Debit,Credit
+2025-07-01,Sales Revenue,Widget Sales - July,0,15000
+2025-07-15,Cost of Goods Sold,COGS - July Production,5000,0
+2025-08-01,Sales Revenue,Widget Sales - August,0,18000
+2025-08-15,Cost of Goods Sold,COGS - August Production,6000,0
+2025-09-01,Sales Revenue,Widget Sales - September,0,17000
+2025-09-15,Cost of Goods Sold,COGS - September Production,4000,0
+2025-09-30,Operating Expenses,Office Rent Q3,7000,0

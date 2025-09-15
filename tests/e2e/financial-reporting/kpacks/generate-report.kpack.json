@@ -1,0 +1,37 @@
+{
+  "name": "generate-report",
+  "version": "1.0.0",
+  "description": "Generate quarterly financial report from RDF data",
+  "inputs": [
+    {
+      "name": "ledger_rdf",
+      "type": "text/turtle",
+      "description": "RDF representation of ledger data"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "board_report",
+      "type": "text/markdown",
+      "description": "Quarterly board report in Markdown"
+    }
+  ],
+  "queries": [
+    {
+      "name": "calculate_financials",
+      "query": "queries/calculate-financials.rq",
+      "output": "financials"
+    }
+  ],
+  "templates": [
+    {
+      "source": "templates/board-report.njk",
+      "target": "board_report",
+      "context": {
+        "financials": "{{ financials }}",
+        "timestamp": "{{ timestamp }}",
+        "buildId": "{{ buildId }}"
+      }
+    }
+  ]
+}

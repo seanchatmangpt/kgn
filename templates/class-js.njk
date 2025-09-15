@@ -1,0 +1,29 @@
+// Generated class from knowledge graph
+// Graph: {{ graphFile }}
+// Generated: {{ timestamp }}
+
+{% for entity in entities %}
+class {{ entity.name }} {
+  constructor() {
+    this.type = "{{ entity.type }}";
+    {% for property in entity.properties %}
+    this.{{ property.name }} = {{ property.default | default('null') }};
+    {% endfor %}
+  }
+
+  {% for method in entity.methods %}
+  {{ method.name }}() {
+    // TODO: Implement {{ method.name }}
+  }
+  {% endfor %}
+}
+
+module.exports.{{ entity.name }} = {{ entity.name }};
+{% endfor %}
+
+// Default export
+module.exports = {
+  {% for entity in entities %}
+  {{ entity.name }}{% if not loop.last %},{% endif %}
+  {% endfor %}
+};

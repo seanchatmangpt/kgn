@@ -10,7 +10,8 @@ import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve, dirname, join, basename } from 'path';
 import crypto from 'crypto';
 import { TemplateEngine } from '@kgen/templates';
-import { makeKgen } from '@kgen/core';
+import { createEngine } from '@kgen/core';
+import { createAdapterSuite } from '@kgen/adapters';
 
 import { success, error, output, getDeterministicTimestamp } from '../../utils/output.js';
 import { loadKgenConfig, validateTurtleFile, hashContent } from '../../utils/config.js';
@@ -206,39 +207,89 @@ export default defineCommand({
       let contentHash;
 
       if (templatePath && existsSync(templatePath)) {
-        // Create KGEN core engine with RDF integration
-        const kgen = makeKgen();
-
-        // Load RDF graph into the core engine
-        await kgen.loadGraph(args.graph);
-
-        // Add timestamp to context
-        context.timestamp = getDeterministicTimestamp();
-
-        // Use core engine for enhanced template rendering with RDF context
-        const renderResult = await kgen.generateArtifact(templatePath, context, {
-          graphPath: args.graph
-        });
-
         let deterministicContent;
-        if (renderResult && renderResult.content) {
-          deterministicContent = renderResult.content;
-        } else {
-          // Fallback to basic template engine if core engine fails
-          console.warn('Core engine failed, falling back to basic template engine...');
 
-          const fallbackEngine = new TemplateEngine({
-            templatesDir: dirname(templatePath),
-            deterministicMode: true
-          });
+        try {
+          // Create KGEN engine with ports & adapters
+          const adapters = createAdapterSuite();
 
-          const fallbackResult = await fallbackEngine.render(templatePath, context);
-
-          if (fallbackResult.success) {
-            deterministicContent = fallbackResult.content;
-          } else {
-            throw new Error(`Template rendering failed: ${fallbackResult.error || 'Core and fallback engines both failed'}`);
+          // Initialize CAS storage directory
+          try {
+            const { mkdirSync } = await import('fs');
+            mkdirSync('./cas-storage', { recursive: true });
+          } catch (dirError) {
+            console.warn('CAS directory creation warning:', dirError.message);
           }
+
+          // Map adapters to the port names expected by the engine
+          const ports = {
+            cas: adapters.cas,
+            git: adapters.git,
+            hash: adapters.hash,
+            sign: adapters.signing,
+            rdf: adapters.rdf,
+            canon: adapters.canon,
+            tpl: adapters.template,
+            registry: adapters.registry,
+            uri: adapters.uriResolver
+          };
+
+          const ctx = {
+            seed: process.env.KGEN_SEED || 'deterministic-seed-' + new Date().getTime(),
+            tz: process.env.TZ || 'UTC',
+            toolchain: process.env.KGEN_TOOLCHAIN || 'kgen-cli-v1'
+          };
+          const engine = createEngine(ports, ctx);
+
+          // Store content in CAS and create proper content URIs
+          const graphContent = readFileSync(args.graph, 'utf8') || '';
+          const graphBytes = Buffer.from(graphContent, 'utf8');
+
+          let graphHash;
+          try {
+            graphHash = ports.hash.b3hex(graphBytes);
+          } catch (hashError) {
+            console.warn('Hash creation failed, using fallback:', hashError.message);
+            graphHash = crypto.createHash('sha256').update(graphBytes).digest('hex');
+          }
+
+          // Store in CAS with error handling
+          try {
+            await ports.cas.put(graphBytes);
+          } catch (casError) {
+            console.warn('CAS storage failed:', casError.message);
+            // Continue without CAS storage
+          }
+
+          // Create a minimal frontmatter object for loadContract
+          const frontmatterObj = {
+            apiVersion: 'frontmatter/v1',
+            ontologies: {
+              'main': `blake3-256:${graphHash}`  // Correct format without //
+            },
+            shapes: {
+              'main': `blake3-256:${graphHash}`  // Use same file as shapes for now
+            },
+            queries: {}
+          };
+
+          // Load contract and build context - NO FALLBACKS
+          const resolved = engine.loadContract(frontmatterObj);
+
+          const renderContext = await engine.buildContext(resolved);
+
+          // Add timestamp to context
+          context.timestamp = getDeterministicTimestamp();
+
+          // Merge render context
+          Object.assign(context, renderContext.context);
+
+          // Use new engine's render method - NO FALLBACKS
+          deterministicContent = engine.render(`file://${templatePath}`, renderContext);
+        } catch (engineError) {
+          // NO FALLBACKS - Let it crash!
+          console.error('❌ Engine failed:', engineError.message);
+          throw engineError;
         }
 
         contentHash = crypto.createHash('sha256').update(deterministicContent).digest('hex');

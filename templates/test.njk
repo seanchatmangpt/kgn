@@ -1,0 +1,14 @@
+// Generated from {{ graph }}
+class Person {
+  constructor() {
+    this.created = "{{ timestamp }}";
+  }
+}
+
+class Employee extends Person {
+  constructor() {
+    super();
+  }
+}
+
+module.exports = { Person, Employee };

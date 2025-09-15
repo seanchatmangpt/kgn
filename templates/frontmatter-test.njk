@@ -1,0 +1,34 @@
+// Generated from frontmatter-driven knowledge graph
+// Frontmatter version: {{ meta.frontmatterVersion or "1.0" }}
+// Ontologies count: {{ (meta.inputs.ontologies or []) | length }}
+// Shapes count: {{ (meta.inputs.shapes or []) | length }}
+// Queries count: {{ (meta.inputs.queries or []) | length }}
+
+class FrontmatterTest {
+  constructor() {
+    this.timestamp = "{{ timestamp }}";
+    this.seed = "{{ meta.determinism.seed }}";
+    this.toolchain = "{{ meta.determinism.toolchain }}";
+  }
+
+  getMetadata() {
+    return {
+      ontologies: {{ meta.inputs.ontologies | json | safe }},
+      shapes: {{ meta.inputs.shapes | json | safe }},
+      queries: {{ meta.inputs.queries | json | safe }}
+    };
+  }
+
+  getFrontmatterData() {
+    return {
+      version: "{{ meta.frontmatterVersion }}",
+      timestamp: "{{ timestamp }}",
+      seed: "{{ meta.determinism.seed }}",
+      ontologiesCount: {{ (meta.inputs.ontologies or []) | length }},
+      shapesCount: {{ (meta.inputs.shapes or []) | length }},
+      queriesCount: {{ (meta.inputs.queries or []) | length }}
+    };
+  }
+}
+
+module.exports = FrontmatterTest;
