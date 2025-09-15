@@ -691,9 +691,11 @@ async function createCanonicalTar(packDir, manifest) {
  * Compute BLAKE3 hash using enhanced implementation
  */
 async function computeBlake3(filePath) {
-  const { blake3Hash } = await import('@kgen/core/crypto/blake3');
+  // Fallback to crypto.sha256 until blake3 is properly available
   const content = readFileSync(filePath);
-  return blake3Hash(content);
+  const hash = crypto.createHash('sha256');
+  hash.update(content);
+  return hash.digest('hex');
 }
 
 /**

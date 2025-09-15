@@ -1,0 +1,11 @@
+entity,counterparty,account,amount,currency,date,is_intercompany,transaction_id
+ParentCorp,External,Revenue,1000000,USD,2024-01-01,false,TXN001
+ParentCorp,SubsidiaryA,IntercompanyRevenue,500000,USD,2024-01-01,true,TXN002
+SubsidiaryA,ParentCorp,IntercompanyCost,500000,USD,2024-01-01,true,TXN003
+SubsidiaryA,External,Revenue,750000,EUR,2024-01-01,false,TXN004
+SubsidiaryA,SubsidiaryB,IntercompanyRevenue,200000,EUR,2024-01-01,true,TXN005
+SubsidiaryB,SubsidiaryA,IntercompanyCost,200000,EUR,2024-01-01,true,TXN006
+SubsidiaryB,External,Revenue,300000,GBP,2024-01-01,false,TXN007
+ParentCorp,External,CostOfSales,400000,USD,2024-01-01,false,TXN008
+SubsidiaryA,External,CostOfSales,300000,EUR,2024-01-01,false,TXN009
+SubsidiaryB,External,CostOfSales,150000,GBP,2024-01-01,false,TXN010

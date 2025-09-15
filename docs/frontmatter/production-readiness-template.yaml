@@ -1,0 +1,44 @@
+---
+version: '1.0'
+type: 'production-readiness-assessment'
+ontologies:
+  production: 'blake3-256:b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1'
+  deployment: 'blake3-256:f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7'
+  quality: 'blake3-256:0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3'
+shapes:
+  readiness-shape: 'blake3-256:6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9'
+  blocker-shape: 'blake3-256:2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5'
+  metric-shape: 'blake3-256:8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1'
+queries:
+  critical-blockers: 'blake3-256:4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7'
+  performance-metrics: 'blake3-256:0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3'
+  quality-gates: 'blake3-256:6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9'
+metadata:
+  title: 'Production Readiness Assessment'
+  description: 'Comprehensive evaluation of system readiness for production deployment with critical blocker analysis'
+  author: 'Production Validator Agent'
+  created: '{{ timestamp }}'
+  assessment_level: '{{ assessment.level }}'
+  risk_level: '{{ assessment.risk }}'
+  confidence: '{{ assessment.confidence }}'
+validation:
+  schema: 'production-readiness-v1'
+  required_fields:
+    - readiness_verdict
+    - critical_blockers
+    - system_metrics
+    - deployment_recommendations
+    - risk_assessment
+  constraints:
+    - name: 'verdict_consistency'
+      condition: 'readiness_verdict.ready == (critical_blockers.length == 0)'
+    - name: 'risk_alignment'
+      condition: 'risk_assessment.level matches readiness_verdict.ready'
+output:
+  format: 'markdown'
+  template: 'production-readiness-report.njk'
+  deterministic: true
+  attestation: true
+  include_metrics: true
+  include_recommendations: true
+---

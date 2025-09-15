@@ -56,6 +56,7 @@ export function makeKgen(config = {}) {
     validatePortInterface(finalPorts.logger, 'LoggerPort');
     validatePortInterface(finalPorts.clock, 'ClockPort');
     validatePortInterface(finalPorts.rng, 'RNGPort');
+    validatePortInterface(finalPorts.uri, 'UriResolverPort');
   } catch (error) {
     throw new Error(`Port validation failed: ${error.message}`);
   }
@@ -70,7 +71,8 @@ export function makeKgen(config = {}) {
     .value('logger', finalPorts.logger)
     .value('clock', finalPorts.clock)
     .value('rng', finalPorts.rng)
-    .value('httpClient', finalPorts.httpClient);
+    .value('httpClient', finalPorts.httpClient)
+    .value('uri', finalPorts.uri);
 
   // Register configuration values
   container

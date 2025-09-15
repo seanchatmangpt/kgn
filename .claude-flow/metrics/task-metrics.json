@@ -22,5 +22,29 @@
     "duration": 1003.6665,
     "timestamp": 1757899561619,
     "metadata": {}
+  },
+  {
+    "id": "cmd-hive-mind-1757913454980",
+    "type": "hive-mind",
+    "success": true,
+    "duration": 38.176582999999994,
+    "timestamp": 1757913455018,
+    "metadata": {}
+  },
+  {
+    "id": "cmd-hive-mind-1757913528412",
+    "type": "hive-mind",
+    "success": true,
+    "duration": 35.534041,
+    "timestamp": 1757913528447,
+    "metadata": {}
+  },
+  {
+    "id": "cmd-hive-mind-1757913588398",
+    "type": "hive-mind",
+    "success": true,
+    "duration": 36.046332999999976,
+    "timestamp": 1757913588434,
+    "metadata": {}
   }
 ]

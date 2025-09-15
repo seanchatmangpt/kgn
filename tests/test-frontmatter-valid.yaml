@@ -1,0 +1,15 @@
+ontologies:
+  main: "blake3-256://890d55e76cffb284124fb57136cb7ee027287b7228cfa3761b6f377ed78c9ba3"
+  schema: "blake3-256://da16216352c943cec12f6f50f0a98413164e5d74a12e2d62c66ff1cdae4f6e15"
+  vocabulary: "blake3-256://0fbcf184f2aed0be1f7627d730fbaa0a9031eb49dc6325b5631a996cd8f1803d"
+shapes:
+  validation: "blake3-256://1e867ac82b828da062dfa9b53a6ef484b85d24f3ee5c66f9babd13966da2d28f"
+  constraints: "blake3-256://6de99c8da1c25e2a1cd9c6cef5ae085d693c7ef28118d535ba4d29af437c9ba9"
+queries:
+  extract: "blake3-256://ce6ebcf39ada870a0b75905a05c307ca736e7eeea037b624c556ea9ee0caa581"
+  transform: "blake3-256://c782182ef4a4bc7f0b00f8070937672902bf217e630369ba17b2d57d0e46f251"
+  analyze: "blake3-256://59bf7b360cfe5476e77241a753c299bf4f62b1f91e4c885c446f879bac3b46f6"
+metadata:
+  title: "Test Frontmatter Document"
+  author: "KGEN Test Suite"
+  version: "1.0.0"

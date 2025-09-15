@@ -1,0 +1,7 @@
+ontologies:
+  "invalid-key-with-spaces": "blake3-256://890d55e76cffb284124fb57136cb7ee027287b7228cfa3761b6f377ed78c9ba3"
+  "123starts-with-number": "blake3-256://da16216352c943cec12f6f50f0a98413164e5d74a12e2d62c66ff1cdae4f6e15"
+shapes:
+  validation: "blake3-256://1e867ac82b828da062dfa9b53a6ef484b85d24f3ee5c66f9babd13966da2d28f"
+queries:
+  extract: "blake3-256://ce6ebcf39ada870a0b75905a05c307ca736e7eeea037b624c556ea9ee0caa581"

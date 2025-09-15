@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "artifact": {
+    "path": "/Users/sac/kgen/generated/test-template.txt.generated",
+    "hash": "8c915b28f7f5daddf199467f69342cdb11b70068542c724fe196687b73b30667",
+    "size": 1920
+  },
+  "generation": {
+    "timestamp": "2025-09-15T01:42:58.510Z",
+    "tool": "kgen-cli",
+    "version": "1.0.0",
+    "template": "/Users/sac/kgen/test-template.txt",
+    "graph": "/Users/sac/kgen/test-simple.ttl",
+    "graphHash": "65350dac08ed8eb55fa920b9fbecd48538730c862a4162334eec222465b5a162"
+  }
+}

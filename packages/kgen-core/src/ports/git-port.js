@@ -428,4 +428,69 @@ export class GitPort {
   }
 }
 
+// Add the required GitPort interface methods for the port contracts
+GitPort.prototype.head = async function() {
+  if (!this.initialized) {
+    await this.init()
+  }
+
+  try {
+    const currentCommit = await git.resolveRef({
+      fs: this.fs,
+      dir: this.options.workDir,
+      ref: 'HEAD'
+    })
+
+    return currentCommit
+  } catch (error) {
+    // If no commits exist, create initial commit first
+    try {
+      await this._createInitialCommit()
+      return await git.resolveRef({
+        fs: this.fs,
+        dir: this.options.workDir,
+        ref: 'HEAD'
+      })
+    } catch (createError) {
+      throw new Error(`Failed to get or create HEAD commit: ${error.message}; Create failed: ${createError.message}`)
+    }
+  }
+}
+
+GitPort.prototype.anchor = async function(noteBase64) {
+  if (!this.initialized) {
+    await this.init()
+  }
+
+  try {
+    // Get current HEAD commit, creating one if needed
+    const currentCommit = await this.head()
+
+    // Decode base64 note content
+    const noteContent = Buffer.from(noteBase64, 'base64').toString('utf8')
+
+    // Store receipt using our existing method
+    const receiptData = {
+      type: ReceiptType.CONTENT_STORED,
+      operation: 'anchor_note',
+      hash: currentCommit,
+      details: {
+        noteContent,
+        encodedNote: noteBase64
+      }
+    }
+
+    const result = await this.storeReceipt(receiptData)
+
+    return {
+      commit: currentCommit,
+      noteBase64: noteBase64,
+      receiptId: result.receiptId,
+      notesRef: result.notesRef
+    }
+  } catch (error) {
+    throw new Error(`Failed to anchor note: ${error.message}`)
+  }
+}
+
 export default GitPort

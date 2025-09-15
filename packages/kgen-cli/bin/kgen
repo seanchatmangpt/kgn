@@ -2,13 +2,15 @@
 
 /**
  * KGEN CLI Executable
- * 
+ *
  * Entry point for the KGEN command-line interface.
- * Provides deterministic artifact generation from knowledge graphs.
+ * Provides deterministic artifact generation from knowledge graphs using
+ * the new ports & adapters architecture.
  */
 
 import { runMain } from 'citty';
 import { main } from '../src/index.js';
+// Import removed - using the factory through CLI commands directly
 
 // Handle uncaught errors gracefully with JSON output
 process.on('uncaughtException', (error) => {

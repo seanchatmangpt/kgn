@@ -1,0 +1,1 @@
+KGEN Status: {{ graph.kgen.status }}

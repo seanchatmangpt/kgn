@@ -1,0 +1,37 @@
+---
+version: '1.0'
+type: 'commit-analysis-report'
+ontologies:
+  kgen: 'blake3-256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+  git: 'blake3-256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210'
+shapes:
+  commit-shape: 'blake3-256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789'
+  analysis-shape: 'blake3-256:9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba'
+queries:
+  recent-commits: 'blake3-256:1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef'
+  commit-changes: 'blake3-256:fedcba0987654321fedcba0987654321fedcba0987654321fedcba0987654321'
+metadata:
+  title: 'KGEN Commit Analysis Report'
+  description: 'Comprehensive analysis of recent repository commits focusing on architectural evolution and system improvements'
+  author: 'KGEN Hive Mind'
+  created: '{{ timestamp }}'
+  repository: '{{ repository.url }}'
+  branch: '{{ repository.branch }}'
+validation:
+  schema: 'commit-analysis-v1'
+  required_fields:
+    - commits
+    - analysis
+    - architectural_changes
+    - performance_impact
+  constraints:
+    - name: 'commit_count'
+      condition: 'commits.length >= 1 and commits.length <= 10'
+    - name: 'analysis_completeness'
+      condition: 'analysis.summary and analysis.patterns and analysis.recommendations'
+output:
+  format: 'markdown'
+  template: 'commit-analysis-report.njk'
+  deterministic: true
+  attestation: true
+---

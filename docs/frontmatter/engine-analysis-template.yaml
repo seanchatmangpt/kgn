@@ -1,0 +1,41 @@
+---
+version: '1.0'
+type: 'engine-analysis-report'
+ontologies:
+  kgen-core: 'blake3-256:5a7d2b8f9c4e1a6b3d8f2c5e9a1b4d7f0c3e6a9b2d5f8c1e4a7b0d3f6c9e2a5b'
+  architecture: 'blake3-256:3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c'
+shapes:
+  engine-shape: 'blake3-256:8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f'
+  port-shape: 'blake3-256:2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b'
+  di-shape: 'blake3-256:6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e'
+queries:
+  engine-ports: 'blake3-256:1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c'
+  di-dependencies: 'blake3-256:5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d'
+  critical-paths: 'blake3-256:9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a'
+metadata:
+  title: 'KGEN Engine Architecture Analysis'
+  description: 'Deep technical analysis of KGEN engine implementation, dependency injection patterns, and port configurations'
+  author: 'Code Analyzer Agent'
+  created: '{{ timestamp }}'
+  version: '{{ engine.version }}'
+  complexity_score: '{{ analysis.complexity }}'
+validation:
+  schema: 'engine-analysis-v1'
+  required_fields:
+    - architecture_assessment
+    - port_analysis
+    - dependency_graph
+    - performance_metrics
+    - recommendations
+  constraints:
+    - name: 'port_completeness'
+      condition: 'port_analysis.missing_ports.length == 0'
+    - name: 'di_validation'
+      condition: 'dependency_graph.cycles.length == 0'
+output:
+  format: 'markdown'
+  template: 'engine-analysis-report.njk'
+  deterministic: true
+  attestation: true
+  include_metrics: true
+---

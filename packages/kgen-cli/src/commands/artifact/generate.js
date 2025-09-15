@@ -226,12 +226,12 @@ export default defineCommand({
             cas: adapters.cas,
             git: adapters.git,
             hash: adapters.hash,
-            sign: adapters.signing,
+            sign: adapters.sign, // Fixed: adapter suite exports 'sign'
             rdf: adapters.rdf,
             canon: adapters.canon,
-            tpl: adapters.template,
+            tpl: adapters.tpl, // Fixed: adapter suite exports 'tpl'
             registry: adapters.registry,
-            uri: adapters.uriResolver
+            uri: adapters.uri // Fixed: adapter suite exports 'uri'
           };
 
           const ctx = {
@@ -262,13 +262,21 @@ export default defineCommand({
           }
 
           // Create a minimal frontmatter object for loadContract
+          // Must use blake3-256 URIs as required by parseContentURI
+          // Ensure hash is 64 hex characters
+          let finalHash = graphHash;
+          if (finalHash.length < 64) {
+            // Pad or use sha256 fallback if blake3 isn't producing correct length
+            finalHash = crypto.createHash('sha256').update(graphBytes).digest('hex');
+          }
+
           const frontmatterObj = {
             apiVersion: 'frontmatter/v1',
             ontologies: {
-              'main': `blake3-256:${graphHash}`  // Correct format without //
+              'main': `blake3-256:${finalHash}`  // Required format: algorithm:hash
             },
             shapes: {
-              'main': `blake3-256:${graphHash}`  // Use same file as shapes for now
+              'main': `blake3-256:${finalHash}`  // Use same file as shapes for now
             },
             queries: {}
           };

@@ -1,0 +1,33 @@
+# Generated People Report
+
+This report was generated from a knowledge graph with 9 triples.
+
+## People Found
+
+
+{% if entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type'] and entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type'].includes('http://example.org/Person') %}
+- **{{ entity.properties['http://example.org/name'][0] }}** (Age: {{ entity.properties['http://example.org/age'][0] }})
+{% endif %}
+
+{% if entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type'] and entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type'].includes('http://example.org/Person') %}
+- **{{ entity.properties['http://example.org/name'][0] }}** (Age: {{ entity.properties['http://example.org/age'][0] }})
+{% endif %}
+
+{% if entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type'] and entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type'].includes('http://example.org/Person') %}
+- **{{ entity.properties['http://example.org/name'][0] }}** (Age: {{ entity.properties['http://example.org/age'][0] }})
+{% endif %}
+
+{% if entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type'] and entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type'].includes('http://example.org/Person') %}
+- **{{ entity.properties['http://example.org/name'][0] }}** (Age: {{ entity.properties['http://example.org/age'][0] }})
+{% endif %}
+
+{% if entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type'] and entity.properties['http://www.w3.org/1999/02/22-rdf-syntax-ns#type'].includes('http://example.org/Person') %}
+- **{{ entity.properties['http://example.org/name'][0] }}** (Age: {{ entity.properties['http://example.org/age'][0] }})
+{% endif %}
+
+
+## Generation Metadata
+- Generated on: 2025-09-15T01:42:58.508Z
+- Generator: kgen-core
+- Toolchain: {{ generationMetadata.toolchain }}
+- Context Keys: {{ generationMetadata.contextKeys.join(', ') }}

@@ -133,7 +133,7 @@ export class KGENTestUtils {
     }
 
     // Find the kgen binary relative to test-utils package
-    const kgenBin = join(__dirname, '../../../kgen-cli/bin/kgen.js');
+    const kgenBin = join(__dirname, '../../../packages/kgen-cli/bin/kgen');
     const fullCommand = `node ${kgenBin} ${command}`;
 
     try {

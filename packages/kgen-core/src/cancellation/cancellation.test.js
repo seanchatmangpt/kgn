@@ -24,7 +24,7 @@ describe('Cancellation System', () => {
   afterEach(async () => {
     await cancellationManager.shutdown();
     try {
-      await fs.rmdir(testDir, { recursive: true });
+      await fs.rm(testDir, { recursive: true, force: true });
     } catch (error) {
       // Ignore cleanup errors
     }
@@ -313,7 +313,7 @@ describe('Chunked Writer', () => {
   afterEach(async () => {
     await chunkedWriter.shutdown();
     try {
-      await fs.rmdir(testDir, { recursive: true });
+      await fs.rm(testDir, { recursive: true, force: true });
     } catch (error) {
       // Ignore cleanup errors
     }

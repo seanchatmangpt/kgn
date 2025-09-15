@@ -1,0 +1,7 @@
+ontologies:
+  main: "not-a-valid-uri"
+  schema: "blake3-256:invalid-hex"
+shapes:
+  validation: "http://example.com/shape"
+queries:
+  extract: "blake3-256://tooshort"

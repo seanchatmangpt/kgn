@@ -1,0 +1,46 @@
+---
+version: '1.0'
+type: 'e2e-test-report'
+ontologies:
+  testing: 'blake3-256:f7a3b9d2e5c8a1f4b7e0c3a6d9f2e5b8c1f4a7d0e3b6c9f2a5d8e1f4b7a0d3f6'
+  vitest: 'blake3-256:c9f2a5d8e1f4b7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2'
+  workflow: 'blake3-256:a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8'
+shapes:
+  test-suite-shape: 'blake3-256:d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4'
+  test-result-shape: 'blake3-256:7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0'
+  failure-shape: 'blake3-256:3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6'
+queries:
+  failing-tests: 'blake3-256:e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5'
+  test-coverage: 'blake3-256:8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1'
+  error-patterns: 'blake3-256:4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7a0d3f6c9e2a5b8d1f4c7'
+metadata:
+  title: 'End-to-End Test Analysis Report'
+  description: 'Comprehensive analysis of e2e test execution, failures, and system integration status'
+  author: 'Test Analyzer Agent'
+  created: '{{ timestamp }}'
+  test_framework: 'vitest'
+  total_tests: '{{ test_results.total }}'
+  passed_tests: '{{ test_results.passed }}'
+  failed_tests: '{{ test_results.failed }}'
+  success_rate: '{{ test_results.success_rate }}%'
+validation:
+  schema: 'e2e-test-analysis-v1'
+  required_fields:
+    - test_execution_summary
+    - failure_analysis
+    - root_cause_analysis
+    - fix_recommendations
+    - integration_status
+  constraints:
+    - name: 'minimum_test_coverage'
+      condition: 'test_results.total >= 1'
+    - name: 'failure_analysis_required'
+      condition: 'test_results.failed > 0 implies failure_analysis.length > 0'
+output:
+  format: 'markdown'
+  template: 'e2e-test-analysis-report.njk'
+  deterministic: true
+  attestation: true
+  include_logs: true
+  include_stack_traces: false
+---

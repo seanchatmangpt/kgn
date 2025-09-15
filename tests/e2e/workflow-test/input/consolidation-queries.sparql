@@ -1,0 +1,122 @@
+# SPARQL Queries for Financial Consolidation
+
+# Query 1: Get all intercompany transactions for elimination
+PREFIX fr: <http://example.org/financial-reporting#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT {
+    ?txn fr:shouldEliminate true ;
+         fr:eliminationPair ?matchingTxn .
+}
+WHERE {
+    ?txn fr:isIntercompany true ;
+         fr:hasEntity ?entity ;
+         fr:hasCounterparty ?counterparty ;
+         fr:hasAccount ?account ;
+         fr:amount ?amount ;
+         fr:hasCurrency ?currency ;
+         fr:transactionDate ?date .
+
+    ?matchingTxn fr:isIntercompany true ;
+                 fr:hasEntity ?counterparty ;
+                 fr:hasCounterparty ?entity ;
+                 fr:amount ?matchingAmount ;
+                 fr:hasCurrency ?currency ;
+                 fr:transactionDate ?date .
+
+    # Revenue/Cost matching logic
+    {
+        ?account fr:accountCode "4100" .
+        ?matchingAccount fr:accountCode "5100" .
+        ?matchingTxn fr:hasAccount ?matchingAccount .
+    }
+    UNION
+    {
+        ?account fr:accountCode "5100" .
+        ?matchingAccount fr:accountCode "4100" .
+        ?matchingTxn fr:hasAccount ?matchingAccount .
+    }
+
+    FILTER(?amount = ?matchingAmount)
+}
+
+# Query 2: Calculate consolidated revenue by currency
+SELECT ?currency ?totalRevenue WHERE {
+    {
+        SELECT ?currency (SUM(?usdAmount) as ?totalRevenue) WHERE {
+            ?txn fr:hasAccount ?account ;
+                 fr:amount ?amount ;
+                 fr:hasCurrency ?curr ;
+                 fr:isIntercompany ?intercompany .
+
+            ?account fr:accountCode ?code .
+            ?curr fr:currencyCode ?currency ;
+                  fr:exchangeRate ?rate .
+
+            BIND(?amount * ?rate as ?usdAmount)
+
+            # Include external revenue only
+            FILTER(?code = "4000" && ?intercompany = false)
+        }
+        GROUP BY ?currency
+    }
+}
+ORDER BY DESC(?totalRevenue)
+
+# Query 3: Generate elimination entries
+SELECT ?eliminationAccount ?eliminationAmount ?eliminationCurrency WHERE {
+    ?txn fr:shouldEliminate true ;
+         fr:hasAccount ?account ;
+         fr:amount ?amount ;
+         fr:hasCurrency ?currency .
+
+    ?account fr:accountCode ?code .
+    ?currency fr:currencyCode ?eliminationCurrency .
+
+    BIND(
+        IF(?code = "4100", "Intercompany Revenue Elimination",
+           IF(?code = "5100", "Intercompany Cost Elimination", "Unknown"))
+        as ?eliminationAccount
+    )
+
+    BIND(-?amount as ?eliminationAmount)
+}
+
+# Query 4: Final consolidated trial balance
+SELECT ?accountType ?currency (SUM(?adjustedAmount) as ?netAmount) WHERE {
+    {
+        # Regular transactions
+        SELECT ?accountType ?currency ?adjustedAmount WHERE {
+            ?txn fr:hasAccount ?account ;
+                 fr:amount ?amount ;
+                 fr:hasCurrency ?curr ;
+                 fr:isIntercompany ?intercompany .
+
+            ?account fr:accountCode ?code ;
+                     rdfs:label ?accountType .
+            ?curr fr:currencyCode ?currency .
+
+            BIND(?amount as ?adjustedAmount)
+
+            # Exclude intercompany transactions
+            FILTER(?intercompany = false)
+        }
+    }
+    UNION
+    {
+        # Elimination entries
+        SELECT ?accountType ?currency ?adjustedAmount WHERE {
+            ?txn fr:shouldEliminate true ;
+                 fr:hasAccount ?account ;
+                 fr:amount ?amount ;
+                 fr:hasCurrency ?curr .
+
+            ?account rdfs:label ?accountType .
+            ?curr fr:currencyCode ?currency .
+
+            BIND(-?amount as ?adjustedAmount)
+        }
+    }
+}
+GROUP BY ?accountType ?currency
+ORDER BY ?accountType ?currency

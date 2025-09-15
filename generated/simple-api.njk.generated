@@ -1,0 +1,84 @@
+/**
+ * Generated API Model from Knowledge Graph
+ * Generated at: 2025-09-15T02:27:00.850Z
+ * Graph: {{ graph.path || 'unknown' }}
+ */
+
+// Default Person Model
+class Person {
+  constructor() {
+    this.name = null;
+    this.email = null;
+    this.id = null;
+    this.createdAt = '2025-09-15T02:27:00.850Z';
+  }
+
+  getName() {
+    return this.name;
+  }
+
+  setName(value) {
+    this.name = value;
+    return this;
+  }
+
+  getEmail() {
+    return this.email;
+  }
+
+  setEmail(value) {
+    this.email = value;
+    return this;
+  }
+
+  toJSON() {
+    return {
+      id: this.id,
+      name: this.name,
+      email: this.email,
+      createdAt: this.createdAt
+    };
+  }
+}
+
+// Default User Model
+class User extends Person {
+  constructor() {
+    super();
+    this.username = null;
+    this.isActive = true;
+  }
+
+  getUsername() {
+    return this.username;
+  }
+
+  setUsername(value) {
+    this.username = value;
+    return this;
+  }
+
+  activate() {
+    this.isActive = true;
+    return this;
+  }
+
+  deactivate() {
+    this.isActive = false;
+    return this;
+  }
+
+  toJSON() {
+    return {
+      ...super.toJSON(),
+      username: this.username,
+      isActive: this.isActive
+    };
+  }
+}
+
+// Export all classes
+module.exports = {
+  Person,
+  User
+};

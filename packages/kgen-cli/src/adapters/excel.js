@@ -5,7 +5,7 @@
  * Supports sheets, tables, and named ranges
  */
 
-import XLSX from 'xlsx';
+import * as XLSX from 'xlsx';
 import { promises as fs } from 'fs';
 
 /**

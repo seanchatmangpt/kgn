@@ -3,6 +3,7 @@ import { PackPort, CompressionType, ArchiveFormat } from '../../src/ports/pack-p
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { randomUUID } from 'node:crypto'
 
 describe('PackPort Tests', () => {
   let packPort
@@ -10,8 +11,8 @@ describe('PackPort Tests', () => {
   let sourceDir
 
   beforeEach(async () => {
-    // Create temporary test directories
-    testDir = join(tmpdir(), `pack-port-test-${Date.now()}`)
+    // Create temporary test directories with UUID for uniqueness
+    testDir = join(tmpdir(), `pack-port-test-${randomUUID()}`)
     sourceDir = join(testDir, 'source')
     await fs.mkdir(sourceDir, { recursive: true })
 

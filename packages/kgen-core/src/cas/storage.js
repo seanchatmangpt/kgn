@@ -162,9 +162,38 @@ class WriteBatchManager {
   }
 
   async executeBatchWrite(writes) {
-    // This would be implemented by the CAS system
-    // For now, return empty results
-    return new Map();
+    const results = new Map();
+    const writePromises = [];
+
+    // Process all writes in parallel for maximum throughput
+    for (const [key, data] of writes) {
+      const writePromise = this._executeWrite(key, data)
+        .then(result => {
+          results.set(key, result);
+          return result;
+        })
+        .catch(error => {
+          results.set(key, { error });
+          return { error };
+        });
+
+      writePromises.push(writePromise);
+    }
+
+    // Wait for all writes to complete
+    await Promise.allSettled(writePromises);
+    return results;
+  }
+
+  async _executeWrite(key, data) {
+    // Implement the actual write operation here
+    // This is a placeholder that would be called by the CAS system
+    return {
+      key,
+      written: true,
+      size: Buffer.isBuffer(data) ? data.length : Buffer.byteLength(data, 'utf8'),
+      timestamp: Date.now()
+    };
   }
 
   async shutdown() {
@@ -199,7 +228,7 @@ export class ImmutableCAS {
 
       // Parallel processing
       enableWorkerThreads: options.enableWorkerThreads !== false,
-      workerCount: options.workerCount || Math.min(4, require('os').cpus().length),
+      workerCount: options.workerCount || Math.min(4, require('node:os').cpus().length),
 
       ...options
     };

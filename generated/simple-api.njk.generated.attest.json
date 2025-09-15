@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "artifact": {
+    "path": "generated/simple-api.njk.generated",
+    "hash": "4034f7f282a34f35136a273e0b508020ba4b324773e98e54ba0c193ebdcdb1eb",
+    "size": 1238
+  },
+  "generation": {
+    "timestamp": "2025-09-15T02:27:00.851Z",
+    "tool": "kgen-cli",
+    "version": "1.0.0",
+    "template": "/Users/sac/kgen/templates/simple-api.njk",
+    "graph": "test-simple.ttl",
+    "graphHash": "65350dac08ed8eb55fa920b9fbecd48538730c862a4162334eec222465b5a162"
+  }
+}

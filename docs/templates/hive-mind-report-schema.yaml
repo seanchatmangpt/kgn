@@ -1,0 +1,138 @@
+# KGEN Hive Mind Analysis Report - YAML Schema
+# This defines the frontmatter structure for comprehensive hive mind reports
+
+---
+# Report Metadata
+report_id: "hive-mind-analysis-{timestamp}"
+report_type: "hive_mind_collective_intelligence"
+version: "2.0.0"
+generated_at: "{iso_timestamp}"
+analysis_duration: "{duration_seconds}"
+
+# Hive Mind Configuration
+hive_mind:
+  coordinator: "smart-agent"
+  active_agents:
+    - name: "system-architect"
+      role: "architecture_analysis"
+      status: "active"
+      contribution_score: 0.95
+    - name: "code-analyzer"
+      role: "code_quality_assessment"
+      status: "active"
+      contribution_score: 0.88
+    - name: "production-validator"
+      role: "production_readiness"
+      status: "active"
+      contribution_score: 0.92
+    - name: "performance-benchmarker"
+      role: "performance_analysis"
+      status: "active"
+      contribution_score: 0.87
+    - name: "tdd-london-swarm"
+      role: "test_strategy_validation"
+      status: "active"
+      contribution_score: 0.91
+  topology: "mesh"
+  coordination_efficiency: 0.94
+  consensus_achieved: true
+
+# Analysis Scope
+analysis_scope:
+  repository: "kgen"
+  commit_range: "{start_commit}..{end_commit}"
+  total_commits_analyzed: 0
+  files_analyzed: 0
+  lines_of_code: 0
+  test_coverage: 0.0
+  bdd_scenarios: 0
+
+# Executive Summary Metrics
+executive_summary:
+  overall_health_score: 0.0  # 0-1 scale
+  critical_issues: 0
+  warnings: 0
+  recommendations: 0
+  test_pass_rate: 0.0
+  performance_score: 0.0
+  technical_debt_ratio: 0.0
+  innovation_index: 0.0
+
+# Test Execution Results
+test_results:
+  bdd_cucumber:
+    total_scenarios: 0
+    passed: 0
+    failed: 0
+    skipped: 0
+    pass_rate: 0.0
+    execution_time: 0
+  unit_tests:
+    total_tests: 0
+    passed: 0
+    failed: 0
+    skipped: 0
+    pass_rate: 0.0
+    coverage_percentage: 0.0
+  integration_tests:
+    total_tests: 0
+    passed: 0
+    failed: 0
+    pass_rate: 0.0
+
+# Engine Analysis
+engine_analysis:
+  core_stability: 0.0
+  performance_metrics:
+    generation_speed: 0.0  # artifacts per second
+    memory_efficiency: 0.0
+    cpu_utilization: 0.0
+  optimization_opportunities: []
+  architectural_improvements: []
+
+# Quality Metrics
+quality_metrics:
+  code_complexity: 0.0
+  maintainability_index: 0.0
+  duplication_ratio: 0.0
+  security_score: 0.0
+  documentation_coverage: 0.0
+
+# Recommendations
+recommendations:
+  critical: []
+  high_priority: []
+  medium_priority: []
+  low_priority: []
+  future_considerations: []
+
+# Hive Mind Coordination Metrics
+coordination_metrics:
+  agent_synchronization: 0.0
+  task_distribution_efficiency: 0.0
+  knowledge_sharing_score: 0.0
+  collective_decision_accuracy: 0.0
+  swarm_intelligence_index: 0.0
+
+# Compliance & Validation
+compliance:
+  dfls_adherence: true
+  bdd_coverage: 0.0
+  sparc_methodology: true
+  truth_protocol_compliance: true
+  verification_complete: false
+
+# Future Roadmap
+roadmap:
+  next_sprint_priorities: []
+  quarterly_goals: []
+  annual_objectives: []
+  innovation_targets: []
+
+# Attachments & Evidence
+evidence:
+  test_reports: []
+  performance_benchmarks: []
+  code_analysis_reports: []
+  architectural_diagrams: []
+  decision_records: []

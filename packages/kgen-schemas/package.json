@@ -1,0 +1,16 @@
+{
+  "name": "@kgen/schemas",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./frontmatter-v1": "./src/frontmatter-v1.mjs",
+    "./kpack-v2": "./src/kpack-v2.mjs",
+    "./shapes": "./src/shapes.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}

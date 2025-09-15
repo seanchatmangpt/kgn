@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "artifact": {
+    "path": "generated/victory-final/victory-final.njk.generated",
+    "hash": "7f268f35b93f51ac6e83454a136dc11adc21154a7b556ecb59b771b3d31f35b8",
+    "size": 37
+  },
+  "generation": {
+    "timestamp": "2025-09-15T02:48:19.564Z",
+    "tool": "kgen-cli",
+    "version": "1.0.0",
+    "template": "/Users/sac/kgen/victory-final.njk",
+    "graph": "victory-final.ttl",
+    "graphHash": "f400831c43a894b1d69c5f5573986ddb30f6bea65a491bf34bb8973f16ce6bf0"
+  }
+}

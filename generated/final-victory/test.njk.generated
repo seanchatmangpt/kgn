@@ -1,0 +1,14 @@
+// Generated from [object Object]
+class Person {
+  constructor() {
+    this.created = "2024-01-01T00:00:00.000Z";
+  }
+}
+
+class Employee extends Person {
+  constructor() {
+    super();
+  }
+}
+
+module.exports = { Person, Employee };

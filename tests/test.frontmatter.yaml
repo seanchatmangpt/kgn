@@ -1,0 +1,6 @@
+ontologies:
+  main: "blake3-256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+shapes:
+  validation: "blake3-256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+queries:
+  extract: "blake3-256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"

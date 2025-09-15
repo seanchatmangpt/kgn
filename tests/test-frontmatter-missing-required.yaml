@@ -1,0 +1,5 @@
+ontologies:
+  main: "blake3-256://890d55e76cffb284124fb57136cb7ee027287b7228cfa3761b6f377ed78c9ba3"
+# Missing required 'shapes' and 'queries' sections
+metadata:
+  title: "Incomplete frontmatter"
