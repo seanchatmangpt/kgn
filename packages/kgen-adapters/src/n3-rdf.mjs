@@ -12,6 +12,20 @@ export class N3RdfAdapter {
   }
 
   /**
+   * Create a new N3 Store
+   */
+  createStore() {
+    return new Store();
+  }
+
+  /**
+   * Create a named node
+   */
+  namedNode(value) {
+    return namedNode(value);
+  }
+
+  /**
    * Parse Turtle/N3 content into RDF store
    * @param {string} ttl - Turtle content
    * @returns {Promise<Store>} N3 Store with parsed quads

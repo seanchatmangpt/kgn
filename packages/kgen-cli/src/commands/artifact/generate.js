@@ -214,12 +214,8 @@ export default defineCommand({
           const adapters = createAdapterSuite();
 
           // Initialize CAS storage directory
-          try {
-            const { mkdirSync } = await import('fs');
-            mkdirSync('./cas-storage', { recursive: true });
-          } catch (dirError) {
-            console.warn('CAS directory creation warning:', dirError.message);
-          }
+          const { mkdirSync } = await import('fs');
+          mkdirSync('./cas-storage', { recursive: true });
 
           // Map adapters to the port names expected by the engine
           const ports = {
@@ -245,45 +241,27 @@ export default defineCommand({
           const graphContent = readFileSync(args.graph, 'utf8') || '';
           const graphBytes = Buffer.from(graphContent, 'utf8');
 
-          let graphHash;
-          try {
-            graphHash = ports.hash.b3hex(graphBytes);
-          } catch (hashError) {
-            console.warn('Hash creation failed, using fallback:', hashError.message);
-            graphHash = crypto.createHash('sha256').update(graphBytes).digest('hex');
-          }
+          // Compute hash - no fallback
+          const graphHash = ports.hash.b3hex(graphBytes);
 
-          // Store in CAS with error handling
-          try {
-            await ports.cas.put(graphBytes);
-          } catch (casError) {
-            console.warn('CAS storage failed:', casError.message);
-            // Continue without CAS storage
-          }
+          // Store in CAS - will throw if fails
+          await ports.cas.put(graphBytes);
 
-          // Create a minimal frontmatter object for loadContract
-          // Must use blake3-256 URIs as required by parseContentURI
-          // Ensure hash is 64 hex characters
-          let finalHash = graphHash;
-          if (finalHash.length < 64) {
-            // Pad or use sha256 fallback if blake3 isn't producing correct length
-            finalHash = crypto.createHash('sha256').update(graphBytes).digest('hex');
-          }
+          // Create frontmatter object - blake3 always produces 64 hex chars
 
           const frontmatterObj = {
             apiVersion: 'frontmatter/v1',
             ontologies: {
-              'main': `blake3-256:${finalHash}`  // Required format: algorithm:hash
+              'main': `blake3-256:${graphHash}`  // Required format: algorithm:hash
             },
             shapes: {
-              'main': `blake3-256:${finalHash}`  // Use same file as shapes for now
+              'main': `blake3-256:${graphHash}`  // Use same file as shapes for now
             },
             queries: {}
           };
 
-          // Load contract and build context - NO FALLBACKS
+          // Load contract and build context - NO ERROR HANDLING
           const resolved = engine.loadContract(frontmatterObj);
-
           const renderContext = await engine.buildContext(resolved);
 
           // Add timestamp to context
@@ -292,11 +270,9 @@ export default defineCommand({
           // Merge render context
           Object.assign(context, renderContext.context);
 
-          // Use new engine's render method - NO FALLBACKS
+          // Use engine's render method - will throw if fails
           deterministicContent = engine.render(`file://${templatePath}`, renderContext);
         } catch (engineError) {
-          // NO FALLBACKS - Let it crash!
-          console.error('❌ Engine failed:', engineError.message);
           throw engineError;
         }
 

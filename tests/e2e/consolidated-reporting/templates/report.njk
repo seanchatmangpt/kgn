@@ -1,0 +1,32 @@
+# Consolidated Financial Report
+
+## Executive Summary
+Generated: {{ "2024-01-01T00:00:00.000Z" }}
+FX Rate (EUR/USD): {{ fxRate }}
+
+## Revenue Breakdown
+
+| Subsidiary | USD Revenue | EUR Revenue | Total (USD) |
+|------------|-------------|-------------|-------------|
+| Combined   | ${{ (revenueUSD | default(0)).toFixed(2) }} | €{{ (revenueEUR | default(0)).toFixed(2) }} | ${{ ((revenueUSD | default(0)) + (revenueEUR | default(0)) * fxRate).toFixed(2) }} |
+| Intercompany Elimination | -${{ (intercoRevenueUSD | default(0)).toFixed(2) }} | - | -${{ (intercoRevenueUSD | default(0)).toFixed(2) }} |
+| **Consolidated Revenue** | | | **${{ (consolidatedRevenue | default(0)).toFixed(2) }}** |
+
+## Expense Breakdown
+
+| Subsidiary | USD Expenses | EUR Expenses | Total (USD) |
+|------------|--------------|--------------|-------------|
+| Combined   | ${{ (expensesUSD | default(0)).toFixed(2) }} | €{{ (expensesEUR | default(0)).toFixed(2) }} | ${{ ((expensesUSD | default(0)) + (expensesEUR | default(0)) * fxRate).toFixed(2) }} |
+| Intercompany Elimination | -${{ (intercoExpenseUSD | default(0)).toFixed(2) }} | - | -${{ (intercoExpenseUSD | default(0)).toFixed(2) }} |
+| **Consolidated Expenses** | | | **${{ (consolidatedExpenses | default(0)).toFixed(2) }}** |
+
+## Consolidated Results
+
+| Metric | Amount (USD) |
+|--------|--------------|
+| Consolidated Revenue | ${{ (consolidatedRevenue | default(0)).toFixed(2) }} |
+| Consolidated Expenses | ${{ (consolidatedExpenses | default(0)).toFixed(2) }} |
+| **Consolidated Profit** | **${{ (consolidatedProfit | default(0)).toFixed(2) }}** |
+
+---
+*This report was generated using KGEN deterministic engine*

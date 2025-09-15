@@ -1,0 +1,7 @@
+transactionId,date,category,amount,currency,description
+TX101,2024-01-18,Revenue,40000,USD,Product Sales US
+TX102,2024-01-22,Revenue,25000,EUR,Service Revenue EU
+TX103,2024-01-28,IntercoRevenue,10000,USD,Intercompany Transfer
+TX104,2024-02-05,Expense,12000,USD,Operational Expenses
+TX105,2024-02-12,Expense,7000,EUR,Marketing EU
+TX106,2024-02-18,IntercoExpense,5000,USD,Intercompany Fee

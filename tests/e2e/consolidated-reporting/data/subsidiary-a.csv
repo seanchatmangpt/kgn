@@ -1,0 +1,7 @@
+transactionId,date,category,amount,currency,description
+TX001,2024-01-15,Revenue,50000,USD,Product Sales Q1
+TX002,2024-01-20,Revenue,30000,EUR,Service Revenue EU
+TX003,2024-01-25,IntercoRevenue,10000,USD,Intercompany Service
+TX004,2024-02-01,Expense,15000,USD,Operating Costs
+TX005,2024-02-10,Expense,8000,EUR,EU Office Expenses
+TX006,2024-02-15,IntercoExpense,5000,USD,Intercompany Charge
