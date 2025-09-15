@@ -1,0 +1,21 @@
+Date,Entity,Account,Amount,Currency,Category,Description
+2025-10-01,US-Corp,SalesRevenue,1250000,USD,Revenue,Product sales Q4
+2025-10-05,EU-Sub,SalesRevenue,890000,EUR,Revenue,Service revenue EU
+2025-10-10,US-Corp,COGS,450000,USD,Expense,Cost of goods sold
+2025-10-15,EU-Sub,COGS,320000,EUR,Expense,Cost of services
+2025-10-20,US-Corp,MarketingExpense,125000,USD,Expense,Digital marketing campaign
+2025-10-25,US-Corp,SalariesExpense,380000,USD,Expense,Employee salaries
+2025-11-01,APAC-Branch,SalesRevenue,670000,JPY,Revenue,Asia Pacific sales
+2025-11-05,US-Corp,TechnologyExpense,95000,USD,Expense,Software licenses
+2025-11-10,EU-Sub,OperatingExpense,78000,EUR,Expense,Office operations
+2025-11-15,US-Corp,SalesRevenue,980000,USD,Revenue,November sales
+2025-11-20,EU-Sub,MarketingExpense,65000,EUR,Expense,EU marketing
+2025-11-25,APAC-Branch,OperatingExpense,42000,JPY,Expense,APAC operations
+2025-12-01,US-Corp,SalesRevenue,1450000,USD,Revenue,Holiday season sales
+2025-12-05,EU-Sub,SalesRevenue,1100000,EUR,Revenue,December EU revenue
+2025-12-10,US-Corp,BonusExpense,220000,USD,Expense,Year-end bonuses
+2025-12-15,EU-Sub,TaxExpense,180000,EUR,Expense,Corporate tax payment
+2025-12-20,APAC-Branch,SalesRevenue,890000,JPY,Revenue,Q4 closing sales
+2025-12-25,US-Corp,OperatingExpense,65000,USD,Expense,Holiday operations
+2025-12-28,EU-Sub,SalesRevenue,450000,EUR,Revenue,Year-end revenue
+2025-12-31,US-Corp,TaxExpense,385000,USD,Expense,US tax payment

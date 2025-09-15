@@ -1,0 +1,13 @@
+experiment_id,date,researcher,compound,concentration,temperature,ph,reaction_time,yield_percent,purity,method,catalyst,success
+EXP001,2024-01-01,Dr.Smith,CompoundA,0.5,25,7.0,120,85.5,98.2,Synthesis,PalladiumC,true
+EXP002,2024-01-02,Dr.Jones,CompoundB,1.0,30,6.5,90,72.3,95.5,Crystallization,None,true
+EXP003,2024-01-03,Dr.Smith,CompoundA,0.75,25,7.2,150,88.1,99.1,Synthesis,PalladiumC,true
+EXP004,2024-01-04,Dr.Chen,CompoundC,0.25,35,8.0,60,45.2,92.3,Extraction,None,false
+EXP005,2024-01-05,Dr.Jones,CompoundB,1.5,28,6.8,100,78.9,96.8,Crystallization,None,true
+EXP006,2024-01-06,Dr.Smith,CompoundA,0.5,27,7.0,120,86.7,98.5,Synthesis,PlatinumOx,true
+EXP007,2024-01-07,Dr.Patel,CompoundD,2.0,40,5.5,180,92.3,99.5,Polymerization,ZieglerNatta,true
+EXP008,2024-01-08,Dr.Chen,CompoundC,0.5,32,7.8,75,68.5,94.2,Extraction,None,true
+EXP009,2024-01-09,Dr.Smith,CompoundA,0.6,26,7.1,125,87.2,98.8,Synthesis,PalladiumC,true
+EXP010,2024-01-10,Dr.Jones,CompoundE,0.8,22,7.5,45,55.6,91.2,Precipitation,None,false
+EXP011,2024-01-11,Dr.Patel,CompoundD,2.5,42,5.8,200,94.1,99.7,Polymerization,ZieglerNatta,true
+EXP012,2024-01-12,Dr.Chen,CompoundF,1.2,38,6.2,110,81.3,97.3,Oxidation,MnO2,true

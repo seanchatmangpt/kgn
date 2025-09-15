@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Format Output Test</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .slide {
+      width: 1024px;
+      height: 768px;
+      margin: 20px auto;
+      padding: 60px;
+      background: white;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .title-slide {
+      background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+      color: white;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+    }
+    .title-slide h1 {
+      font-size: 56pt;
+      font-weight: bold;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .title-slide .subtitle {
+      font-size: 24pt;
+      opacity: 0.9;
+    }
+    .title-slide .date {
+      font-size: 18pt;
+      margin-top: 50px;
+      opacity: 0.8;
+    }
+    .content-slide h2 {
+      font-size: 36pt;
+      color: #003366;
+      border-bottom: 4px solid #0066cc;
+      padding-bottom: 15px;
+      margin-bottom: 40px;
+    }
+    .data-table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 30px 0;
+      font-size: 14pt;
+    }
+    .data-table th, .data-table td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: left;
+    }
+    .data-table th {
+      background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+      color: white;
+      font-weight: bold;
+      text-transform: uppercase;
+      font-size: 12pt;
+    }
+    .data-table tr:nth-child(even) { background: #f8f9fa; }
+    .data-table tr:hover { background: #e8f4ff; }
+    .stats-box {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-left: 5px solid #0066cc;
+      padding: 25px;
+      margin: 30px 0;
+      border-radius: 8px;
+    }
+    .stats-box h3 {
+      color: #003366;
+      font-size: 20pt;
+      margin-bottom: 15px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .stat-item {
+      background: white;
+      padding: 15px;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .stat-label {
+      font-size: 11pt;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .stat-value {
+      font-size: 24pt;
+      font-weight: bold;
+      color: #0066cc;
+      margin-top: 5px;
+    }
+    .chart-placeholder {
+      background: linear-gradient(135deg, #e8f4ff 0%, #cce7ff 100%);
+      height: 300px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #003366;
+      font-size: 16pt;
+      margin: 30px 0;
+    }
+    .thank-you {
+      background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+      color: white;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+    }
+    .thank-you h1 {
+      font-size: 72pt;
+      font-weight: bold;
+      margin-bottom: 40px;
+      text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+    }
+    .thank-you .subtitle {
+      font-size: 24pt;
+      opacity: 0.9;
+    }
+    .slide-number {
+      position: absolute;
+      bottom: 20px;
+      right: 30px;
+      color: #666;
+      font-size: 12pt;
+    }
+    @media print {
+      body { background: white; }
+      .slide { box-shadow: none; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slide title-slide">
+    <h1>Multi-Format Output Test</h1>
+    <div class="subtitle">Testing all 7 output formats</div>
+    <div class="date">September 15, 2025</div>
+  </div>
+
+  <div class="slide thank-you">
+    <h1>Thank You</h1>
+    <div class="subtitle">Generated with Mini-Engine</div>
+    <div class="date" style="margin-top: 40px; font-size: 16pt; opacity: 0.7;">2025-09-15T22:47:43.741Z</div>
+  </div>
+
+</body>
+</html>

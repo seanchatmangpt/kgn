@@ -1,0 +1,13 @@
+shipment_id,date,supplier,product,quantity,unit_price,warehouse,destination,transit_days,status,quality_score
+SHIP001,2024-01-01,SupplierChina,Electronics,1000,25.50,WarehouseLA,StoreNY,7,delivered,98
+SHIP002,2024-01-02,SupplierVietnam,Textiles,5000,5.25,WarehouseSF,StoreChicago,5,delivered,95
+SHIP003,2024-01-03,SupplierMexico,Auto Parts,500,125.00,WarehouseTX,FactoryDetroit,3,delivered,99
+SHIP004,2024-01-05,SupplierChina,Electronics,2000,24.00,WarehouseLA,StoreSeattle,2,in_transit,97
+SHIP005,2024-01-07,SupplierIndia,Chemicals,300,450.00,WarehouseNJ,FactoryOhio,4,delivered,96
+SHIP006,2024-01-10,SupplierGermany,Machinery,50,8500.00,WarehouseNY,FactoryCarolina,5,delivered,100
+SHIP007,2024-01-12,SupplierJapan,Electronics,1500,85.00,WarehouseLA,StoreSF,1,delivered,99
+SHIP008,2024-01-15,SupplierChina,Textiles,8000,4.50,WarehouseSF,StoreNY,6,delayed,92
+SHIP009,2024-01-18,SupplierKorea,Electronics,750,120.00,WarehouseSeattle,StorePortland,1,delivered,98
+SHIP010,2024-01-20,SupplierTaiwan,Semiconductors,10000,2.50,WarehouseAZ,FactoryCalifornia,2,delivered,100
+SHIP011,2024-01-22,SupplierVietnam,Furniture,200,350.00,WarehouseTX,StoreAtlanta,4,in_transit,94
+SHIP012,2024-01-25,SupplierMexico,Food Products,5000,8.75,WarehouseCA,StoreNevada,1,delivered,97

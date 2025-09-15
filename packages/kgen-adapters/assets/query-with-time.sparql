@@ -1,0 +1,180 @@
+PREFIX fin: <https://kgen.dev/ontologies/finance#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT
+  # Time period derived from facts
+  ?periodStart
+  ?periodEnd
+  ?maxDate
+
+  # Financial calculations
+  ?grossExternalRevenue
+  ?intercoRevenueUSD
+  ?consolidatedRevenue
+  ?totalCogs
+  ?intercoCogsUSD
+  ?consolidatedCogs
+  ?grossProfit
+  ?consolidatedOpex
+  ?netIncome
+  ?interestUSD
+  ?taxUSD
+  ?depEUR_USD
+  ?amortEUR_USD
+  ?ebitda
+  ?covenantCheck
+WHERE {
+  # Extract date range from all transactions
+  {
+    SELECT (MIN(?date) AS ?periodStart) (MAX(?date) AS ?periodEnd) (MAX(?date) AS ?maxDate)
+    WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasDate ?date .
+    }
+  }
+
+
+  # Revenue calculations
+  {
+    SELECT (SUM(?amt) AS ?revUSD_ext) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#SalesRevenue> ;
+          fin:hasAmount ?amt ;
+          fin:hasCurrency "USD" ;
+          fin:isIntercompany false .
+    }
+  }
+  {
+    SELECT (SUM(?amt) AS ?revEUR_ext) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#SalesRevenue> ;
+          fin:hasAmount ?amt ;
+          fin:hasCurrency "EUR" ;
+          fin:isIntercompany false .
+    }
+  }
+  {
+    SELECT (SUM(?amt) AS ?revUSD_interco) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#SalesRevenue> ;
+          fin:hasAmount ?amt ;
+          fin:hasCurrency "USD" ;
+          fin:isIntercompany true .
+    }
+  }
+
+  # COGS calculations
+  {
+    SELECT (SUM(?amt) AS ?cogsUSD_ext) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#CostOfGoodsSold> ;
+          fin:hasAmount ?amt ;
+          fin:hasCurrency "USD" ;
+          fin:isIntercompany false .
+    }
+  }
+  {
+    SELECT (SUM(?amt) AS ?cogsEUR_ext) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#CostOfGoodsSold> ;
+          fin:hasAmount ?amt ;
+          fin:hasCurrency "EUR" ;
+          fin:isIntercompany false .
+    }
+  }
+  {
+    SELECT (SUM(?amt) AS ?cogsUSD_interco) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#IntercompanyCOGS> ;
+          fin:hasAmount ?amt ;
+          fin:hasCurrency "USD" ;
+          fin:isIntercompany true .
+    }
+  }
+
+  # OPEX calculations
+  {
+    SELECT (SUM(?amt) AS ?opexUSD) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#OperatingExpenses> ;
+          fin:hasAmount ?amt ;
+          fin:hasCurrency "USD" .
+    }
+  }
+  {
+    SELECT (SUM(?amt) AS ?opexEUR) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#OperatingExpenses> ;
+          fin:hasAmount ?amt ;
+          fin:hasCurrency "EUR" .
+    }
+  }
+
+  # Other expenses
+  {
+    SELECT (SUM(?amt) AS ?interest) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#InterestExpense> ;
+          fin:hasAmount ?amt .
+    }
+  }
+  {
+    SELECT (SUM(?amt) AS ?tax) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#TaxExpense> ;
+          fin:hasAmount ?amt .
+    }
+  }
+  {
+    SELECT (SUM(?amt) AS ?depEUR) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#Depreciation> ;
+          fin:hasAmount ?amt ;
+          fin:hasCurrency "EUR" .
+    }
+  }
+  {
+    SELECT (SUM(?amt) AS ?amortEUR) WHERE {
+      ?tx a fin:Transaction ;
+          fin:hasAccount <https://kgen.dev/ontologies/finance#Amortization> ;
+          fin:hasAmount ?amt ;
+          fin:hasCurrency "EUR" .
+    }
+  }
+
+  # Calculations with FX rate
+  BIND(1.10 AS ?fxRate)
+
+  # Handle potential null values with COALESCE
+  BIND(COALESCE(?revUSD_ext, 0) AS ?revUSD_ext_safe)
+  BIND(COALESCE(?revEUR_ext, 0) AS ?revEUR_ext_safe)
+  BIND(COALESCE(?revUSD_interco, 0) AS ?intercoRevenueUSD)
+  BIND(COALESCE(?cogsUSD_ext, 0) AS ?cogsUSD_safe)
+  BIND(COALESCE(?cogsEUR_ext, 0) AS ?cogsEUR_safe)
+  BIND(COALESCE(?cogsUSD_interco, 0) AS ?intercoCogsUSD)
+  BIND(COALESCE(?opexUSD, 0) AS ?opexUSD_safe)
+  BIND(COALESCE(?opexEUR, 0) AS ?opexEUR_safe)
+  BIND(COALESCE(?interest, 0) AS ?interestUSD)
+  BIND(COALESCE(?tax, 0) AS ?taxUSD)
+  BIND(COALESCE(?depEUR, 0) AS ?depEUR_safe)
+  BIND(COALESCE(?amortEUR, 0) AS ?amortEUR_safe)
+
+  # Final calculations
+  BIND(?revUSD_ext_safe + ?revEUR_ext_safe * ?fxRate AS ?grossExternalRevenue)
+  BIND(?grossExternalRevenue - ?intercoRevenueUSD AS ?consolidatedRevenue)
+
+  BIND(?cogsUSD_safe + ?cogsEUR_safe * ?fxRate AS ?totalCogs)
+  BIND(?totalCogs - ?intercoCogsUSD AS ?consolidatedCogs)
+
+  BIND(?consolidatedRevenue - ?consolidatedCogs AS ?grossProfit)
+
+  BIND(?opexUSD_safe + ?opexEUR_safe * ?fxRate AS ?consolidatedOpex)
+
+  BIND(?grossProfit - ?consolidatedOpex AS ?netIncome)
+
+  BIND(?depEUR_safe * ?fxRate AS ?depEUR_USD)
+  BIND(?amortEUR_safe * ?fxRate AS ?amortEUR_USD)
+
+  BIND(?netIncome + ?interestUSD + ?taxUSD + ?depEUR_USD + ?amortEUR_USD AS ?ebitda)
+  BIND(?ebitda >= 200000 AS ?covenantCheck)
+}

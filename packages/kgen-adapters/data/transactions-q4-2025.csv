@@ -1,0 +1,47 @@
+date,entity,account,description,amount,currency,intercompany
+2025-10-01,ParentCo,SalesRevenue,October product sales,425000,USD,false
+2025-10-05,SubsidiaryA,SalesRevenue,October service revenue,125000,USD,false
+2025-10-10,SubsidiaryB,SalesRevenue,October licensing,75000,USD,false
+2025-10-15,ParentCo,SalesRevenue,Intercompany services to SubA,50000,USD,true
+2025-10-20,SubsidiaryEU,SalesRevenue,European sales October,180000,EUR,false
+2025-10-25,ParentCo,CostOfGoodsSold,Manufacturing costs October,210000,USD,false
+2025-10-26,SubsidiaryA,CostOfGoodsSold,Service delivery costs,65000,USD,false
+2025-10-27,SubsidiaryB,CostOfGoodsSold,License fees,35000,USD,false
+2025-10-28,SubsidiaryEU,CostOfGoodsSold,EU manufacturing October,90000,EUR,false
+2025-10-30,ParentCo,IntercompanyCOGS,Intercompany elimination,50000,USD,true
+2025-10-31,ParentCo,OperatingExpenses,Corporate overhead October,85000,USD,false
+2025-10-31,SubsidiaryA,OperatingExpenses,Operations October,35000,USD,false
+2025-10-31,SubsidiaryB,OperatingExpenses,Admin costs October,25000,USD,false
+2025-10-31,SubsidiaryEU,OperatingExpenses,EU operations October,30000,EUR,false
+2025-11-01,ParentCo,SalesRevenue,November product sales,485000,USD,false
+2025-11-05,SubsidiaryA,SalesRevenue,November service revenue,145000,USD,false
+2025-11-10,SubsidiaryB,SalesRevenue,November licensing,85000,USD,false
+2025-11-15,ParentCo,SalesRevenue,Intercompany services to SubB,35000,USD,true
+2025-11-20,SubsidiaryEU,SalesRevenue,European sales November,220000,EUR,false
+2025-11-25,ParentCo,CostOfGoodsSold,Manufacturing costs November,235000,USD,false
+2025-11-26,SubsidiaryA,CostOfGoodsSold,Service delivery costs,72000,USD,false
+2025-11-27,SubsidiaryB,CostOfGoodsSold,License fees,40000,USD,false
+2025-11-28,SubsidiaryEU,CostOfGoodsSold,EU manufacturing November,105000,EUR,false
+2025-11-30,SubsidiaryB,IntercompanyCOGS,Intercompany elimination,35000,USD,true
+2025-11-30,ParentCo,OperatingExpenses,Corporate overhead November,88000,USD,false
+2025-11-30,SubsidiaryA,OperatingExpenses,Operations November,37000,USD,false
+2025-11-30,SubsidiaryB,OperatingExpenses,Admin costs November,26000,USD,false
+2025-11-30,SubsidiaryEU,OperatingExpenses,EU operations November,32000,EUR,false
+2025-12-01,ParentCo,SalesRevenue,December product sales,525000,USD,false
+2025-12-05,SubsidiaryA,SalesRevenue,December service revenue,165000,USD,false
+2025-12-10,SubsidiaryB,SalesRevenue,December licensing,95000,USD,false
+2025-12-15,ParentCo,SalesRevenue,Intercompany services to EU,45000,USD,true
+2025-12-20,SubsidiaryEU,SalesRevenue,European sales December,250000,EUR,false
+2025-12-22,ParentCo,CostOfGoodsSold,Manufacturing costs December,255000,USD,false
+2025-12-23,SubsidiaryA,CostOfGoodsSold,Service delivery costs,80000,USD,false
+2025-12-24,SubsidiaryB,CostOfGoodsSold,License fees,45000,USD,false
+2025-12-25,SubsidiaryEU,CostOfGoodsSold,EU manufacturing December,115000,EUR,false
+2025-12-28,SubsidiaryEU,IntercompanyCOGS,Intercompany elimination,45000,USD,true
+2025-12-29,ParentCo,OperatingExpenses,Corporate overhead December,92000,USD,false
+2025-12-29,SubsidiaryA,OperatingExpenses,Operations December,40000,USD,false
+2025-12-29,SubsidiaryB,OperatingExpenses,Admin costs December,28000,USD,false
+2025-12-29,SubsidiaryEU,OperatingExpenses,EU operations December,35000,EUR,false
+2025-12-15,ParentCo,InterestExpense,Q4 debt interest payment,32000,USD,false
+2025-12-28,ParentCo,TaxExpense,Q4 estimated tax payment,145000,USD,false
+2025-12-31,SubsidiaryEU,Depreciation,Q4 asset depreciation,18000,EUR,false
+2025-12-31,SubsidiaryEU,Amortization,Q4 intangible amortization,12000,EUR,false

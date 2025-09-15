@@ -1,0 +1,13 @@
+# Find all Christopher Nolan movies with their ratings
+PREFIX : <http://movies.example.org/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?movie ?title ?rating ?boxOffice
+WHERE {
+    ?movie a :Movie ;
+           :title ?title ;
+           :rating ?rating ;
+           :boxOffice ?boxOffice ;
+           :hasDirector :ChristopherNolan .
+}
+ORDER BY DESC(?rating)

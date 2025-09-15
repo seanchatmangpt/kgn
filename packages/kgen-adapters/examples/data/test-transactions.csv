@@ -1,0 +1,11 @@
+Date,Entity,Account,Amount,Currency,Category,Consolidation,Intercompany
+2025-10-01,US-Corp,SalesRevenue,500000,USD,Revenue,Include,No
+2025-10-15,US-Corp,COGS,200000,USD,Expense,Include,No
+2025-10-20,US-Corp,OperatingExpense,50000,USD,Expense,Include,No
+2025-10-25,US-Corp,TaxExpense,30000,USD,Expense,Include,No
+2025-11-01,EU-Sub,SalesRevenue,300000,EUR,Revenue,Include,No
+2025-11-15,EU-Sub,COGS,120000,EUR,Expense,Include,No
+2025-11-20,EU-Sub,OperatingExpense,30000,EUR,Expense,Include,No
+2025-11-25,EU-Sub,TaxExpense,15000,EUR,Expense,Include,No
+2025-12-01,US-Corp,IntercoRevenue,100000,USD,Revenue,Eliminate,Yes
+2025-12-01,EU-Sub,IntercoCOGS,100000,USD,Expense,Eliminate,Yes

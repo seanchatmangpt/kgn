@@ -1,0 +1,29 @@
+PREFIX : <http://iot.example.org/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?sensor ?timestamp ?temperature ?avgTemp ?deviation
+WHERE {
+    # Get individual readings
+    ?reading a :Reading ;
+             :sensor ?sensor ;
+             :timestamp ?timestamp ;
+             :temperature ?temperature .
+
+    # Calculate average temperature per sensor
+    {
+        SELECT ?sensor (AVG(?temp) AS ?avgTemp)
+        WHERE {
+            ?r a :Reading ;
+               :sensor ?sensor ;
+               :temperature ?temp .
+        }
+        GROUP BY ?sensor
+    }
+
+    # Calculate deviation
+    BIND(ABS(?temperature - ?avgTemp) AS ?deviation)
+
+    # Filter for anomalies (>2 standard deviations or specific thresholds)
+    FILTER(?temperature > 50 || ?temperature < 0 || ?deviation > 20)
+}
+ORDER BY DESC(?deviation)

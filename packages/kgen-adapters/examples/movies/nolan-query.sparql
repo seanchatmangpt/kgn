@@ -1,0 +1,13 @@
+PREFIX : <http://movies.example.org/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?title ?rating ?boxOffice
+WHERE {
+    ?movie a :Movie ;
+           :title ?title ;
+           :rating ?rating ;
+           :boxOffice ?boxOffice ;
+           :hasDirector ?director .
+    ?director :name "Christopher Nolan" .
+}
+ORDER BY DESC(?rating)

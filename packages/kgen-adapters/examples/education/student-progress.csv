@@ -1,0 +1,20 @@
+student_id,course,module,completion_date,score,time_spent_hours,attempts,grade,learning_style,engagement_level
+STU001,Mathematics,Algebra,2024-01-05,92,12.5,1,A,Visual,High
+STU001,Mathematics,Geometry,2024-01-12,88,15.3,2,B,Visual,High
+STU001,Physics,Mechanics,2024-01-18,95,10.2,1,A,Visual,High
+STU002,Mathematics,Algebra,2024-01-06,78,18.7,3,C,Auditory,Medium
+STU002,Mathematics,Geometry,2024-01-14,82,16.5,2,B,Auditory,Medium
+STU002,Chemistry,Organic,2024-01-20,75,22.3,3,C,Auditory,Low
+STU003,Computer Science,Programming,2024-01-03,98,8.5,1,A,Kinesthetic,High
+STU003,Computer Science,Databases,2024-01-10,96,9.2,1,A,Kinesthetic,High
+STU003,Mathematics,Statistics,2024-01-17,94,11.1,1,A,Kinesthetic,High
+STU004,Biology,Genetics,2024-01-04,85,14.2,2,B,Reading,Medium
+STU004,Biology,Ecology,2024-01-11,88,13.5,1,B,Reading,High
+STU004,Chemistry,Inorganic,2024-01-19,79,19.8,3,C,Reading,Low
+STU005,History,Ancient,2024-01-07,91,10.5,1,A,Visual,High
+STU005,History,Modern,2024-01-15,89,11.8,1,B,Visual,High
+STU005,Literature,Poetry,2024-01-21,93,9.7,1,A,Visual,High
+STU006,Physics,Quantum,2024-01-08,72,25.5,4,D,Auditory,Low
+STU006,Physics,Thermodynamics,2024-01-16,76,23.2,3,C,Auditory,Low
+STU007,Computer Science,AI,2024-01-09,100,7.5,1,A,Kinesthetic,High
+STU007,Computer Science,Networks,2024-01-17,97,8.8,1,A,Kinesthetic,High

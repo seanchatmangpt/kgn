@@ -1,0 +1,32 @@
+PREFIX : <http://social.example.org/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?person ?followerCount ?postCount ?avgLikes ?influenceScore
+WHERE {
+    ?person a :Person ;
+            :followerCount ?followerCount .
+
+    # Count posts created
+    {
+        SELECT ?person (COUNT(?post) AS ?postCount)
+        WHERE {
+            ?person :created ?post .
+        }
+        GROUP BY ?person
+    }
+
+    # Calculate average likes per post
+    {
+        SELECT ?person (AVG(?likes) AS ?avgLikes)
+        WHERE {
+            ?person :created ?post .
+            ?post :likeCount ?likes .
+        }
+        GROUP BY ?person
+    }
+
+    # Calculate influence score
+    BIND((?followerCount * 0.5 + ?avgLikes * 0.3 + ?postCount * 100) AS ?influenceScore)
+}
+ORDER BY DESC(?influenceScore)
+LIMIT 10

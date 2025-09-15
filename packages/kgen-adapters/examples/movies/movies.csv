@@ -1,0 +1,7 @@
+title,director,releaseDate,runtime,budget,boxOffice,rating,genre
+Inception,Christopher Nolan,2010-07-16,148,160000000,836800000,8.8,SciFi
+The Dark Knight,Christopher Nolan,2008-07-18,152,185000000,1004558444,9.0,Action
+Interstellar,Christopher Nolan,2014-11-07,169,165000000,677400000,8.6,SciFi
+Titanic,James Cameron,1997-12-19,194,200000000,2187463944,7.8,Drama
+The Matrix,The Wachowskis,1999-03-31,136,63000000,467222728,8.7,SciFi
+The Matrix Reloaded,The Wachowskis,2003-05-15,138,150000000,742128461,7.2,SciFi
