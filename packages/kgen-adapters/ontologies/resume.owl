@@ -1,0 +1,369 @@
+@prefix : <https://jobhunt.me/resume#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema: <http://schema.org/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Resume/CV Ontology - Combining schema.org, FOAF, and HR-XML concepts
+
+:ResumeOntology a owl:Ontology ;
+    dcterms:title "Resume/CV Ontology" ;
+    dcterms:description "Comprehensive ontology for representing resumes and CVs" ;
+    owl:imports <http://schema.org/> ;
+    owl:versionInfo "1.0.0" .
+
+# =========================
+# Core Classes
+# =========================
+
+:Resume a owl:Class ;
+    rdfs:label "Resume" ;
+    rdfs:comment "A document describing a person's professional background" ;
+    rdfs:subClassOf schema:CreativeWork .
+
+:Person a owl:Class ;
+    rdfs:label "Person" ;
+    rdfs:comment "An individual with professional experience" ;
+    owl:equivalentClass schema:Person, foaf:Person .
+
+:WorkExperience a owl:Class ;
+    rdfs:label "Work Experience" ;
+    rdfs:comment "A period of employment at an organization" ;
+    rdfs:subClassOf schema:OrganizationRole .
+
+:Education a owl:Class ;
+    rdfs:label "Education" ;
+    rdfs:comment "Educational qualification or degree" ;
+    rdfs:subClassOf schema:EducationalOccupationalCredential .
+
+:Skill a owl:Class ;
+    rdfs:label "Skill" ;
+    rdfs:comment "A professional skill or competency" ;
+    rdfs:subClassOf schema:DefinedTerm .
+
+:Certification a owl:Class ;
+    rdfs:label "Certification" ;
+    rdfs:comment "Professional certification or credential" ;
+    rdfs:subClassOf schema:EducationalOccupationalCredential .
+
+:Project a owl:Class ;
+    rdfs:label "Project" ;
+    rdfs:comment "A professional project worked on" ;
+    rdfs:subClassOf schema:CreativeWork .
+
+:ContactInfo a owl:Class ;
+    rdfs:label "Contact Information" ;
+    rdfs:comment "Contact details for a person" ;
+    rdfs:subClassOf schema:ContactPoint .
+
+:Achievement a owl:Class ;
+    rdfs:label "Achievement" ;
+    rdfs:comment "Professional achievement or award" ;
+    rdfs:subClassOf schema:Action .
+
+:Language a owl:Class ;
+    rdfs:label "Language" ;
+    rdfs:comment "Language proficiency" ;
+    rdfs:subClassOf schema:Language .
+
+# =========================
+# Person Properties
+# =========================
+
+:hasResume a owl:ObjectProperty ;
+    rdfs:domain :Person ;
+    rdfs:range :Resume .
+
+:fullName a owl:DatatypeProperty ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:name, foaf:name .
+
+:email a owl:DatatypeProperty ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:email, foaf:mbox .
+
+:phone a owl:DatatypeProperty ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:telephone .
+
+:linkedIn a owl:DatatypeProperty ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:anyURI ;
+    rdfs:subPropertyOf schema:sameAs .
+
+:github a owl:DatatypeProperty ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:anyURI ;
+    rdfs:subPropertyOf schema:sameAs .
+
+:portfolio a owl:DatatypeProperty ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:anyURI ;
+    owl:equivalentProperty schema:url .
+
+:location a owl:DatatypeProperty ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:address .
+
+:headline a owl:DatatypeProperty ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:jobTitle .
+
+:summary a owl:DatatypeProperty ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:description .
+
+# =========================
+# Work Experience Properties
+# =========================
+
+:hasWorkExperience a owl:ObjectProperty ;
+    rdfs:domain :Person ;
+    rdfs:range :WorkExperience ;
+    owl:equivalentProperty schema:hasOccupation .
+
+:jobTitle a owl:DatatypeProperty ;
+    rdfs:domain :WorkExperience ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:roleName .
+
+:company a owl:DatatypeProperty ;
+    rdfs:domain :WorkExperience ;
+    rdfs:range xsd:string .
+
+:companyUrl a owl:DatatypeProperty ;
+    rdfs:domain :WorkExperience ;
+    rdfs:range xsd:anyURI .
+
+:jobDescription a owl:DatatypeProperty ;
+    rdfs:domain :WorkExperience ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:description .
+
+:startDate a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf ( :WorkExperience :Education ) ] ;
+    rdfs:range xsd:date ;
+    owl:equivalentProperty schema:startDate .
+
+:endDate a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf ( :WorkExperience :Education ) ] ;
+    rdfs:range xsd:date ;
+    owl:equivalentProperty schema:endDate .
+
+:isCurrent a owl:DatatypeProperty ;
+    rdfs:domain :WorkExperience ;
+    rdfs:range xsd:boolean .
+
+:responsibilities a owl:DatatypeProperty ;
+    rdfs:domain :WorkExperience ;
+    rdfs:range xsd:string .
+
+:achievements a owl:DatatypeProperty ;
+    rdfs:domain :WorkExperience ;
+    rdfs:range xsd:string .
+
+:technologies a owl:DatatypeProperty ;
+    rdfs:domain :WorkExperience ;
+    rdfs:range xsd:string .
+
+# =========================
+# Education Properties
+# =========================
+
+:hasEducation a owl:ObjectProperty ;
+    rdfs:domain :Person ;
+    rdfs:range :Education ;
+    owl:equivalentProperty schema:alumniOf .
+
+:institution a owl:DatatypeProperty ;
+    rdfs:domain :Education ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:provider .
+
+:degree a owl:DatatypeProperty ;
+    rdfs:domain :Education ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:educationalLevel .
+
+:fieldOfStudy a owl:DatatypeProperty ;
+    rdfs:domain :Education ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:about .
+
+:gpa a owl:DatatypeProperty ;
+    rdfs:domain :Education ;
+    rdfs:range xsd:decimal .
+
+:honors a owl:DatatypeProperty ;
+    rdfs:domain :Education ;
+    rdfs:range xsd:string .
+
+# =========================
+# Skill Properties
+# =========================
+
+:hasSkill a owl:ObjectProperty ;
+    rdfs:domain :Person ;
+    rdfs:range :Skill ;
+    owl:equivalentProperty schema:knowsAbout .
+
+:skillName a owl:DatatypeProperty ;
+    rdfs:domain :Skill ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:name .
+
+:skillLevel a owl:DatatypeProperty ;
+    rdfs:domain :Skill ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Beginner, Intermediate, Advanced, Expert" .
+
+:yearsOfExperience a owl:DatatypeProperty ;
+    rdfs:domain :Skill ;
+    rdfs:range xsd:integer .
+
+:skillCategory a owl:DatatypeProperty ;
+    rdfs:domain :Skill ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Programming, Database, Cloud, etc." .
+
+# =========================
+# Certification Properties
+# =========================
+
+:hasCertification a owl:ObjectProperty ;
+    rdfs:domain :Person ;
+    rdfs:range :Certification ;
+    owl:equivalentProperty schema:hasCredential .
+
+:certificationName a owl:DatatypeProperty ;
+    rdfs:domain :Certification ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:name .
+
+:issuingOrganization a owl:DatatypeProperty ;
+    rdfs:domain :Certification ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:issuedBy .
+
+:issueDate a owl:DatatypeProperty ;
+    rdfs:domain :Certification ;
+    rdfs:range xsd:date ;
+    owl:equivalentProperty schema:dateCreated .
+
+:expirationDate a owl:DatatypeProperty ;
+    rdfs:domain :Certification ;
+    rdfs:range xsd:date ;
+    owl:equivalentProperty schema:expires .
+
+:credentialId a owl:DatatypeProperty ;
+    rdfs:domain :Certification ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:identifier .
+
+:credentialUrl a owl:DatatypeProperty ;
+    rdfs:domain :Certification ;
+    rdfs:range xsd:anyURI ;
+    owl:equivalentProperty schema:url .
+
+# =========================
+# Project Properties
+# =========================
+
+:hasProject a owl:ObjectProperty ;
+    rdfs:domain :Person ;
+    rdfs:range :Project .
+
+:projectName a owl:DatatypeProperty ;
+    rdfs:domain :Project ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:name .
+
+:projectDescription a owl:DatatypeProperty ;
+    rdfs:domain :Project ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:description .
+
+:projectUrl a owl:DatatypeProperty ;
+    rdfs:domain :Project ;
+    rdfs:range xsd:anyURI ;
+    owl:equivalentProperty schema:url .
+
+:projectRole a owl:DatatypeProperty ;
+    rdfs:domain :Project ;
+    rdfs:range xsd:string .
+
+:projectTechnologies a owl:DatatypeProperty ;
+    rdfs:domain :Project ;
+    rdfs:range xsd:string .
+
+# =========================
+# Language Properties
+# =========================
+
+:hasLanguage a owl:ObjectProperty ;
+    rdfs:domain :Person ;
+    rdfs:range :Language ;
+    owl:equivalentProperty schema:knowsLanguage .
+
+:languageName a owl:DatatypeProperty ;
+    rdfs:domain :Language ;
+    rdfs:range xsd:string ;
+    owl:equivalentProperty schema:name .
+
+:proficiencyLevel a owl:DatatypeProperty ;
+    rdfs:domain :Language ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Native, Fluent, Professional, Limited" .
+
+# =========================
+# SHACL Shapes for Validation
+# =========================
+
+:ValidResumeShape a sh:NodeShape ;
+    sh:targetClass :Resume ;
+    sh:property [
+        sh:path :belongsTo ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class :Person
+    ] .
+
+:ValidPersonShape a sh:NodeShape ;
+    sh:targetClass :Person ;
+    sh:property [
+        sh:path :fullName ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string
+    ] ;
+    sh:property [
+        sh:path :email ;
+        sh:minCount 1 ;
+        sh:pattern "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+    ] .
+
+:ValidWorkExperienceShape a sh:NodeShape ;
+    sh:targetClass :WorkExperience ;
+    sh:property [
+        sh:path :jobTitle ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string
+    ] ;
+    sh:property [
+        sh:path :company ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string
+    ] ;
+    sh:property [
+        sh:path :startDate ;
+        sh:minCount 1 ;
+        sh:datatype xsd:date
+    ] .

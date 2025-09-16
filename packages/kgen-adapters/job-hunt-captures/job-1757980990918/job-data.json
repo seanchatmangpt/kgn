@@ -1,0 +1,28 @@
+{
+  "company": "Tech Innovators Inc.",
+  "role": "Senior Software Engineer",
+  "location": "San Francisco, CA",
+  "salary": "Competitive",
+  "remote": false,
+  "requirements": [
+    "Bachelor's degree in Computer Science or related field",
+    "5+ years of experience in software development",
+    "Proficient in Java, Python, and JavaScript",
+    "Experience with Agile development methodologies",
+    "Strong problem-solving skills"
+  ],
+  "benefits": [
+    "Health insurance",
+    "401(k) plan",
+    "Paid parental leave",
+    "Flexible work hours"
+  ],
+  "description": "Join our dynamic team of software engineers to develop innovative solutions for our clients. This role involves working on complex projects, collaborating with cross-functional teams, and contributing to the overall growth of the company.",
+  "context": {
+    "url": "favorites://",
+    "title": "Start Page",
+    "browser": "Safari",
+    "timestamp": "2025-09-16T00:02:17.224Z",
+    "hash": "sha256-c054e4026720fc597e6e2e1b2bb772daf7bcf77dc6f9d506d833fffe4772e47e"
+  }
+}

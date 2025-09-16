@@ -1,0 +1,38 @@
+# SPARQL Queries for Sean Chatman's Resume
+
+# Get all programming skills with experience
+SELECT ?skill ?level ?years WHERE {
+  :sean-chatman :hasSkill ?skillNode .
+  ?skillNode :skillName ?skill ;
+             :skillCategory "Programming" ;
+             :skillLevel ?level ;
+             :yearsOfExperience ?years .
+}
+ORDER BY DESC(?years)
+
+# Get current work experience
+SELECT ?company ?title ?startDate WHERE {
+  :sean-chatman :hasWorkExperience ?exp .
+  ?exp :company ?company ;
+       :jobTitle ?title ;
+       :startDate ?startDate ;
+       :isCurrent true .
+}
+
+# Get all cloud technologies
+SELECT ?skill ?years WHERE {
+  :sean-chatman :hasSkill ?skillNode .
+  ?skillNode :skillName ?skill ;
+             :skillCategory "Cloud" ;
+             :yearsOfExperience ?years .
+}
+
+# Get education timeline
+SELECT ?institution ?degree ?field ?endDate WHERE {
+  :sean-chatman :hasEducation ?edu .
+  ?edu :institution ?institution ;
+       :degree ?degree ;
+       :fieldOfStudy ?field ;
+       :endDate ?endDate .
+}
+ORDER BY ?endDate

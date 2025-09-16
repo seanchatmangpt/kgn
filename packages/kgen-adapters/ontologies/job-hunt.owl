@@ -1,0 +1,302 @@
+@prefix : <https://jobhunt.me/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+# Job Hunting Ontology - Capturing Everything
+
+:JobHuntingOntology a owl:Ontology ;
+    dcterms:title "Job Hunting Ontology" ;
+    dcterms:description "Complete model for job hunting including browsing, applications, tracking" ;
+    owl:versionInfo "1.0.0" .
+
+# =========================
+# Core Classes
+# =========================
+
+:Candidate a owl:Class ;
+    rdfs:label "Candidate" ;
+    rdfs:comment "The person seeking employment" .
+
+:JobPosting a owl:Class ;
+    rdfs:label "Job Posting" ;
+    rdfs:comment "A job opportunity advertised by an employer" .
+
+:JobApplication a owl:Class ;
+    rdfs:label "Job Application" ;
+    rdfs:comment "An application submitted for a specific job" .
+
+:Screenshot a owl:Class ;
+    rdfs:label "Screenshot" ;
+    rdfs:comment "A captured screenshot of a job posting or portal" .
+
+:BrowsingSession a owl:Class ;
+    rdfs:label "Browsing Session" ;
+    rdfs:comment "A session of browsing job boards or company sites" .
+
+:PageVisit a owl:Class ;
+    rdfs:label "Page Visit" ;
+    rdfs:comment "A single page visit during job hunting" .
+
+:Resume a owl:Class ;
+    rdfs:label "Resume" ;
+    rdfs:comment "A version of the candidate's resume" .
+
+:CoverLetter a owl:Class ;
+    rdfs:label "Cover Letter" ;
+    rdfs:comment "A cover letter for a specific application" .
+
+:PortalSubmission a owl:Class ;
+    rdfs:label "Portal Submission" ;
+    rdfs:comment "Submission to a job portal or ATS" .
+
+:Interview a owl:Class ;
+    rdfs:label "Interview" ;
+    rdfs:comment "An interview for a job position" .
+
+:Rejection a owl:Class ;
+    rdfs:label "Rejection" ;
+    rdfs:comment "A rejection from an employer" .
+
+:Offer a owl:Class ;
+    rdfs:label "Offer" ;
+    rdfs:comment "A job offer from an employer" .
+
+# =========================
+# Provenance Classes
+# =========================
+
+:DataExtraction a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Data Extraction" ;
+    rdfs:comment "The process of extracting structured data from a screenshot" .
+
+:VisionModel a owl:Class ;
+    rdfs:subClassOf prov:Agent ;
+    rdfs:label "Vision Model" ;
+    rdfs:comment "An AI vision model used for data extraction" .
+
+# =========================
+# Properties - Candidate
+# =========================
+
+:hasName a owl:DatatypeProperty ;
+    rdfs:domain :Candidate ;
+    rdfs:range xsd:string .
+
+:hasEmail a owl:DatatypeProperty ;
+    rdfs:domain :Candidate ;
+    rdfs:range xsd:string .
+
+:hasSkill a owl:DatatypeProperty ;
+    rdfs:domain :Candidate ;
+    rdfs:range xsd:string .
+
+:hasExperience a owl:ObjectProperty ;
+    rdfs:domain :Candidate ;
+    rdfs:range :WorkExperience .
+
+:hasPreference a owl:ObjectProperty ;
+    rdfs:domain :Candidate ;
+    rdfs:range :JobPreference .
+
+# =========================
+# Properties - Job Posting
+# =========================
+
+:company a owl:DatatypeProperty ;
+    rdfs:domain :JobPosting ;
+    rdfs:range xsd:string .
+
+:role a owl:DatatypeProperty ;
+    rdfs:domain :JobPosting ;
+    rdfs:range xsd:string .
+
+:location a owl:DatatypeProperty ;
+    rdfs:domain :JobPosting ;
+    rdfs:range xsd:string .
+
+:salary a owl:DatatypeProperty ;
+    rdfs:domain :JobPosting ;
+    rdfs:range xsd:string .
+
+:isRemote a owl:DatatypeProperty ;
+    rdfs:domain :JobPosting ;
+    rdfs:range xsd:boolean .
+
+:postedAt a owl:DatatypeProperty ;
+    rdfs:domain :JobPosting ;
+    rdfs:range xsd:dateTime .
+
+:sourceUrl a owl:DatatypeProperty ;
+    rdfs:domain :JobPosting ;
+    rdfs:range xsd:anyURI .
+
+# =========================
+# Properties - Screenshots & Browsing
+# =========================
+
+:capturedAt a owl:DatatypeProperty ;
+    rdfs:domain :Screenshot ;
+    rdfs:range xsd:dateTime .
+
+:hasHash a owl:DatatypeProperty ;
+    rdfs:domain :Screenshot ;
+    rdfs:range xsd:string ;
+    rdfs:comment "SHA256 hash of the screenshot for provenance" .
+
+:pageUrl a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf ( :Screenshot :PageVisit ) ] ;
+    rdfs:range xsd:anyURI .
+
+:pageTitle a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf ( :Screenshot :PageVisit ) ] ;
+    rdfs:range xsd:string .
+
+:visitedAt a owl:DatatypeProperty ;
+    rdfs:domain :PageVisit ;
+    rdfs:range xsd:dateTime .
+
+:dwellTime a owl:DatatypeProperty ;
+    rdfs:domain :PageVisit ;
+    rdfs:range xsd:duration ;
+    rdfs:comment "How long the page was viewed" .
+
+# =========================
+# Properties - Applications
+# =========================
+
+:appliesTo a owl:ObjectProperty ;
+    rdfs:domain :JobApplication ;
+    rdfs:range :JobPosting .
+
+:applicant a owl:ObjectProperty ;
+    rdfs:domain :JobApplication ;
+    rdfs:range :Candidate .
+
+:applicationStatus a owl:DatatypeProperty ;
+    rdfs:domain :JobApplication ;
+    rdfs:range xsd:string ;
+    rdfs:comment "viewed, saved, applied, interviewing, rejected, offer" .
+
+:submittedAt a owl:DatatypeProperty ;
+    rdfs:domain :JobApplication ;
+    rdfs:range xsd:dateTime .
+
+:hasResume a owl:ObjectProperty ;
+    rdfs:domain :JobApplication ;
+    rdfs:range :Resume .
+
+:hasCoverLetter a owl:ObjectProperty ;
+    rdfs:domain :JobApplication ;
+    rdfs:range :CoverLetter .
+
+:submittedVia a owl:ObjectProperty ;
+    rdfs:domain :JobApplication ;
+    rdfs:range :PortalSubmission .
+
+# =========================
+# Properties - Provenance
+# =========================
+
+:derivedFrom a owl:ObjectProperty ;
+    rdfs:domain :JobPosting ;
+    rdfs:range :Screenshot ;
+    rdfs:comment "Links extracted data back to source screenshot" .
+
+:extractedBy a owl:ObjectProperty ;
+    rdfs:domain :JobPosting ;
+    rdfs:range :VisionModel .
+
+:extractedAt a owl:DatatypeProperty ;
+    rdfs:domain :DataExtraction ;
+    rdfs:range xsd:dateTime .
+
+:confidence a owl:DatatypeProperty ;
+    rdfs:domain :DataExtraction ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "Confidence score of the extraction (0-1)" .
+
+# =========================
+# Properties - Documents
+# =========================
+
+:versionOf a owl:ObjectProperty ;
+    rdfs:domain [ owl:unionOf ( :Resume :CoverLetter ) ] ;
+    rdfs:range [ owl:unionOf ( :Resume :CoverLetter ) ] ;
+    rdfs:comment "Links to previous version" .
+
+:customizedFor a owl:ObjectProperty ;
+    rdfs:domain [ owl:unionOf ( :Resume :CoverLetter ) ] ;
+    rdfs:range :JobPosting .
+
+:generatedAt a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf ( :Resume :CoverLetter ) ] ;
+    rdfs:range xsd:dateTime .
+
+:contentHash a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf ( :Resume :CoverLetter ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Hash of document content for deduplication" .
+
+# =========================
+# Properties - Portal Tracking
+# =========================
+
+:portal a owl:DatatypeProperty ;
+    rdfs:domain :PortalSubmission ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Name of the portal (LinkedIn, Indeed, Workday, etc.)" .
+
+:submissionId a owl:DatatypeProperty ;
+    rdfs:domain :PortalSubmission ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Portal's internal ID for the submission" .
+
+:portalStatus a owl:DatatypeProperty ;
+    rdfs:domain :PortalSubmission ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Status reported by the portal" .
+
+# =========================
+# SHACL Shapes for Validation
+# =========================
+
+:ValidJobApplicationShape a sh:NodeShape ;
+    sh:targetClass :JobApplication ;
+    sh:property [
+        sh:path :appliesTo ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class :JobPosting
+    ] ;
+    sh:property [
+        sh:path :applicationStatus ;
+        sh:minCount 1 ;
+        sh:in ( "viewed" "saved" "applied" "interviewing" "rejected" "offer" )
+    ] ;
+    sh:property [
+        sh:path :submittedAt ;
+        sh:datatype xsd:dateTime
+    ] .
+
+:CompleteScreenshotShape a sh:NodeShape ;
+    sh:targetClass :Screenshot ;
+    sh:property [
+        sh:path :hasHash ;
+        sh:minCount 1 ;
+        sh:pattern "^sha256-[a-f0-9]{64}$"
+    ] ;
+    sh:property [
+        sh:path :capturedAt ;
+        sh:minCount 1 ;
+        sh:datatype xsd:dateTime
+    ] ;
+    sh:property [
+        sh:path :pageUrl ;
+        sh:minCount 1 ;
+        sh:datatype xsd:anyURI
+    ] .
