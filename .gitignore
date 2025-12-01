@@ -47,6 +47,7 @@ temp/
 # Generated test directories and files
 demo-templates-*/
 test-templates-*/
+test-workspace-*/
 validation-*/
 *-test-report.*
 *-validation.*
