@@ -420,6 +420,24 @@ export const pick = (obj, ...keys) => {
   return result;
 };
 
+/**
+ * Convert object to array of [key, value] pairs for iteration
+ * Enables Nunjucks iteration: {% for key, value in obj | items %}
+ * @param {any} obj - Input object
+ * @returns {Array} Array of [key, value] pairs
+ */
+export const items = (obj) => {
+  if (!isObject(obj)) return [];
+  return Object.entries(obj);
+};
+
+/**
+ * Convert object to key-value pairs (alias for items)
+ * @param {any} obj - Input object
+ * @returns {Array} Array of [key, value] pairs
+ */
+export const dictItems = items;
+
 // Collection of all data filters for easy import
 export const dataFilters = {
   json,
@@ -453,7 +471,9 @@ export const dataFilters = {
   abs,
   set,
   omit,
-  pick
+  pick,
+  items,
+  dictItems
 };
 
 export default dataFilters;
