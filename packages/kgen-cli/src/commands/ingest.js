@@ -228,6 +228,11 @@ async function loadIngestManifest(manifestPath) {
  * Execute full ingestion pipeline
  */
 async function executeIngestionPipeline({ manifest, source, outputDir, deterministic, anchor }) {
+  // Load manifest if path is provided
+  if (typeof manifest === 'string') {
+    manifest = await loadIngestManifest(manifest);
+  }
+
   const startTime = Date.now();
   const environment = captureEnvironment();
 
@@ -282,7 +287,8 @@ async function executeIngestionPipeline({ manifest, source, outputDir, determini
         rejectPack: rejectPack.path
       });
 
-      result.quarantined = true;
+      result.quarantine = true;
+      result.quarantined = true; // Keep for backward compatibility
       result.rejectPack = rejectPack;
 
       console.log(`⚠️  Data quarantined: ${rejectPack.path}`);
@@ -321,6 +327,12 @@ async function executeIngestionPipeline({ manifest, source, outputDir, determini
     });
 
     result.artifacts.push(kpack);
+    result.kpack = {
+      id: kpack.manifest.name,
+      path: kpack.path,
+      hash: kpack.hash,
+      manifest: kpack.manifest
+    };
 
     // Stage 6: Determinism Proof
     if (deterministic) {
@@ -331,7 +343,8 @@ async function executeIngestionPipeline({ manifest, source, outputDir, determini
         environment
       });
 
-      result.determinismProof = proof;
+      result.determinism = proof;
+      result.determinismProof = proof; // Keep for backward compatibility
       result.artifacts.push({
         type: 'determinism-proof',
         path: proof.path,
@@ -405,6 +418,9 @@ async function transpileToTurtle(sourceData, mappingConfig) {
   const { z } = await import('zod');
   const { createTranspilationModel, pullModelIfNeeded } = await import('../config/ai-providers.js');
 
+  // Get the AI model
+  const model = createTranspilationModel();
+
   // Schema for Turtle output
   const TurtleSchema = z.object({
     prefixes: z.array(z.string()),
@@ -419,7 +435,7 @@ async function transpileToTurtle(sourceData, mappingConfig) {
 Convert the following JSON data to Turtle RDF format.
 Use the mapping query as a guide:
 
-${mappingConfig.query}
+${mappingConfig.query || ''}
 
 Source Data:
 ${JSON.stringify(sourceData, null, 2)}
@@ -429,7 +445,7 @@ Be deterministic and consistent in your output.
 `;
 
   const result = await generateObject({
-    model: openai(mappingConfig.model || 'gpt-4-turbo'),
+    model,
     schema: TurtleSchema,
     prompt,
     temperature: 0, // Deterministic
@@ -575,18 +591,30 @@ async function createIngestedKPack({ manifest, sourceData, turtleGraph, answers,
 async function createDeterminismProof({ inputs, outputs, environment }) {
   // This would use the determinism command
   // For now, creating a simple proof
+  const inputHashes = await Promise.all(inputs.map(async i => ({
+    path: i,
+    hash: await createContentAddress(await fs.readFile(i))
+  })));
+
+  const outputHashes = await Promise.all(outputs.map(async o => ({
+    path: o,
+    hash: await createContentAddress(JSON.stringify({ path: o }))
+  })));
+
+  // Create merkle root from output hashes (simplified)
+  const merkle = await createContentAddress(
+    outputHashes.map(o => o.hash).sort().join('')
+  );
+
   const proof = {
     apiVersion: 'kpack/determinism-v1',
     timestamp: new Date().toISOString(),
     environment,
-    inputs: await Promise.all(inputs.map(async i => ({
-      path: i,
-      hash: await createContentAddress(await fs.readFile(i))
-    }))),
-    outputs: await Promise.all(outputs.map(async o => ({
-      path: o,
-      hash: await createContentAddress(JSON.stringify({ path: o }))
-    })))
+    inputs: inputHashes,
+    outputs: {
+      merkle,
+      artifacts: outputHashes
+    }
   };
 
   const proofPath = join('./DETERMINISM', `proof-${Date.now()}.json`);
@@ -730,15 +758,51 @@ WHERE {
 /**
  * Validate source against manifest
  */
-async function validateSource({ sourceFile, manifest, verbose }) {
-  const sourceData = await readSourceData(sourceFile, manifest.adapters);
+async function validateSource({ source, sourceFile, manifest, verbose }) {
+  // Support both 'source' and 'sourceFile' parameter names
+  const sourcePath = source || sourceFile;
+
+  // Load manifest if path is provided
+  if (typeof manifest === 'string') {
+    manifest = await loadIngestManifest(manifest);
+  }
+
+  const stages = [];
+
+  // Stage 1: Read source
+  const sourceData = await readSourceData(sourcePath, manifest.adapters);
+  stages.push({
+    name: 'source-adaptation',
+    status: 'success',
+    records: Array.isArray(sourceData) ? sourceData.length : 1
+  });
+
+  // Stage 2: Transpile to Turtle
   const turtleGraph = await transpileToTurtle(sourceData, manifest.mapping);
+  stages.push({
+    name: 'transpilation',
+    status: 'success',
+    triples: turtleGraph.split('\n').filter(l => l.trim()).length
+  });
+
+  // Stage 3: SHACL validation
   const validation = await validateWithSHACL(turtleGraph, manifest.validation);
+  stages.push({
+    name: 'validation',
+    status: validation.conforms ? 'success' : 'failed',
+    conforms: validation.conforms
+  });
 
   return {
-    source: sourceFile,
+    source: sourcePath,
     valid: validation.conforms,
     violations: validation.results,
+    stages,
+    report: {
+      conforms: validation.conforms,
+      violations: validation.results,
+      summary: `${validation.conforms ? 'Valid' : 'Invalid'} - ${validation.results.length} violations`
+    },
     stats: {
       records: Array.isArray(sourceData) ? sourceData.length : 1,
       fields: extractFields(sourceData).length
@@ -806,4 +870,12 @@ function displayValidationResults(validation) {
   }
 }
 
+// Export the command as default
 export default ingestCommand;
+
+// Export core functions for testing and programmatic use
+export {
+  executeIngestionPipeline as runIngestion,
+  validateSource as validateData,
+  generateMapping
+};
