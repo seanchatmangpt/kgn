@@ -22,9 +22,16 @@ export function createMockCASStorage() {
 
   const storage = {
     // Core storage operations
-    store: vi.fn(async (key, content, metadata = {}) => {
-      const hash = `mock-hash-${Date.now()}`;
-      mockStorage.set(key, { content, metadata, hash, size: content.length });
+    store: vi.fn(async (content, metadata = {}, key = null) => {
+      // Support both parameter orders for flexibility
+      // If first param looks like a key (string) and second like content, swap them
+      if (typeof content === 'string' && content.startsWith('test-') && typeof metadata === 'string') {
+        [key, content, metadata] = [content, metadata, key || {}];
+      }
+
+      const actualKey = key || `auto-key-${Date.now()}-${Math.random()}`;
+      const hash = `mock-hash-${Date.now()}-${Math.random()}`;
+      mockStorage.set(actualKey, { content, metadata, hash, size: content.length });
       return { hash, existed: false, size: content.length };
     }),
 
