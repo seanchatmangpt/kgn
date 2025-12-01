@@ -18,7 +18,7 @@
     "@zazuko/env-node": "^3.0.0",
     "ai": "^4.0.0",
     "canonicalize": "^2.0.0",
-    "citty": "workspace:^0.1.5",
+    "citty": "^0.1.5",
     "clownface": "^2.0.3",
     "csv-parse": "^5.5.3",
     "ejs": "^3.1.9",
