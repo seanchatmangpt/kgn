@@ -409,3 +409,438 @@ views {
   }
 }
 }
+
+Here’s a **pnpm monorepo** for **gitvan**. Pure JS. ESM. No TypeScript. Happy path only.
+
+```
+gitvan/
+├─ package.json
+├─ pnpm-workspace.yaml
+├─ README.md
+└─ packages/
+   ├─ cli/
+   │  ├─ package.json
+   │  └─ bin/gitvan.js
+   ├─ core/
+   │  ├─ package.json
+   │  └─ index.js
+   ├─ daemon/
+   │  ├─ package.json
+   │  └─ index.js
+   ├─ llm/
+   │  ├─ package.json
+   │  └─ index.js
+   ├─ schemas/
+   │  ├─ package.json
+   │  └─ index.js
+   └─ cookbook/
+      ├─ package.json
+      └─ recipes/
+         ├─ dev-diary.json
+         └─ changelog.json
+```
+
+### `/package.json`
+
+```json
+{
+  "name": "gitvan-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm -r start",
+    "cli": "node packages/cli/bin/gitvan.js"
+  }
+}
+```
+
+### `/pnpm-workspace.yaml`
+
+```yaml
+packages:
+  - "packages/*"
+```
+
+### `/packages/cli/package.json`
+
+```json
+{
+  "name": "@gitvan/cli",
+  "version": "0.0.0",
+  "type": "module",
+  "bin": { "gitvan": "bin/gitvan.js" },
+  "dependencies": {
+    "citty": "^0.1.6",
+    "@gitvan/core": "workspace:*",
+    "@gitvan/daemon": "workspace:*",
+    "@gitvan/llm": "workspace:*",
+    "@gitvan/schemas": "workspace:*"
+  }
+}
+```
+
+### `/packages/cli/bin/gitvan.js`
+
+```js
+#!/usr/bin/env node
+import { defineCommand, runMain } from "citty";
+import * as core from "@gitvan/core/index.js";
+import * as daemon from "@gitvan/daemon/index.js";
+import * as llm from "@gitvan/llm/index.js";
+import { RecipeSchema } from "@gitvan/schemas/index.js";
+import fs from "node:fs";
+
+const repo = defineCommand({
+  meta: { name: "repo" },
+  subCommands: {
+    init: defineCommand({
+      run: async () => { await core.git.init({ dir: process.cwd() }); await core.git.configUser("Workflow Bot","bot@example.com"); console.log("repo ready"); }
+    }),
+    verify: defineCommand({ run: async () => { console.log("verify ok"); } }),
+    diagnose: defineCommand({ run: async () => { console.log("notesRef:", core.NOTES_REF); } })
+  }
+});
+
+const recipe = defineCommand({
+  meta: { name: "recipe" },
+  subCommands: {
+    add: defineCommand({
+      args: { file: { type: "positional", required: true } },
+      run: async ({ args }) => {
+        const json = JSON.parse(fs.readFileSync(args.file, "utf8"));
+        const r = RecipeSchema.parse(json);
+        await core.git.note(JSON.stringify(r), core.NOTES_REF);
+        console.log("added:", r.name);
+      }
+    }),
+    list: defineCommand({
+      run: async () => { const out = await core.git.exec(`notes --ref=${core.NOTES_REF} list`); console.log(out); }
+    }),
+    run: defineCommand({
+      args: { id: { type: "positional", required: true } },
+      run: async ({ args }) => { await core.applyRecipeId(args.id); console.log("ran:", args.id); }
+    })
+  }
+});
+
+const cookbook = defineCommand({
+  meta: { name: "cookbook" },
+  subCommands: {
+    install: defineCommand({
+      args: { name: { type: "positional", required: true } },
+      run: async ({ args }) => {
+        const p = new URL(`../../cookbook/recipes/${args.name}.json`, import.meta.url);
+        const json = JSON.parse(fs.readFileSync(p, "utf8"));
+        await core.git.note(JSON.stringify(json), core.NOTES_REF);
+        console.log("installed:", args.name);
+      }
+    })
+  }
+});
+
+const conversation = defineCommand({
+  meta: { name: "conversation" },
+  subCommands: {
+    apply: defineCommand({
+      args: { prompt: { type: "positional", required: true } },
+      run: async ({ args }) => {
+        const text = await llm.generate({ model: "llama3.2", prompt: `Emit a gitvan recipe JSON only.\nUser: ${args.prompt}` });
+        const recipeObj = RecipeSchema.parse(JSON.parse(text));
+        await core.applyRecipe(recipeObj);
+        console.log("applied:", recipeObj.name);
+      }
+    })
+  }
+});
+
+const daemonCmd = defineCommand({
+  meta: { name: "daemon" },
+  subCommands: {
+    start: defineCommand({
+      args: { interval: { type: "string", default: "1500" } },
+      run: async ({ args }) => { await daemon.loop({ intervalMs: Number(args.interval) }); }
+    }),
+    once: defineCommand({ run: async () => { await daemon.tick(); } })
+  }
+});
+
+const llmCmd = defineCommand({
+  meta: { name: "llm" },
+  subCommands: {
+    call: defineCommand({
+      args: { prompt: { type: "positional", required: true } },
+      run: async ({ args }) => {
+        const text = await llm.generate({ model: "llama3.2", prompt: args.prompt });
+        await core.git.note(JSON.stringify({ kind:"llm-call", prompt: args.prompt, output: text }), core.RESULTS_REF);
+        console.log(text);
+      }
+    })
+  }
+});
+
+const main = defineCommand({
+  meta: { name: "gitvan" },
+  subCommands: { repo, recipe, cookbook, conversation, daemon: daemonCmd, llm: llmCmd }
+});
+
+runMain(main);
+```
+
+### `/packages/core/package.json`
+
+```json
+{
+  "name": "@gitvan/core",
+  "version": "0.0.0",
+  "type": "module"
+}
+```
+
+### `/packages/core/index.js`
+
+```js
+import { execSync } from "node:child_process";
+import fs from "node:fs";
+
+export const NOTES_REF = "refs/notes/gitvan";
+export const RESULTS_REF = "refs/notes/gitvan/results";
+
+function sh(cmd) { return execSync(`git -C "${process.cwd()}" ${cmd}`, { stdio: ["ignore","pipe","inherit"] }).toString().trim(); }
+
+export const git = {
+  init: async ({ dir }) => { if (!fs.existsSync(`${dir}/.git`)) sh("init"); },
+  exec: async (cmd) => sh(cmd),
+  checkout: async (ref) => sh(`checkout ${ref}`),
+  branch: async (name) => sh(`checkout -b ${name}`),
+  merge: async (ref, msg) => sh(`merge --no-ff -m "${msg||`merge ${ref}`}" ${ref}`),
+  tag: async (name, msg) => sh(`tag -a ${name} -m "${msg||name}"`),
+  revert: async (ref) => sh(`revert --no-edit ${ref}`),
+  resetHard: async (ref) => sh(`reset --hard ${ref}`),
+  note: async (message, ref = NOTES_REF) => sh(`notes --ref=${ref} add -m '${message.replace(/'/g,"'\\''")}'`),
+  lastMessage: async () => sh(`log -1 --pretty=%B`),
+  configUser: async (name,email) => { sh(`config user.name "${name}"`); sh(`config user.email "${email}"`); }
+};
+
+// minimal patterns (extend as needed)
+export const workflow = {
+  async sequence(msg) { sh(`commit --allow-empty -m "${msg}"`); return true; },
+  async parallelSplit(branch) { sh(`checkout -b ${branch}`); sh(`commit --allow-empty -m "start:${branch}"`); return true; },
+  async synchronize(branch) { sh(`checkout main`); sh(`merge --no-ff -m "sync:${branch}" ${branch}`); return true; },
+  async exclusiveChoice(branch) { sh(`checkout -b ${branch}`); return true; },
+  async milestone(tag) { sh(`tag -a ${tag} -m "${tag}"`); return true; },
+  async taskData(k,v){ await git.note(JSON.stringify({ kind:"task-data", [k]: v }), NOTES_REF); return true; }
+};
+
+// naive in-repo “registry” of recipes by `name` in notes
+export async function applyRecipeId(idOrName) {
+  const list = sh(`notes --ref=${NOTES_REF} list`);
+  const lines = list.split("\n").filter(Boolean);
+  for (const l of lines) {
+    const sha = l.split(" ")[0];
+    const raw = sh(`notes --ref=${NOTES_REF} show ${sha}`);
+    try {
+      const j = JSON.parse(raw);
+      if (j.kind === "gitvan-recipe" && (j.name === idOrName || j.id === idOrName)) return applyRecipe(j);
+    } catch {}
+  }
+}
+
+export async function applyRecipe(recipe) {
+  for (const s of recipe.steps) {
+    if (s.kind === "sequence") await workflow.sequence(s.args?.msg || s.id);
+    else if (s.kind === "milestone") await workflow.milestone(s.args?.tag || s.id);
+    else if (s.kind === "taskData") await workflow.taskData(s.args.key, s.args.value);
+    else if (s.kind === "cli-call") sh(`${s.args.cmd} ${ (s.args.args||[]).join(" ") }`);
+    else if (s.kind === "llm-call") {
+      // marker only; daemon/llm package handles real calls
+      await git.note(JSON.stringify({ kind:"llm-call", id:s.id, model:s.args?.model, prompt:s.args?.prompt }), NOTES_REF);
+    }
+  }
+  await git.note(JSON.stringify({ kind:"recipe-run", name:recipe.name, ts:new Date().toISOString() }), RESULTS_REF);
+}
+```
+
+### `/packages/daemon/package.json`
+
+```json
+{
+  "name": "@gitvan/daemon",
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@gitvan/core": "workspace:*",
+    "@gitvan/llm": "workspace:*"
+  }
+}
+```
+
+### `/packages/daemon/index.js`
+
+```js
+import { git, NOTES_REF, RESULTS_REF } from "@gitvan/core/index.js";
+import * as llm from "@gitvan/llm/index.js";
+
+function recentShas() {
+  const out = (await git.exec(`log --pretty=%H -n 300 --no-show-signature`));
+  return out ? out.split("\n").filter(Boolean) : [];
+}
+
+async function readNotes(sha) {
+  try { const raw = await git.exec(`notes --ref=${NOTES_REF} show ${sha}`); return JSON.parse(raw); }
+  catch { return null; }
+}
+
+async function handleNote(n, sha) {
+  if (n.wf === "cron") return; // cron omitted in happy path
+  if (n.run?.type === "llm-call") {
+    const text = await llm.generate({ model: n.run.model, prompt: n.run.prompt });
+    await git.note(JSON.stringify({ kind:"workflow-receipt", id:n.id, status:"OK", ts:new Date().toISOString(), commit:sha, action:"llm-call", output: text }), RESULTS_REF);
+  }
+  if (n.run?.type === "cli-call") {
+    await git.exec(`${n.run.cmd} ${(n.run.args||[]).join(" ")}`);
+    await git.note(JSON.stringify({ kind:"workflow-receipt", id:n.id, status:"OK", ts:new Date().toISOString(), commit:sha, action:"cli-call" }), RESULTS_REF);
+  }
+}
+
+export async function tick() {
+  for (const sha of await recentShas()) {
+    const n = await readNotes(sha);
+    if (!n) continue;
+    if (Array.isArray(n)) for (const x of n) await handleNote(x, sha);
+    else await handleNote(n, sha);
+  }
+}
+
+export async function loop({ intervalMs = 1500 } = {}) {
+  for (;;) { await tick(); await new Promise(r => setTimeout(r, intervalMs)); }
+}
+```
+
+### `/packages/llm/package.json`
+
+```json
+{
+  "name": "@gitvan/llm",
+  "version": "0.0.0",
+  "type": "module"
+}
+```
+
+### `/packages/llm/index.js`
+
+```js
+const OLLAMA = process.env.OLLAMA_BASE || "http://localhost:11434";
+
+export async function generate({ model, prompt, options = {} }) {
+  const res = await fetch(`${OLLAMA}/api/generate`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model, prompt, options, stream: false })
+  });
+  const j = await res.json();
+  return j.response || "";
+}
+
+export async function embed({ model, text }) {
+  const res = await fetch(`${OLLAMA}/api/embeddings`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model, prompt: text })
+  });
+  const j = await res.json();
+  return j.embedding || [];
+}
+```
+
+### `/packages/schemas/package.json`
+
+```json
+{
+  "name": "@gitvan/schemas",
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": { "zod": "^3.23.8" }
+}
+```
+
+### `/packages/schemas/index.js`
+
+```js
+import { z } from "zod";
+
+const Step = z.object({
+  id: z.string(),
+  kind: z.enum(["sequence","milestone","taskData","cli-call","llm-call"]),
+  args: z.record(z.any()).optional()
+});
+
+export const RecipeSchema = z.object({
+  kind: z.literal("gitvan-recipe"),
+  name: z.string(),
+  desc: z.string(),
+  version: z.string(),
+  tags: z.array(z.string()).default([]),
+  steps: z.array(Step)
+});
+```
+
+### `/packages/cookbook/package.json`
+
+```json
+{
+  "name": "@gitvan/cookbook",
+  "version": "0.0.0",
+  "type": "module"
+}
+```
+
+### `/packages/cookbook/recipes/dev-diary.json`
+
+```json
+{
+  "kind": "gitvan-recipe",
+  "name": "dev-diary",
+  "desc": "Summarize commits into a daily diary",
+  "version": "v0.1.0",
+  "tags": ["diary","llm"],
+  "steps": [
+    { "id":"collect", "kind":"cli-call", "args":{ "cmd":"git", "args":["log","--since=1.day","--oneline"] } },
+    { "id":"summarize", "kind":"llm-call", "args":{ "model":"llama3.2", "prompt":"Summarize today:\\n{{collect.output}}" } },
+    { "id":"store", "kind":"taskData", "args":{ "key":"dev-diary", "value":"{{summarize.output}}" } }
+  ]
+}
+```
+
+### `/packages/cookbook/recipes/changelog.json`
+
+```json
+{
+  "kind": "gitvan-recipe",
+  "name": "changelog",
+  "desc": "Generate CHANGELOG from last tag",
+  "version": "v0.1.0",
+  "tags": ["release"],
+  "steps": [
+    { "id":"since", "kind":"cli-call", "args":{ "cmd":"bash", "args":["-lc","git describe --tags --abbrev=0"] } },
+    { "id":"collect", "kind":"cli-call", "args":{ "cmd":"bash", "args":["-lc","git log $(git describe --tags --abbrev=0)..HEAD --pretty=format:'* %s'"] } },
+    { "id":"write", "kind":"cli-call", "args":{ "cmd":"bash", "args":["-lc","echo \"## Unreleased\n\n{{collect.output}}\" > CHANGELOG.md && git add CHANGELOG.md && git commit -m 'chore: update changelog'"] } }
+  ]
+}
+```
+
+### `/README.md`
+
+```md
+# gitvan (pnpm monorepo, JS)
+
+## Bootstrap
+pnpm i
+pnpm run cli repo init
+
+## Use
+gitvan cookbook install dev-diary
+gitvan recipe run dev-diary
+gitvan daemon start
+```
+
+Done.

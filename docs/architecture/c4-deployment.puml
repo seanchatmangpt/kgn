@@ -1,0 +1,91 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+
+LAYOUT_WITH_LEGEND()
+
+title GITVAN Deployment Architecture - Local vs CI/CD
+
+Deployment_Node(dev_machine, "Developer Machine", "Local Development") {
+    Deployment_Node(node_runtime, "Node.js Runtime", "v18+") {
+        Container(gitvan_cli, "GITVAN CLI", "JavaScript", "Interactive workflow\ndesign and testing")
+        Container(daemon_dev, "Daemon (Dev)", "JavaScript", "Local workflow\nexecution")
+    }
+
+    Deployment_Node(git_local, "Local Git", "Git v2.30+") {
+        ContainerDb(repo_local, "Working Repository", "Git", "Development workflow\nhistory and notes")
+        ContainerDb(notes_local, "Workflow Notes", "refs/notes/*", "Local trigger\ndefinitions")
+    }
+
+    Deployment_Node(llm_local, "Local LLM", "Ollama") {
+        Container(ollama_service, "Ollama Service", "REST API", "Local AI for recipe\ngeneration")
+    }
+}
+
+Deployment_Node(ci_server, "CI/CD Server", "GitHub Actions / Jenkins") {
+    Deployment_Node(runner_env, "Runner Environment", "Ubuntu/Node.js") {
+        Container(gitvan_ci, "GITVAN CLI", "JavaScript", "Automated workflow\nexecution")
+        Container(daemon_ci, "Daemon (CI)", "JavaScript", "Event-driven\nworkflow processing")
+    }
+
+    Deployment_Node(git_ci, "CI Git Environment", "Git + GPG") {
+        ContainerDb(repo_ci, "Cloned Repository", "Git", "CI workflow execution\nwith signed commits")
+        ContainerDb(secrets_store, "GPG Secrets", "Environment", "Bot signing keys\nand credentials")
+    }
+}
+
+Deployment_Node(git_remote, "Git Remote", "GitHub/GitLab/Gitea") {
+    ContainerDb(origin_repo, "Origin Repository", "Git", "Authoritative workflow\nhistory and artifacts")
+    ContainerDb(protected_refs, "Protected Branches", "Git Hooks", "Enforcement of\nworkflow policies")
+}
+
+Deployment_Node(llm_remote, "Remote LLM", "Cloud AI Services") {
+    Container(openai_api, "OpenAI API", "REST API", "Cloud AI for complex\nworkflow generation")
+}
+
+' Local development relationships
+Rel(gitvan_cli, daemon_dev, "Spawns", "local testing")
+Rel(daemon_dev, repo_local, "Monitors", "git events")
+Rel(gitvan_cli, repo_local, "Executes", "git workflows")
+Rel(daemon_dev, notes_local, "Reads", "trigger configs")
+Rel(gitvan_cli, ollama_service, "Queries", "recipe generation")
+
+' CI/CD relationships
+Rel(gitvan_ci, daemon_ci, "Orchestrates", "automated flows")
+Rel(daemon_ci, repo_ci, "Executes", "workflows")
+Rel(gitvan_ci, secrets_store, "Uses", "signing keys")
+Rel(daemon_ci, openai_api, "Calls", "cloud AI", "optional")
+
+' Remote sync relationships
+Rel(repo_local, origin_repo, "Push/Pull", "git sync")
+Rel(repo_ci, origin_repo, "Clone/Push", "CI operations")
+Rel(protected_refs, origin_repo, "Enforces", "policies")
+
+' Cross-environment relationships
+Rel_L(gitvan_cli, gitvan_ci, "Same codebase", "version parity")
+Rel_L(daemon_dev, daemon_ci, "Same logic", "environment vars")
+
+note as deployment_note
+**Deployment Characteristics:**
+
+**Local Development:**
+- Interactive CLI usage
+- Real-time daemon testing
+- Local LLM for privacy
+- Rapid iteration cycle
+
+**CI/CD Production:**
+- Automated execution
+- Signed commit enforcement
+- Remote LLM for scale
+- Policy enforcement
+- Audit trail generation
+
+**Security Boundaries:**
+- GPG keys isolated per environment
+- Protected branch enforcement
+- Signature verification required
+- Secrets management integration
+end note
+
+SHOW_LEGEND()
+@enduml

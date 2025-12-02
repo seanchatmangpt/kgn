@@ -1,0 +1,50 @@
+{
+  "kind": "gitvan-recipe",
+  "name": "dev-diary",
+  "desc": "Generate a daily development diary from commit history",
+  "version": "v1.0.0",
+  "author": "GITVAN Team",
+  "tags": ["diary", "llm", "daily", "summary"],
+  "steps": [
+    {
+      "id": "collect-commits",
+      "kind": "cli-call",
+      "description": "Collect commits from the last 24 hours",
+      "args": {
+        "cmd": "git",
+        "args": ["log", "--since=24.hours.ago", "--oneline", "--no-merges"]
+      }
+    },
+    {
+      "id": "summarize-work",
+      "kind": "llm-call",
+      "description": "Create an intelligent summary of the day's work",
+      "args": {
+        "model": "llama3.2",
+        "prompt": "Create a concise daily development diary entry from these Git commits. Focus on what was accomplished, challenges faced, and next steps. Commits: {{collect-commits.output}}",
+        "options": {
+          "temperature": 0.7,
+          "max_tokens": 500
+        }
+      }
+    },
+    {
+      "id": "store-diary",
+      "kind": "taskData",
+      "description": "Store the diary entry in workflow data",
+      "args": {
+        "key": "dev-diary",
+        "value": "{{summarize-work.response}}"
+      }
+    },
+    {
+      "id": "milestone-diary",
+      "kind": "milestone",
+      "description": "Create a milestone for the diary entry",
+      "args": {
+        "tag": "diary-{{date}}",
+        "message": "Daily diary entry created"
+      }
+    }
+  ]
+}

@@ -56,19 +56,29 @@ export class CanonAdapter {
   }
 
   /**
-   * Canonicalize Turtle content (pass-through or stable formatter)
+   * Canonicalize Turtle content using URDNA2015 algorithm
    * @param {string} ttl - Turtle content to canonicalize
-   * @returns {string} Canonical Turtle string
+   * @returns {Promise<string>} Canonical N-Quads string (URDNA2015)
    */
-  turtle(ttl) {
+  async turtle(ttl) {
     if (!ttl || typeof ttl !== 'string') {
       throw new Error('Invalid Turtle content provided')
     }
 
     try {
-      // For now, implement basic normalization
-      // TODO: Use proper RDF canonicalization algorithm (c14n)
-      return this._normalizeTurtle(ttl)
+      // CRITICAL FIX: Use proper URDNA2015 canonicalization via unrdf
+      const { parseTurtle, canonicalize } = await import('@kgen/core/rdf/unrdf-wrapper');
+
+      // Parse Turtle to RDF store
+      const store = await parseTurtle(ttl, 'http://example.org/');
+
+      // Get canonical N-Quads using URDNA2015 algorithm
+      const canonicalNQuads = await canonicalize(store, {
+        algorithm: 'URDNA2015',
+        produceGeneralizedRdf: false
+      });
+
+      return canonicalNQuads;
     } catch (error) {
       throw new Error(`Failed to canonicalize Turtle: ${error.message}`)
     }

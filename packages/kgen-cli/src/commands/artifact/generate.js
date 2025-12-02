@@ -6,11 +6,13 @@
  */
 
 import { defineCommand } from 'citty';
-import { readFileSync, writeFileSync, existsSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { resolve, dirname, join, basename } from 'path';
 import crypto from 'crypto';
+import nunjucks from 'nunjucks';
+import { parseTurtle, storeToContext } from '@kgen/core/rdf/unrdf-wrapper';
 import { TemplateEngine } from '@kgen/templates';
-import { createEngine } from '@kgen/core';
+// Engine is available from: import { Engine } from '@kgen/core';
 import { createAdapterSuite } from '@kgen/adapters';
 
 import { success, error, output, getDeterministicTimestamp } from '../../utils/output.js';
@@ -210,70 +212,47 @@ export default defineCommand({
         let deterministicContent;
 
         try {
-          // Create KGEN engine with ports & adapters
-          const adapters = createAdapterSuite();
+          // 1. Parse RDF graph using unrdf
+          const graphContent = readFileSync(args.graph, 'utf8');
+          const store = await parseTurtle(graphContent, 'http://example.org/');
 
-          // Initialize CAS storage directory
-          const { mkdirSync } = await import('fs');
-          mkdirSync('./cas-storage', { recursive: true });
+          // 2. Transform Store → Template Context (THE MISSING PIECE!)
+          const rdfContext = storeToContext(store, {});
 
-          // Map adapters to the port names expected by the engine
-          const ports = {
-            cas: adapters.cas,
-            git: adapters.git,
-            hash: adapters.hash,
-            sign: adapters.sign, // Fixed: adapter suite exports 'sign'
-            rdf: adapters.rdf,
-            canon: adapters.canon,
-            tpl: adapters.tpl, // Fixed: adapter suite exports 'tpl'
-            registry: adapters.registry,
-            uri: adapters.uri // Fixed: adapter suite exports 'uri'
-          };
-
-          const ctx = {
-            seed: process.env.KGEN_SEED || 'deterministic-seed-' + new Date().getTime(),
-            tz: process.env.TZ || 'UTC',
-            toolchain: process.env.KGEN_TOOLCHAIN || 'kgen-cli-v1'
-          };
-          const engine = createEngine(ports, ctx);
-
-          // Store content in CAS and create proper content URIs
-          const graphContent = readFileSync(args.graph, 'utf8') || '';
-          const graphBytes = Buffer.from(graphContent, 'utf8');
-
-          // Compute hash - no fallback
-          const graphHash = ports.hash.b3hex(graphBytes);
-
-          // Store in CAS - will throw if fails
-          await ports.cas.put(graphBytes);
-
-          // Create frontmatter object - blake3 always produces 64 hex chars
-
-          const frontmatterObj = {
-            apiVersion: 'frontmatter/v1',
-            ontologies: {
-              'main': `blake3-256:${graphHash}`  // Required format: algorithm:hash
+          // 3. Build complete template context
+          const templateContext = {
+            ...rdfContext,  // entities, allEntities, domainModel
+            graph: {
+              content: graphContent,
+              hash: crypto.createHash('sha256').update(graphContent).digest('hex'),
+              size: graphContent.length,
+              tripleCount: store.size,
+              path: resolve(args.graph)
             },
-            shapes: {
-              'main': `blake3-256:${graphHash}`  // Use same file as shapes for now
-            },
-            queries: {}
+            timestamp: getDeterministicTimestamp()
           };
 
-          // Load contract and build context - NO ERROR HANDLING
-          const resolved = engine.loadContract(frontmatterObj);
-          const renderContext = await engine.buildContext(resolved);
+          // 4. Read template file
+          const templateContent = readFileSync(templatePath, 'utf8');
 
-          // Add timestamp to context
-          context.timestamp = getDeterministicTimestamp();
+          // 5. Render using Nunjucks directly
+          const nunjucksEnv = new nunjucks.Environment(
+            new nunjucks.FileSystemLoader(dirname(templatePath)),
+            {
+              autoescape: false,
+              throwOnUndefined: false,
+              trimBlocks: true,
+              lstripBlocks: true
+            }
+          );
 
-          // Merge render context
-          Object.assign(context, renderContext.context);
+          // Render with proper context
+          deterministicContent = nunjucksEnv.renderString(templateContent, templateContext);
 
-          // Use engine's render method - will throw if fails
-          deterministicContent = engine.render(`file://${templatePath}`, renderContext);
+          // Update context for result reporting
+          context = { ...context, ...templateContext };
         } catch (engineError) {
-          throw engineError;
+          throw new Error(`Artifact generation failed: ${engineError.message}`);
         }
 
         contentHash = crypto.createHash('sha256').update(deterministicContent).digest('hex');

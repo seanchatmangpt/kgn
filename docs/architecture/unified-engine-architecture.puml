@@ -1,0 +1,99 @@
+@startuml Unified Engine Architecture
+!define RECTANGLE class
+
+skinparam backgroundColor #FEFEFE
+skinparam component {
+  BackgroundColor #E8E8E8
+  BorderColor #333333
+  ArrowColor #333333
+}
+
+title KGEN Unified Engine - Production Architecture v2.0
+
+package "PUBLIC API" #LightBlue {
+  [parse(data, options)] as Parse
+  [query(store, sparql, options)] as Query
+  [validate(store, shapes, options)] as Validate
+  [hash(store, options)] as Hash
+  [diff(store1, store2)] as Diff
+  [reason(store, rules, options)] as Reason
+  [render(options)] as Render
+  [generateArtifact(options)] as Generate
+}
+
+package "ORCHESTRATION LAYER" #LightGreen {
+  [CacheManager\nL1/L2/L3 Hierarchy] as Cache
+  [TimeoutController\nAbortController-based] as Timeout
+  [TransactionCoordinator\nAtomic Operations] as Transaction
+}
+
+package "unrdf v4.0.0" #LightYellow {
+  [parseTurtle] as ParseTurtle
+  [parseJsonLd] as ParseJsonLd
+  [select] as Select
+  [validateShacl] as ValidateShacl
+  [canonicalize] as Canonicalize
+  [getCanonicalHash] as GetHash
+  [isIsomorphic] as Isomorphic
+  [reason] as N3Reason
+  [storeToContext] as StoreToContext
+}
+
+package "TEMPLATE ENGINE" #LightPink {
+  [Nunjucks Environment] as Nunjucks
+  [Custom Filters\nsum, avg, max, min, count, sortBy] as Filters
+}
+
+' API to Orchestration
+Parse --> Cache : check/store
+Parse --> Timeout : with timeout
+Query --> Cache : check/store
+Query --> Timeout : with timeout
+Validate --> Timeout : with timeout
+Hash --> Cache : check/store
+Render --> Transaction : atomic
+Generate --> Transaction : atomic
+
+' Orchestration to unrdf
+Cache --> ParseTurtle
+Cache --> ParseJsonLd
+Timeout --> Select
+Timeout --> ValidateShacl
+Timeout --> N3Reason
+Cache --> GetHash
+Cache --> Isomorphic
+Cache --> Canonicalize
+
+' Template rendering
+Render --> StoreToContext
+Render --> Nunjucks
+Nunjucks --> Filters
+
+' Error handling
+note right of Transaction
+  **Atomic Operations**
+  - Prepare → Execute → Commit
+  - Snapshot/Rollback on failure
+  - Idempotency tracking
+  - SHA256 operation IDs
+end note
+
+note right of Cache
+  **3-Level Cache**
+  - L1: 1000 entries (hot)
+  - L2: 5000 entries (warm)
+  - L3: 15000 entries (cold)
+  - Auto-promotion on access
+  - Target: 90%+ hit rate
+end note
+
+note right of Timeout
+  **Timeout Defaults**
+  - parse: 30s
+  - query: 30s
+  - validate: 60s
+  - reason: 120s
+  - render: 30s
+end note
+
+@enduml

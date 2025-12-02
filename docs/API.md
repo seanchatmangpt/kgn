@@ -229,27 +229,6 @@ Verify artifact provenance and integrity.
 kgen provenance verify <file> [options]
 ```
 
-### Development Tools
-
-#### `kgen dev serve`
-
-Start development server with file watching.
-
-```bash
-kgen dev serve [options]
-```
-
-**Options:**
-- `--port, -p <number>` - Server port (default: 3000)
-- `--watch` - Enable file watching
-
-#### `kgen dev test`
-
-Run template tests and validation.
-
-```bash
-kgen dev test [pattern] [options]
-```
 
 ## Core Engine API
 

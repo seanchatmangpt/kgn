@@ -1,0 +1,55 @@
+{
+  "kind": "gitvan-recipe",
+  "name": "ci-on-push",
+  "desc": "Automated CI pipeline triggered on push to main branch",
+  "version": "v1.0.0",
+  "author": "GITVAN Team",
+  "tags": ["ci", "automation", "testing", "build"],
+  "steps": [
+    {
+      "id": "install-deps",
+      "kind": "cli-call",
+      "description": "Install project dependencies",
+      "args": {
+        "cmd": "npm",
+        "args": ["ci"]
+      }
+    },
+    {
+      "id": "run-linter",
+      "kind": "cli-call",
+      "description": "Run code linting",
+      "args": {
+        "cmd": "npm",
+        "args": ["run", "lint"]
+      }
+    },
+    {
+      "id": "run-tests",
+      "kind": "cli-call",
+      "description": "Execute test suite",
+      "args": {
+        "cmd": "npm",
+        "args": ["test"]
+      }
+    },
+    {
+      "id": "build-project",
+      "kind": "cli-call",
+      "description": "Build the project",
+      "args": {
+        "cmd": "npm",
+        "args": ["run", "build"]
+      }
+    },
+    {
+      "id": "record-success",
+      "kind": "taskData",
+      "description": "Record successful CI run",
+      "args": {
+        "key": "ci-status",
+        "value": "success"
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_WITH_LEGEND()
+
+title GITVAN Core Workflow Engine Components
+
+Container_Boundary(core, "Core Library") {
+    Component(workflow_api, "Workflow API", "JavaScript", "43 pattern implementations:\nsequence, parallelSplit,\nsynchronize, exclusiveChoice")
+    Component(control_flow, "Control Flow Engine", "JavaScript", "Multi-instance patterns,\ndeferred choice, discriminator,\ncancel operations")
+    Component(data_engine, "Data Management", "JavaScript", "Task/block/case data,\ntransfer by value/reference,\ndata-based routing")
+    Component(resource_mgr, "Resource Manager", "JavaScript", "Role-based allocation,\nseparation of duties,\ncapability routing")
+    Component(time_mgr, "Time Manager", "JavaScript", "Timeout policies,\nretry with backoff,\ncompensation sagas")
+}
+
+Container_Boundary(git_layer, "Git Integration Layer") {
+    Component(git_port, "Git Port", "child_process", "Executes git commands\nwith error handling")
+    Component(notes_mgr, "Notes Manager", "Git Notes API", "Reads/writes structured\nJSON to git notes")
+    Component(signing_guard, "Signing Guard", "GPG Integration", "Enforces signature\nrequirements")
+    Component(idem_guard, "Idempotence Guard", "Ref Checker", "Prevents duplicate\noperations")
+}
+
+Container_Boundary(daemon_core, "Daemon Engine") {
+    Component(note_reader, "Note Reader", "Git Log Scanner", "Scans commits for\nworkflow note triggers")
+    Component(predicate_engine, "Predicate Engine", "Event Matcher", "Evaluates conditions:\nmergeTo, pushTo, pathChanged")
+    Component(lock_ledger, "Lock Ledger", "Ref Manager", "Creates execution locks\nin refs/workflow/executions")
+    Component(js_runner, "JS Runner", "Dynamic Import", "Executes JavaScript\nmodules with context")
+    Component(cli_runner, "CLI Runner", "Process Spawner", "Runs shell commands\nwith deterministic env")
+    Component(result_noter, "Result Noter", "Receipt Writer", "Appends execution\nresults to git notes")
+}
+
+ContainerDb(git_repo, "Git Repository", "Git")
+ContainerDb(notes_refs, "Notes Refs", "refs/notes/*")
+ContainerDb(exec_refs, "Execution Refs", "refs/workflow/executions/*")
+
+System_Ext(gpg_sys, "GPG System")
+System_Ext(shell_env, "Shell Environment")
+
+' Workflow API relationships
+Rel(workflow_api, control_flow, "Orchestrates", "pattern execution")
+Rel(workflow_api, data_engine, "Manages", "workflow data")
+Rel(workflow_api, resource_mgr, "Allocates", "resources")
+Rel(workflow_api, time_mgr, "Handles", "timing constraints")
+
+' Git layer relationships
+Rel(control_flow, git_port, "Executes", "git operations")
+Rel(data_engine, notes_mgr, "Stores", "structured data")
+Rel(resource_mgr, signing_guard, "Enforces", "signatures")
+Rel(workflow_api, idem_guard, "Checks", "operation safety")
+
+' Daemon relationships
+Rel(note_reader, predicate_engine, "Evaluates", "trigger conditions")
+Rel(predicate_engine, lock_ledger, "Acquires", "execution locks")
+Rel(lock_ledger, js_runner, "Enables", "safe execution")
+Rel(lock_ledger, cli_runner, "Enables", "safe execution")
+Rel(js_runner, result_noter, "Reports", "execution results")
+Rel(cli_runner, result_noter, "Reports", "execution results")
+
+' External connections
+Rel(git_port, git_repo, "Commands", "git CLI")
+Rel(notes_mgr, notes_refs, "Read/Write", "structured data")
+Rel(lock_ledger, exec_refs, "Creates", "lock refs")
+Rel(signing_guard, gpg_sys, "Uses", "signing keys")
+Rel(cli_runner, shell_env, "Executes", "commands")
+
+SHOW_LEGEND()
+@enduml

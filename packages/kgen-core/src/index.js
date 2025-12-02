@@ -5,7 +5,9 @@
  * This includes processing engines, validation, and utilities.
  */
 
-export { createEngine, createSimpleEngine } from './engine/index.js';
+// Export the new production RDF engine
+export * from './rdf-engine/index.js';
+
 export { parseContentURI, createContentURI, isContentURI } from './uri.mjs';
 
 // Export factory for dependency injection
@@ -242,3 +244,6 @@ export class KgenCore {
 
 // Re-export the ports for compatibility
 export * from './ports.mjs';
+
+// Export GITVAN workflow engine
+export * from './gitvan/index.js';

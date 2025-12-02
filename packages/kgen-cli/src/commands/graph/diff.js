@@ -5,7 +5,7 @@
 
 import { defineCommand } from 'citty';
 import { readFileSync, existsSync } from 'fs';
-import { Parser, Store } from 'n3';
+import { parseTurtle, isIsomorphic } from '@kgen/core/rdf/unrdf-wrapper';
 
 import { success, error, output } from '../../utils/output.js';
 
@@ -49,24 +49,47 @@ export default defineCommand({
       const content2 = readFileSync(args.graph2, 'utf8');
 
       if (args.semantic) {
-        // Semantic RDF comparison
-        const parser1 = new Parser();
-        const parser2 = new Parser();
-        const store1 = new Store();
-        const store2 = new Store();
-
+        // Semantic RDF comparison using unrdf isomorphism
         try {
           // Parse both graphs
-          const quads1 = parser1.parse(content1);
-          const quads2 = parser2.parse(content2);
+          const store1 = await parseTurtle(content1, 'http://example.org/');
+          const store2 = await parseTurtle(content2, 'http://example.org/');
 
-          quads1.forEach(quad => store1.addQuad(quad));
-          quads2.forEach(quad => store2.addQuad(quad));
+          // Check if graphs are isomorphic (semantically identical)
+          const identical = await isIsomorphic(store1, store2);
+
+          if (identical) {
+            const result = {
+              success: true,
+              file1: args.graph1,
+              file2: args.graph2,
+              mode: 'semantic-isomorphic',
+              statistics: {
+                graph1Triples: store1.size,
+                graph2Triples: store2.size,
+                addedTriples: 0,
+                removedTriples: 0
+              },
+              identical: true
+            };
+
+            output(result, 'json');
+            return result;
+          }
+
+          // Graphs are not isomorphic - compute differences
+          const added = [];
+          const removed = [];
 
           // Find added triples (in graph2 but not in graph1)
-          const added = [];
           store2.forEach(quad => {
-            if (!store1.has(quad)) {
+            const matches = store1.getQuads(
+              quad.subject,
+              quad.predicate,
+              quad.object,
+              quad.graph
+            );
+            if (matches.length === 0) {
               added.push({
                 subject: quad.subject.value,
                 predicate: quad.predicate.value,
@@ -77,9 +100,14 @@ export default defineCommand({
           });
 
           // Find removed triples (in graph1 but not in graph2)
-          const removed = [];
           store1.forEach(quad => {
-            if (!store2.has(quad)) {
+            const matches = store2.getQuads(
+              quad.subject,
+              quad.predicate,
+              quad.object,
+              quad.graph
+            );
+            if (matches.length === 0) {
               removed.push({
                 subject: quad.subject.value,
                 predicate: quad.predicate.value,
@@ -93,7 +121,7 @@ export default defineCommand({
             success: true,
             file1: args.graph1,
             file2: args.graph2,
-            mode: 'semantic',
+            mode: 'semantic-diff',
             statistics: {
               graph1Triples: store1.size,
               graph2Triples: store2.size,
@@ -102,7 +130,7 @@ export default defineCommand({
             },
             added: added.slice(0, args.maxChanges),
             removed: removed.slice(0, args.maxChanges),
-            identical: added.length === 0 && removed.length === 0
+            identical: false
           };
 
           output(result, 'json');

@@ -23,12 +23,8 @@ import graphCommands from './commands/graph/index.js';
 import projectCommands from './commands/project/index.js';
 import validateCommands from './commands/validate/index.js';
 import cacheCommands from './commands/cache/index.js';
-import generatorsCommands from './commands/generators/index.js';
-import serverCommands from './commands/server/index.js';
 import initCommand from './commands/init.js';
 import templateCommand from './commands/template.js';
-import documentCommand from './commands/document.js';
-import marketplaceCommand from './commands/marketplace.js';
 import determinismCommand from './commands/determinism.js';
 import gitAnchorCommand from './commands/git-anchor.js';
 import ingestCommand from './commands/ingest.js';
@@ -68,12 +64,8 @@ const main = defineCommand({
     project: projectCommands,
     validate: validateCommands,
     cache: cacheCommands,
-    generators: generatorsCommands,
-    server: serverCommands,
     init: initCommand,
     template: templateCommand,
-    document: documentCommand,
-    marketplace: marketplaceCommand,
     determinism: determinismCommand,
     'git-anchor': gitAnchorCommand,
     ingest: ingestCommand,
@@ -167,15 +159,27 @@ const main = defineCommand({
               interactive: false
             },
             {
-              name: 'generators',
-              description: 'Discover, select, and execute code generators',
-              verbs: ['discover', 'list', 'select', 'execute', 'help'],
-              interactive: true
-            },
-            {
               name: 'template',
               description: 'Render templates with deterministic output',
               verbs: ['render', 'analyze', 'verify'],
+              interactive: false
+            },
+            {
+              name: 'determinism',
+              description: 'Create and verify determinism proofs',
+              verbs: ['create', 'verify', 'compare'],
+              interactive: false
+            },
+            {
+              name: 'git-anchor',
+              description: 'Git-based provenance anchoring',
+              verbs: ['create', 'verify', 'list'],
+              interactive: false
+            },
+            {
+              name: 'ingest',
+              description: 'Universal data ingestion pipeline',
+              verbs: ['run', 'map', 'validate'],
               interactive: false
             },
             {
@@ -193,25 +197,27 @@ const main = defineCommand({
               description: 'Set up KGEN project structure'
             },
             {
-              title: 'Interactive artifact generation',
-              command: 'kgen artifact generate',
-              description: 'Generate code with interactive prompts'
+              title: 'Run ingestion pipeline',
+              command: 'kgen ingest run manifest.json',
+              description: 'Transform data to RDF with AI'
             },
             {
-              title: 'List available generators',
-              command: 'kgen generators list',
-              description: 'Show all code generators'
+              title: 'Generate artifacts',
+              command: 'kgen artifact generate --graph data.ttl',
+              description: 'Generate code from knowledge graph'
             },
             {
-              title: 'Execute generator interactively',
-              command: 'kgen generators execute',
-              description: 'Run generator with guided setup'
+              title: 'Validate knowledge graph',
+              command: 'kgen validate graph data.ttl --shacl shapes.ttl',
+              description: 'Ensure data quality with SHACL'
             }
           ],
           examples: [
             'kgen artifact generate --graph api-model.ttl --template api-service',
-            'kgen generators execute component --interactive',
-            'kgen generators list --capability validation',
+            'kgen ingest run manifest.json --source data.csv --deterministic',
+            'kgen validate graph ontology.ttl --shacl shapes.ttl',
+            'kgen determinism create ./output --proof proof.json',
+            'kgen git-anchor create proof.json',
             'kgen completion install --shell bash'
           ],
           tips: [

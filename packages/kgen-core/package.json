@@ -5,8 +5,8 @@
   "main": "src/index.js",
   "exports": {
     ".": "./src/index.js",
-    "./engine": "./src/engine.mjs",
-    "./ports": "./src/ports.mjs"
+    "./rdf-engine": "./src/rdf-engine/index.js",
+    "./rdf/unrdf-wrapper": "./src/rdf/unrdf-wrapper.js"
   },
   "dependencies": {
     "@kgen/schemas": "workspace:*",
@@ -15,8 +15,11 @@
     "@noble/secp256k1": "^3.0.0",
     "consola": "^3.4.2",
     "fs-extra": "^11.3.1",
+    "gray-matter": "^4.0.3",
     "isomorphic-git": "^1.33.1",
+    "lru-cache": "^11.2.4",
     "n3": "^1.26.0",
-    "tar-stream": "^3.1.7"
+    "tar-stream": "^3.1.7",
+    "unrdf": "^4.0.0"
   }
 }

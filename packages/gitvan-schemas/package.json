@@ -1,0 +1,46 @@
+{
+  "name": "@kgen/gitvan-schemas",
+  "version": "1.0.0",
+  "description": "GITVAN Schemas - Type definitions and validation for workflow patterns",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./recipe": "./src/recipe.js",
+    "./workflow": "./src/workflow.js"
+  },
+  "scripts": {
+    "build": "echo 'gitvan-schemas - ES modules verified'",
+    "test": "vitest run",
+    "test:watch": "vitest --watch",
+    "test:coverage": "vitest run --coverage",
+    "clean": "rm -rf coverage .vitest"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "keywords": [
+    "gitvan",
+    "schemas",
+    "validation",
+    "workflow",
+    "types"
+  ],
+  "author": "DfLLSS Project",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dfllss/kgen.git",
+    "directory": "packages/gitvan-schemas"
+  }
+}

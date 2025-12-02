@@ -1,0 +1,44 @@
+{
+  "name": "@kgen/gitvan-llm",
+  "version": "1.0.0",
+  "description": "GITVAN LLM Integration - Ollama client for workflow automation",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "build": "echo 'gitvan-llm - ES modules verified'",
+    "test": "vitest run",
+    "test:watch": "vitest --watch",
+    "test:coverage": "vitest run --coverage",
+    "test:cucumber": "TEST_MODE=bdd vitest run",
+    "clean": "rm -rf coverage .vitest"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@amiceli/vitest-cucumber": "^4.1.1",
+    "vitest": "^2.1.9"
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "keywords": [
+    "gitvan",
+    "llm",
+    "ollama",
+    "ai",
+    "workflow"
+  ],
+  "author": "DfLLSS Project",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dfllss/kgen.git",
+    "directory": "packages/gitvan-llm"
+  }
+}

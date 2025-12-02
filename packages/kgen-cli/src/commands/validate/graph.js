@@ -5,6 +5,7 @@
 
 import { defineCommand } from 'citty';
 import { readFileSync, existsSync } from 'fs';
+import { parseTurtle, validateShacl, formatValidationReport } from '@kgen/core/rdf/unrdf-wrapper';
 
 import { success, error, output } from '../../utils/output.js';
 
@@ -58,7 +59,7 @@ export default defineCommand({
       if (args.shacl) {
         if (existsSync(args.shacl)) {
           const shapesContent = readFileSync(args.shacl, 'utf8');
-          shaclValidation = validateWithShacl(content, shapesContent);
+          shaclValidation = await validateWithShacl(content, shapesContent);
         } else {
           throw new Error(`SHACL shapes file not found: ${args.shacl}`);
         }
@@ -185,13 +186,45 @@ function validateSemantics(content) {
 }
 
 /**
- * SHACL validation (simplified)
+ * SHACL validation using unrdf
  */
-function validateWithShacl(data, shapes) {
-  // This is a placeholder - real SHACL validation would require a proper library
-  return {
-    valid: true,
-    violations: [],
-    message: 'SHACL validation not fully implemented - placeholder validation passed'
-  };
+async function validateWithShacl(data, shapes) {
+  try {
+    // Parse data graph
+    const dataStore = await parseTurtle(data, 'http://example.org/');
+
+    // Parse shapes graph
+    const shapesStore = await parseTurtle(shapes, 'http://example.org/');
+
+    // Validate with unrdf
+    const validationResult = validateShacl(dataStore, shapesStore, {});
+
+    // Format results
+    return {
+      valid: validationResult.conforms,
+      violations: validationResult.results.map(r => ({
+        message: r.message || 'Validation error',
+        path: r.path ? r.path.value : null,
+        focusNode: r.focusNode ? r.focusNode.value : null,
+        severity: r.severity ? r.severity.value : 'Violation',
+        sourceConstraintComponent: r.sourceConstraintComponent ? r.sourceConstraintComponent.value : null
+      })),
+      violationsCount: validationResult.results.length,
+      formattedReport: formatValidationReport(validationResult, {
+        includeSummary: true,
+        groupBySeverity: true
+      })
+    };
+
+  } catch (shaclError) {
+    return {
+      valid: false,
+      violations: [{
+        message: `SHACL validation error: ${shaclError.message}`,
+        severity: 'Error'
+      }],
+      violationsCount: 1,
+      error: shaclError.message
+    };
+  }
 }

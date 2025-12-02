@@ -152,39 +152,69 @@ export class RuleEngine {
   }
 
   /**
-   * Apply a single rule to current facts
+   * Apply a single rule to current facts using real N3 reasoning
    * @param {Object} rule - N3 rule quad
    * @param {string} ruleset - Source ruleset name
    */
-  applyRule(rule, ruleset) {
-    // Simplified rule application
-    // Real implementation would properly parse N3 implications
+  async applyRule(rule, ruleset) {
+    // CRITICAL FIX: Use real N3 reasoning instead of Math.random()
+    // This implementation uses unrdf's reason() function for proper forward-chaining
     let appliedCount = 0;
-    
-    // For demo purposes, create some basic pattern matching
-    const subjects = this.store.getSubjects(null, null, null);
-    
-    for (const subject of subjects) {
-      // Mock rule application - would be proper pattern matching in production
-      const hasViolation = Math.random() < 0.3; // Demo: 30% chance of violation
-      
-      if (hasViolation) {
-        const violationQuad = this.createViolationQuad(subject, ruleset);
-        if (violationQuad && !this.store.has(violationQuad)) {
-          this.store.addQuad(violationQuad);
-          this.results.push({
-            subject: subject.value,
-            ruleset,
-            type: 'violation',
-            severity: this.randomSeverity(),
-            timestamp: Date.now()
-          });
-          appliedCount++;
+
+    try {
+      const { reason } = await import('@kgen/core/rdf/unrdf-wrapper');
+
+      // Create a temporary store with just this rule
+      const ruleStore = new Store();
+      ruleStore.addQuad(rule);
+
+      // Run reasoning to get inferred triples
+      const inferredStore = await reason(this.store, ruleStore, {
+        outputMode: 'inferred'  // Only get newly inferred triples
+      });
+
+      // Process inferred violations
+      for (const quad of inferredStore) {
+        // Check if this is a compliance violation
+        if (quad.predicate.value.includes('complianceStatus') &&
+            quad.object.value.includes('non-compliant')) {
+
+          if (!this.store.has(quad)) {
+            this.store.addQuad(quad);
+            this.results.push({
+              subject: quad.subject.value,
+              ruleset,
+              type: 'violation',
+              severity: this.getSeverityFromQuad(quad),
+              timestamp: Date.now(),
+              deterministic: true  // Mark as properly inferred
+            });
+            appliedCount++;
+          }
         }
       }
+    } catch (error) {
+      console.error(`Failed to apply rule from ${ruleset}:`, error.message);
+      // Don't fake violations on error - just return 0
     }
 
     return appliedCount;
+  }
+
+  /**
+   * Extract severity from inferred quad properties
+   */
+  getSeverityFromQuad(quad) {
+    // Try to find severity in related quads
+    const severityQuads = this.store.getQuads(quad.subject, null, null, null)
+      .filter(q => q.predicate.value.includes('severity'));
+
+    if (severityQuads.length > 0) {
+      return severityQuads[0].object.value.replace(/"/g, '');
+    }
+
+    // Default to MEDIUM if not specified
+    return 'MEDIUM';
   }
 
   /**

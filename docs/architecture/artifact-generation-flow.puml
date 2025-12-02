@@ -1,0 +1,59 @@
+@startuml Artifact Generation Flow
+skinparam backgroundColor #FEFEFE
+
+title Deterministic Artifact Generation Pipeline
+
+start
+
+:1. **Load RDF Data**
+Parse Turtle/JSON-LD/CSV
+Auto-detect format;
+
+:2. **Combine Stores**
+Merge multiple data sources
+into single store;
+
+:3. **SHACL Validation** (optional)
+Validate against shapes
+Return conforms:false on error;
+
+if (Validation OK?) then (yes)
+else (no)
+  if (throwOnError?) then (yes)
+    :Throw ValidationError;
+    stop
+  else (no)
+    :Log warning, continue;
+  endif
+endif
+
+:4. **Execute SPARQL Query** (optional)
+Run SELECT query
+Sort results deterministically;
+
+:5. **Store → Context**
+Transform RDF store to
+template-friendly context;
+
+:6. **Nunjucks Render**
+Apply custom filters
+Generate output;
+
+:7. **Hash Output**
+SHA-256 of generated content
+For determinism verification;
+
+:8. **Return Artifact**
+{ content, hash, metadata };
+
+stop
+
+note right
+  **Determinism Guarantees**
+  - URDNA2015 canonicalization
+  - Sorted SPARQL results
+  - Reproducible hash
+  - Atomic transactions
+end note
+
+@enduml

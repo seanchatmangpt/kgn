@@ -1,0 +1,60 @@
+{
+  "name": "@kgen/gitvan-cli",
+  "version": "1.0.0",
+  "description": "GITVAN CLI - Git-native workflow patterns implementation",
+  "type": "module",
+  "main": "./src/index.js",
+  "bin": {
+    "gitvan": "./bin/gitvan"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./commands": "./src/commands/index.js",
+    "./utils": "./src/utils/index.js"
+  },
+  "scripts": {
+    "build": "echo 'gitvan-cli - ES modules verified'",
+    "test": "vitest run",
+    "test:watch": "vitest --watch",
+    "test:coverage": "vitest run --coverage",
+    "test:cucumber": "TEST_MODE=bdd vitest run",
+    "test:cucumber:watch": "TEST_MODE=bdd vitest",
+    "dev": "node --watch bin/gitvan",
+    "clean": "rm -rf coverage .vitest"
+  },
+  "dependencies": {
+    "@kgen/gitvan-core": "workspace:*",
+    "@kgen/gitvan-daemon": "workspace:*",
+    "@kgen/gitvan-schemas": "workspace:*",
+    "citty": "^0.1.6",
+    "consola": "^3.2.3"
+  },
+  "devDependencies": {
+    "@amiceli/vitest-cucumber": "^4.1.1",
+    "vitest": "^2.1.9"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "README.md"
+  ],
+  "keywords": [
+    "gitvan",
+    "workflow",
+    "git",
+    "cli",
+    "patterns",
+    "van-der-aalst"
+  ],
+  "author": "DfLLSS Project",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dfllss/kgen.git",
+    "directory": "packages/gitvan-cli"
+  }
+}

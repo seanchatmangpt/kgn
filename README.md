@@ -175,7 +175,7 @@ kgen ingest run sales-ingest.json \
 - **Cryptographic provenance** with BLAKE3 signatures and audit trails
 - **Security sandboxing** for safe template execution
 - **Autonomic operation** via cron, GitHub Actions, or event triggers
-- **KPack marketplace** for knowledge package distribution
+- **Git anchoring** for immutable audit trails
 
 ### 🔧 Developer Experience
 - **Git-first workflow** with standard development practices
@@ -308,19 +308,6 @@ npx kgen validate graph output.ttl --shacl shapes.ttl
 
 ## 🛠️ Advanced Features
 
-### KPack Marketplace
-```bash
-# Publish knowledge package
-kgen marketplace publish ./INGESTED/my-kpack \
-  --category "business-intelligence" \
-  --tags "sales,analytics"
-
-# Search marketplace
-kgen marketplace search --category "compliance"
-
-# Install package
-kgen marketplace install compliance-pack-v2
-```
 
 ### Determinism Proofs
 ```bash

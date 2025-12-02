@@ -13,7 +13,7 @@
 import { defineCommand } from 'citty';
 import { readFileSync, existsSync } from 'fs';
 import crypto from 'crypto';
-import { Parser } from 'n3';
+import { parseTurtle, getCanonicalHash, canonicalize } from '@kgen/core/rdf/unrdf-wrapper';
 
 import { success, error, output } from '../../utils/output.js';
 
@@ -65,20 +65,17 @@ export default defineCommand({
       let hash, mode, triples = 0;
 
       if (args.semantic) {
-        // Use N3.js for semantic hashing
+        // Use unrdf for proper RDF canonicalization (URDNA2015)
         try {
-          const parser = new Parser();
-          const quads = parser.parse(content);
+          const store = await parseTurtle(content, 'http://example.org/');
 
-          // Sort quads for deterministic hashing
-          const sortedQuads = quads
-            .map(quad => quad.subject.value + ' ' + quad.predicate.value + ' ' + quad.object.value + ' .')
-            .sort()
-            .join('\n');
+          // Get canonical hash using URDNA2015 algorithm
+          hash = await getCanonicalHash(store, {
+            hashAlgorithm: args.algorithm.toUpperCase().replace('SHA', 'SHA-')
+          });
 
-          hash = crypto.createHash(args.algorithm).update(sortedQuads).digest('hex');
-          mode = 'semantic-n3';
-          triples = quads.length;
+          mode = 'canonical-urdna2015';
+          triples = store.size;
         } catch (parseError) {
           // Fallback to simple hashing
           hash = crypto.createHash(args.algorithm).update(content).digest('hex');

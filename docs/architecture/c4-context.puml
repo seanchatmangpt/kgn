@@ -1,0 +1,32 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+LAYOUT_WITH_LEGEND()
+
+title GITVAN System Context - Git-Native Workflow Patterns
+
+Person(dev, "Developer", "Creates workflows using DSL\nand manages git repositories")
+Person(auditor, "Auditor", "Reviews workflow execution\nhistory and compliance")
+Person(bot, "Workflow Bot", "Automated agent executing\nworkflow patterns via daemon")
+
+System(gitvan, "GITVAN", "Git-native implementation of\n43 workflow patterns")
+
+System_Ext(git, "Git Repository", "Version control system\nwith notes, refs, and hooks")
+System_Ext(gpg, "GPG/PKI System", "Cryptographic signing\nfor commits and tags")
+System_Ext(llm, "LLM Service", "AI service for recipe\ngeneration (Ollama)")
+System_Ext(os, "Operating System", "Shell commands and\nlocal file system")
+
+Rel(dev, gitvan, "Uses", "JavaScript DSL API")
+Rel(bot, gitvan, "Executes", "Automated workflows")
+Rel(auditor, git, "Reviews", "Signed history & notes")
+
+Rel(gitvan, git, "Reads/Writes", "commits, branches,\ntags, notes, refs")
+Rel(gitvan, gpg, "Signs", "commits and tags")
+Rel(gitvan, llm, "Generates", "workflow recipes")
+Rel(gitvan, os, "Executes", "shell commands")
+
+Rel(dev, git, "Configures", "hooks & protection")
+Rel(bot, git, "Triggers from", "note changes")
+
+SHOW_LEGEND()
+@enduml

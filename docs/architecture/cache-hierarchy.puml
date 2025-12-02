@@ -1,0 +1,56 @@
+@startuml Cache Hierarchy
+skinparam backgroundColor #FEFEFE
+
+title 3-Level Intelligent Cache - Performance Optimization
+
+package "CacheManager" {
+  rectangle "**L1 Cache (Hot)**\n1000 entries\nSub-ms access\nMost frequently accessed" as L1 #FF6B6B
+  rectangle "**L2 Cache (Warm)**\n5000 entries\nMs access\nOccasionally accessed" as L2 #FFD93D
+  rectangle "**L3 Cache (Cold)**\n15000 entries\n10-100ms access\nRarely accessed" as L3 #6BCB77
+}
+
+rectangle "Cache Miss" as Miss #CCCCCC
+rectangle "Evicted" as Evict #999999
+
+' Access flow
+Miss -down-> L3 : new entry
+L3 -up-> L2 : promoted\n(>1 access)
+L2 -up-> L1 : promoted\n(>3 access)
+
+' Demotion flow
+L1 -down-> L2 : demoted\n(LRU eviction)
+L2 -down-> L3 : demoted\n(LRU eviction)
+L3 -down-> Evict : evicted\n(LRU)
+
+note right of L1
+  **Hot Data Policy**
+  - Most accessed items
+  - Immediate return
+  - Auto-promoted from L2
+  - Demoted to L2 on eviction
+end note
+
+note right of L2
+  **Warm Data Policy**
+  - Moderate access frequency
+  - Promoted to L1 after 3+ hits
+  - Auto-promoted from L3
+  - Demoted to L3 on eviction
+end note
+
+note right of L3
+  **Cold Data Policy**
+  - New entries start here
+  - Promoted to L2 after 1+ access
+  - Evicted permanently on overflow
+  - Largest capacity
+end note
+
+note bottom of Evict
+  **Target Metrics**
+  - Hit Rate: ≥90%
+  - Throughput: 1288 MB/s
+  - Memory: <500MB typical
+end note
+
+@enduml

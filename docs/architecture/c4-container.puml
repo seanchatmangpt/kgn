@@ -1,0 +1,49 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+title GITVAN Container Architecture - Runtime Components
+
+Person(dev, "Developer", "Workflow Designer")
+Person(bot, "Workflow Bot", "Automated Executor")
+
+System_Boundary(gitvan, "GITVAN System") {
+    Container(cli, "GITVAN CLI", "Node.js", "Command-line interface\nfor workflow management")
+    Container(core, "Core Library", "JavaScript ES6", "43 workflow patterns\nimplementation")
+    Container(daemon, "Workflow Daemon", "Node.js Event Loop", "Git-triggered execution\nengine")
+    Container(llm_pkg, "LLM Package", "JavaScript", "AI recipe generation\nand conversation interface")
+    Container(schemas, "Schema Package", "Zod Validation", "Recipe and workflow\nvalidation schemas")
+    Container(cookbook, "Recipe Cookbook", "JSON Recipes", "Pre-built workflow\npatterns library")
+}
+
+ContainerDb(git_repo, "Git Repository", "Git", "Primary data store:\ncommits, branches, tags,\nnotes, refs")
+ContainerDb(notes_db, "Git Notes", "refs/notes/*", "Workflow metadata:\ntask data, recipes,\nexecution receipts")
+ContainerDb(exec_refs, "Execution Refs", "refs/workflow/executions/*", "Idempotency locks\nfor daemon operations")
+
+System_Ext(gpg, "GPG System", "Signing Infrastructure")
+System_Ext(ollama, "Ollama LLM", "Local AI Service")
+System_Ext(shell, "Shell Environment", "OS Commands")
+
+Rel(dev, cli, "Uses", "command interface")
+Rel(bot, daemon, "Triggered by", "git events")
+
+Rel(cli, core, "Calls", "workflow patterns")
+Rel(cli, llm_pkg, "Uses", "recipe generation")
+Rel(cli, schemas, "Validates", "recipe structure")
+Rel(cli, cookbook, "Loads", "pre-built recipes")
+
+Rel(daemon, core, "Executes", "workflow steps")
+Rel(daemon, llm_pkg, "Calls", "AI generation")
+Rel(daemon, notes_db, "Reads", "workflow triggers")
+Rel(daemon, exec_refs, "Creates", "execution locks")
+
+Rel(core, git_repo, "Git Commands", "branch, merge, tag,\ncommit, notes")
+Rel(core, notes_db, "Stores", "workflow metadata")
+Rel(core, gpg, "Signs", "commits & tags")
+
+Rel(llm_pkg, ollama, "HTTP API", "generate text")
+Rel(core, shell, "Executes", "git commands")
+
+SHOW_LEGEND()
+@enduml
