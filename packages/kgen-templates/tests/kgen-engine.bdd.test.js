@@ -244,7 +244,7 @@ feature('KGEN Native Template Engine', () => {
 
     scenario('GroupBy filter', async () => {
       await given('I have a template with groupby filter', () => {
-        template = '{% for category, items in (products | groupBy("category")) %}{{ category }}: {{ items | length }}{% endfor %}';
+        template = '{% for entry in (products | groupBy("category") | items) %}{{ entry[0] }}: {{ entry[1] | length }}{% endfor %}';
         context = {
           products: [
             { name: 'Apple', category: 'fruit' },
