@@ -1,6 +1,6 @@
 {
-  "name": "@kgn/gitvan-cli",
-  "version": "1.0.0",
+  "name": "kgn-gitvan-cli",
+  "version": "1.1.0",
   "description": "GITVAN CLI - Git-native workflow patterns implementation",
   "type": "module",
   "main": "./src/index.js",
@@ -23,9 +23,9 @@
     "clean": "rm -rf coverage .vitest"
   },
   "dependencies": {
-    "@kgn/gitvan-core": "workspace:*",
-    "@kgn/gitvan-daemon": "workspace:*",
-    "@kgn/gitvan-schemas": "workspace:*",
+    "kgn-gitvan-core": "workspace:*",
+    "kgn-gitvan-daemon": "workspace:*",
+    "kgn-gitvan-schemas": "workspace:*",
     "citty": "^0.1.6",
     "consola": "^3.2.3"
   },

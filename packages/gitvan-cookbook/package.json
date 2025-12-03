@@ -1,6 +1,6 @@
 {
-  "name": "@kgn/gitvan-cookbook",
-  "version": "1.0.0",
+  "name": "kgn-gitvan-cookbook",
+  "version": "1.1.0",
   "description": "GITVAN Cookbook - Curated workflow recipes",
   "type": "module",
   "main": "./recipes/index.js",
@@ -14,7 +14,7 @@
     "clean": "echo 'No build artifacts to clean'"
   },
   "dependencies": {
-    "@kgn/gitvan-schemas": "workspace:*"
+    "kgn-gitvan-schemas": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^2.1.9"

@@ -1,6 +1,6 @@
 {
-  "name": "@kgn/test-utils",
-  "version": "1.0.0",
+  "name": "kgn-test-utils",
+  "version": "1.1.0",
   "description": "KGEN Test Utilities - London School TDD mocks and helpers",
   "type": "module",
   "main": "src/index.js",

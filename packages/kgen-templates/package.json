@@ -1,6 +1,6 @@
 {
-  "name": "@kgn/templates",
-  "version": "1.0.0",
+  "name": "kgn-templates",
+  "version": "1.1.0",
   "description": "Deterministic Nunjucks template system with custom filters and frontmatter support",
   "type": "module",
   "main": "src/index.js",
@@ -38,8 +38,8 @@
     "clean": "rm -rf coverage .nyc_output dist build"
   },
   "dependencies": {
-    "@kgn/core": "workspace:*",
-    "@kgn/test-utils": "workspace:*",
+    "kgn-core": "workspace:*",
+    "kgn-test-utils": "workspace:*",
     "fs-extra": "^11.3.1",
     "gray-matter": "^4.0.3",
     "nunjucks": "^3.2.4",
