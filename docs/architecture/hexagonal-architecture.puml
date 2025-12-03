@@ -1,0 +1,74 @@
+@startuml KGEN Hexagonal Architecture
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_WITH_LEGEND()
+
+title KGEN Hexagonal Architecture - Ports & Adapters
+
+Container_Boundary(core, "Functional Core (Pure Business Logic)") {
+  Component(engine, "UnifiedEngine", "Orchestrator", "Zero external I/O\nPure business logic\nDeterministic operations")
+  Component(cache, "CacheManager", "3-Level LRU", "L1/L2/L3 hierarchy\nIntelligent promotion")
+  Component(transaction, "TransactionCoordinator", "Atomic Ops", "Snapshot/rollback\nIdempotency")
+  Component(timeout, "TimeoutController", "Cancellation", "AbortController\nMetric emission")
+}
+
+Container_Boundary(ports, "Ports (Interfaces)") {
+  Component(parserPort, "ParserPort", "Interface", "parse(data, format, baseIRI)")
+  Component(queryPort, "QueryPort", "Interface", "execute(store, sparql)")
+  Component(validationPort, "ValidationPort", "Interface", "validate(data, shapes)")
+  Component(canonPort, "CanonPort", "Interface", "canonicalize(store)\nhash(store)")
+  Component(reasoningPort, "ReasoningPort", "Interface", "reason(data, rules)")
+  Component(templatePort, "TemplatePort", "Interface", "render(template, context)")
+}
+
+Container_Boundary(adapters, "Adapters (External Integrations)") {
+  Component(unrdfAdapter, "UnrdfAdapter", "unrdf v4.1.1", "parseTurtle\nparseJsonLd\nquery\nvalidateShacl\ncanonicalize")
+  Component(nunjucksAdapter, "NunjucksAdapter", "Nunjucks", "Template rendering\nCustom filters")
+  Component(casAdapter, "CASAdapter", "Content-addressed", "Immutable storage\nHash-based retrieval")
+  Component(gitAdapter, "GitAdapter", "isomorphic-git", "Git-notes provenance\nCommit tracking")
+}
+
+System_Ext(unrdf, "unrdf v4.1.1", "RDF processing")
+System_Ext(nunjucks, "Nunjucks", "Templating")
+System_Ext(cas, "CAS Store", "Storage")
+System_Ext(git, "Git", "VCS")
+
+' Core to Ports
+Rel(engine, parserPort, "uses")
+Rel(engine, queryPort, "uses")
+Rel(engine, validationPort, "uses")
+Rel(engine, canonPort, "uses")
+Rel(engine, reasoningPort, "uses")
+Rel(engine, templatePort, "uses")
+
+' Ports to Adapters
+Rel(parserPort, unrdfAdapter, "implements")
+Rel(queryPort, unrdfAdapter, "implements")
+Rel(validationPort, unrdfAdapter, "implements")
+Rel(canonPort, unrdfAdapter, "implements")
+Rel(reasoningPort, unrdfAdapter, "implements")
+Rel(templatePort, nunjucksAdapter, "implements")
+
+' Adapters to External
+Rel(unrdfAdapter, unrdf, "calls")
+Rel(nunjucksAdapter, nunjucks, "calls")
+Rel(casAdapter, cas, "stores")
+Rel(gitAdapter, git, "commits")
+
+note right of core
+  **Functional Core:**
+  - No file I/O
+  - No network calls
+  - Deterministic
+  - Testable in isolation
+end note
+
+note right of adapters
+  **All External I/O Here:**
+  - File system access
+  - Network requests
+  - External libraries
+  - Side effects
+end note
+
+@enduml

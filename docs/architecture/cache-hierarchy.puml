@@ -1,56 +1,65 @@
-@startuml Cache Hierarchy
-skinparam backgroundColor #FEFEFE
+@startuml KGEN Cache Hierarchy
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 
-title 3-Level Intelligent Cache - Performance Optimization
+LAYOUT_WITH_LEGEND()
 
-package "CacheManager" {
-  rectangle "**L1 Cache (Hot)**\n1000 entries\nSub-ms access\nMost frequently accessed" as L1 #FF6B6B
-  rectangle "**L2 Cache (Warm)**\n5000 entries\nMs access\nOccasionally accessed" as L2 #FFD93D
-  rectangle "**L3 Cache (Cold)**\n15000 entries\n10-100ms access\nRarely accessed" as L3 #6BCB77
+title KGEN 3-Level Cache Hierarchy
+
+Container_Boundary(cache, "CacheManager (3-Level Intelligent Cache)") {
+  Component(l1, "L1 Cache (Hot)", "LRU Map", "1,000 entries\nSub-ms access\nMost frequently accessed")
+
+  Component(l2, "L2 Cache (Warm)", "LRU Map", "5,000 entries\nMs access latency\nModerately accessed")
+
+  Component(l3, "L3 Cache (Cold)", "LRU Map", "15,000 entries\nDisk-like latency\nLeast recently used")
+
+  Component(promotion, "Promotion Logic", "Access Counter", "L3->L2: 1+ access\nL2->L1: 3+ accesses\nAutomatic promotion")
+
+  Component(stats, "Statistics Tracker", "Map", "Hit/miss counts per level\nPromotion counts\nEviction tracking\nHit rate calculation")
 }
 
-rectangle "Cache Miss" as Miss #CCCCCC
-rectangle "Evicted" as Evict #999999
+Rel(l1, l2, "cache miss ->")
+Rel(l2, l3, "cache miss ->")
+Rel(l3, promotion, "access recorded ->")
+Rel(l2, promotion, "access recorded ->")
+Rel(promotion, l1, "promote hot items <-")
+Rel(promotion, l2, "promote warm items <-")
 
-' Access flow
-Miss -down-> L3 : new entry
-L3 -up-> L2 : promoted\n(>1 access)
-L2 -up-> L1 : promoted\n(>3 access)
+Rel(l1, stats, "record L1 hits")
+Rel(l2, stats, "record L2 hits")
+Rel(l3, stats, "record L3 hits")
 
-' Demotion flow
-L1 -down-> L2 : demoted\n(LRU eviction)
-L2 -down-> L3 : demoted\n(LRU eviction)
-L3 -down-> Evict : evicted\n(LRU)
+note right of l1
+  **L1 Configuration:**
+  max: 1,000 entries
+  ttl: 5 minutes
+  allowStale: false
 
-note right of L1
-  **Hot Data Policy**
-  - Most accessed items
-  - Immediate return
-  - Auto-promoted from L2
-  - Demoted to L2 on eviction
+  **Access Pattern:**
+  - Most requested items
+  - Zero lookup latency
+  - Immediate response
 end note
 
-note right of L2
-  **Warm Data Policy**
-  - Moderate access frequency
-  - Promoted to L1 after 3+ hits
-  - Auto-promoted from L3
-  - Demoted to L3 on eviction
+note right of l2
+  **Promotion Threshold:**
+  Items accessed >= 3 times
+  get promoted to L1
+
+  **Demotion:**
+  No active demotion
+  LRU eviction handles removal
 end note
 
-note right of L3
-  **Cold Data Policy**
-  - New entries start here
-  - Promoted to L2 after 1+ access
-  - Evicted permanently on overflow
-  - Largest capacity
-end note
-
-note bottom of Evict
-  **Target Metrics**
-  - Hit Rate: ≥90%
-  - Throughput: 1288 MB/s
-  - Memory: <500MB typical
+note bottom of stats
+  **Tracked Metrics:**
+  - hits.L1, hits.L2, hits.L3
+  - misses (total)
+  - sets (total)
+  - promotions.L3toL2
+  - promotions.L2toL1
+  - evictions per level
+  - hitRate (calculated)
+  - l1HitRate (calculated)
 end note
 
 @enduml

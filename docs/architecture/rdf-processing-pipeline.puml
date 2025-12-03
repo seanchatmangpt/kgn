@@ -1,0 +1,112 @@
+@startuml RDF Processing Pipeline
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Sequence.puml
+
+title KGEN RDF Processing Pipeline - 8-Step Deterministic Flow
+
+actor User
+participant "UnifiedEngine" as Engine
+participant "CacheManager\n(L1/L2/L3)" as Cache
+participant "TimeoutController" as Timeout
+participant "ParserManager" as Parser
+participant "ValidationEngine" as Validator
+participant "QueryExecutor" as Query
+participant "CanonicalizeEngine" as Canon
+participant "TemplateRenderer" as Template
+database "unrdf v4.1.1" as UNRDF
+
+== 1. Load (Parse RDF) ==
+User -> Engine: generateArtifact(graph, template)
+activate Engine
+
+Engine -> Cache: get(graphHash)
+activate Cache
+Cache --> Engine: null (cache miss)
+deactivate Cache
+
+Engine -> Timeout: withTimeout(parseOp, 'parse', 30s)
+activate Timeout
+
+Timeout -> Parser: parse(data, format)
+activate Parser
+Parser -> UNRDF: parseTurtle(data, baseIRI)
+activate UNRDF
+UNRDF --> Parser: N3 Store
+deactivate UNRDF
+Parser --> Timeout: store
+deactivate Parser
+
+Timeout --> Engine: store (or TimeoutError)
+deactivate Timeout
+
+Engine -> Cache: set(graphHash, store, 'L3')
+activate Cache
+Cache --> Engine: cached
+deactivate Cache
+
+== 2. Normalize (Canonicalize) ==
+Engine -> Canon: canonicalize(store)
+activate Canon
+Canon -> UNRDF: canonicalize(store, URDNA2015)
+UNRDF --> Canon: canonical N-Quads
+Canon --> Engine: normalizedStore
+deactivate Canon
+
+== 3. Validate (SHACL Check) ==
+Engine -> Timeout: withTimeout(validateOp, 'validate', 60s)
+activate Timeout
+Timeout -> Validator: validate(store, shapes)
+activate Validator
+Validator -> UNRDF: validateShacl(data, shapes)
+UNRDF --> Validator: ValidationReport
+Validator --> Timeout: {conforms, violations}
+deactivate Validator
+Timeout --> Engine: result (or ValidationError)
+deactivate Timeout
+
+alt SHACL Violations
+  Engine --> User: ValidationError with details
+end
+
+== 4. Query (SPARQL Execute) ==
+Engine -> Timeout: withTimeout(queryOp, 'query', 30s)
+activate Timeout
+Timeout -> Query: query(store, sparql)
+activate Query
+Query -> UNRDF: query(store, sparql)
+UNRDF --> Query: raw results
+Query -> Query: sortDeterministically(results)
+Query --> Timeout: sorted results
+deactivate Query
+Timeout --> Engine: results (or QueryError)
+deactivate Timeout
+
+== 5. Transform (Store -> Context) ==
+Engine -> Engine: buildTemplateContext(store, results)
+note right: entities by type\nallEntities list\ndomainModel\ntripleCount
+
+== 6. Render (Template Engine) ==
+Engine -> Timeout: withTimeout(renderOp, 'render', 30s)
+activate Timeout
+Timeout -> Template: render(template, context)
+activate Template
+Template -> Template: parseFrontmatter()
+Template -> Template: applyFilters(sum, avg, max, min)
+Template -> Template: normalizeOutput()
+Template --> Timeout: artifact content
+deactivate Template
+Timeout --> Engine: rendered output
+deactivate Timeout
+
+== 7. Hash (Content Attestation) ==
+Engine -> Canon: hash(store)
+activate Canon
+Canon -> UNRDF: getCanonicalHash(store, SHA-256)
+UNRDF --> Canon: hash
+Canon --> Engine: contentHash
+deactivate Canon
+
+== 8. Return Artifact ==
+Engine --> User: {content, hash, timestamp}
+deactivate Engine
+
+@enduml

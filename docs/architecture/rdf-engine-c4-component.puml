@@ -1,0 +1,74 @@
+@startuml KGEN RDF Engine Component Diagram
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_WITH_LEGEND()
+
+title KGEN Production RDF Engine - Component Diagram v2.0
+
+Container_Boundary(engine, "KGEN RDF Engine") {
+  Component(unified, "UnifiedEngine", "JavaScript", "Main orchestrator for RDF operations")
+
+  Component_Ext(cache, "CacheManager", "3-Level LRU", "L1: 1000 hot\nL2: 5000 warm\nL3: 15000 cold\nTarget: 90%+ hit rate")
+
+  Component(timeout, "TimeoutController", "AbortController", "Parse: 30s\nQuery: 30s\nValidate: 60s\nReason: 120s")
+
+  Component(transaction, "TransactionCoordinator", "Atomic Ops", "All-or-nothing semantics\nIdempotency tracking\nSHA256 operation IDs")
+
+  Component(parser, "ParserManager", "Multi-format", "Turtle, JSON-LD\nAuto-detection\nBase IRI handling")
+
+  Component(query, "QueryExecutor", "SPARQL", "SELECT, ASK, CONSTRUCT\nDeterministic ordering\nResult limits")
+
+  Component(validation, "ValidationEngine", "SHACL", "Shape validation\nViolation reporting\nGraceful errors")
+
+  Component(canon, "CanonicalizeEngine", "URDNA2015", "Deterministic hashing\nGraph isomorphism\nSHA-256 content hash")
+
+  Component(template, "TemplateRenderer", "Nunjucks", "Frontmatter parsing\nCustom filters\nDeterministic output")
+
+  Component(errors, "ErrorHandler", "Hierarchy", "EngineError base\nParseError, QueryError\nValidationError, TimeoutError")
+}
+
+System_Ext(unrdf, "unrdf v4.1.1", "RDF processing library")
+System_Ext(nunjucks, "Nunjucks", "Template engine")
+System_Ext(lru, "lru-cache", "LRU cache library")
+
+Rel(unified, cache, "uses")
+Rel(unified, timeout, "uses")
+Rel(unified, transaction, "uses")
+Rel(unified, parser, "orchestrates")
+Rel(unified, query, "orchestrates")
+Rel(unified, validation, "orchestrates")
+Rel(unified, canon, "orchestrates")
+Rel(unified, template, "orchestrates")
+
+Rel(parser, unrdf, "parseTurtle, parseJsonLd")
+Rel(query, unrdf, "query (SPARQL)")
+Rel(validation, unrdf, "validateShacl")
+Rel(canon, unrdf, "canonicalize, getCanonicalHash")
+
+Rel(template, nunjucks, "renderString")
+Rel(cache, lru, "LRUCache")
+
+Rel(unified, errors, "throws")
+
+note right of cache
+  **3-Level Cache Promotion:**
+  L3 -> L2: After 1+ access
+  L2 -> L1: After 3+ accesses
+
+  **Performance Targets:**
+  - Hit rate: 90%+
+  - Throughput: 1288 MB/s
+end note
+
+note right of timeout
+  **Timeout Defaults:**
+  - Parse: 30,000ms
+  - Query: 30,000ms
+  - Validate: 60,000ms
+  - Reason: 120,000ms
+
+  All operations support
+  AbortController cancellation
+end note
+
+@enduml
