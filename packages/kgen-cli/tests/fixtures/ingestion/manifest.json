@@ -40,6 +40,8 @@
     "gitAnchor": false
   },
   "output": {
-    "directory": "/Users/sac/kgen/packages/kgen-cli/tests/fixtures/ingestion/output"
+    "directory": "./test-output",
+    "format": "kpack",
+    "compress": false
   }
 }
