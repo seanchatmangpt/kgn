@@ -133,7 +133,7 @@ The init command creates a canonical KGEN project structure:
 - **Metadata**: YAML frontmatter with title and description
 
 ### 5. Post-Init State
-- **Ready for**: `kgen artifact generate`
+- **Ready for**: `kgn artifact generate`
 - **Dependencies**: Project is self-contained
 - **Next Steps**: Add knowledge graphs, create templates
 

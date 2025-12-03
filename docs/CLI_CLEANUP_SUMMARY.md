@@ -12,7 +12,7 @@ Simplify the KGEN CLI by removing commands that were over-ambitious for V1, allo
 
 ## ✅ Commands Removed
 
-### 1. `kgen marketplace` - KPack Marketplace
+### 1. `kgn marketplace` - KPack Marketplace
 
 **Reason for Removal:** Too ambitious for V1
 - Requires backend infrastructure (server, database, API)
@@ -32,7 +32,7 @@ Simplify the KGEN CLI by removing commands that were over-ambitious for V1, allo
 - README.md - Removed marketplace section
 - CLI index.js - Removed from command list and examples
 
-### 2. `kgen server` - Development Server
+### 2. `kgn server` - Development Server
 
 **Reason for Removal:** Not a core feature for V1
 - Development tool, not production requirement
@@ -51,10 +51,10 @@ Simplify the KGEN CLI by removing commands that were over-ambitious for V1, allo
 **Documentation Updated:**
 - API.md - Removed "Development Tools" section
 
-### 3. `kgen document` - Document Generation
+### 3. `kgn document` - Document Generation
 
 **Reason for Removal:** Duplicate functionality
-- Overlaps completely with `kgen artifact generate`
+- Overlaps completely with `kgn artifact generate`
 - Unclear differentiation in purpose
 - Can be consolidated into artifact generation
 - Adds confusion to CLI surface area
@@ -65,14 +65,14 @@ Simplify the KGEN CLI by removing commands that were over-ambitious for V1, allo
 ```
 
 **Migration Path:**
-- Use `kgen artifact generate` instead
+- Use `kgn artifact generate` instead
 - All document generation features available via artifact command
 
-### 4. `kgen generators` - Code Generators
+### 4. `kgn generators` - Code Generators
 
 **Reason for Removal:** Unclear scope and overlap
 - Overlaps with template system (`@kgen/templates`)
-- Unclear differentiation from `kgen artifact generate`
+- Unclear differentiation from `kgn artifact generate`
 - Adds complexity without clear benefit
 - Can be implemented as templates instead
 
@@ -141,29 +141,29 @@ Total: 48 files (17% reduction)
 
 ### Production-Ready Commands
 
-1. **`kgen init`** - Project initialization
-2. **`kgen ingest run`** - AI-powered data ingestion
-3. **`kgen artifact generate`** - RDF to code generation
-4. **`kgen artifact drift`** - Semantic drift detection
-5. **`kgen artifact explain`** - Artifact explanation
-6. **`kgen validate graph`** - SHACL validation
-7. **`kgen validate artifacts`** - Artifact validation
-8. **`kgen determinism create`** - Proof creation
-9. **`kgen determinism verify`** - Proof verification
-10. **`kgen git-anchor create`** - Git provenance
-11. **`kgen git-anchor verify`** - Anchor verification
+1. **`kgn init`** - Project initialization
+2. **`kgn ingest run`** - AI-powered data ingestion
+3. **`kgn artifact generate`** - RDF to code generation
+4. **`kgn artifact drift`** - Semantic drift detection
+5. **`kgn artifact explain`** - Artifact explanation
+6. **`kgn validate graph`** - SHACL validation
+7. **`kgn validate artifacts`** - Artifact validation
+8. **`kgn determinism create`** - Proof creation
+9. **`kgn determinism verify`** - Proof verification
+10. **`kgn git-anchor create`** - Git provenance
+11. **`kgn git-anchor verify`** - Anchor verification
 
 ### Supporting Commands
 
-12. **`kgen graph hash`** - Content hashing
-13. **`kgen graph diff`** - Graph comparison
-14. **`kgen graph index`** - Graph indexing
-15. **`kgen cache gc`** - Garbage collection
-16. **`kgen cache stats`** - Cache statistics
-17. **`kgen cache show`** - Cache inspection
-18. **`kgen project lock`** - Lockfile management
-19. **`kgen template`** - Template operations
-20. **`kgen completion install`** - Shell completion
+12. **`kgn graph hash`** - Content hashing
+13. **`kgn graph diff`** - Graph comparison
+14. **`kgn graph index`** - Graph indexing
+15. **`kgn cache gc`** - Garbage collection
+16. **`kgn cache stats`** - Cache statistics
+17. **`kgn cache show`** - Cache inspection
+18. **`kgn project lock`** - Lockfile management
+19. **`kgn template`** - Template operations
+20. **`kgn completion install`** - Shell completion
 
 **Total:** 20 focused, production-ready commands
 
@@ -186,7 +186,7 @@ Total: 48 files (17% reduction)
 
 3. **docs/API.md**
    - Removed "Development Tools" section
-   - Removed `kgen dev serve` and `kgen dev test` documentation
+   - Removed `kgn dev serve` and `kgn dev test` documentation
 
 4. **docs/CLI_STATUS_REPORT.md**
    - Updated command count (15 → 11 groups)

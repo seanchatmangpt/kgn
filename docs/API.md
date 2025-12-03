@@ -29,7 +29,7 @@ All KGEN commands support these global options:
 
 ### Core Commands
 
-#### `kgen init`
+#### `kgn init`
 
 Initialize a new KGEN project with configuration and directory structure.
 
@@ -47,7 +47,7 @@ kgen init [directory] [options]
 kgen init my-project --template academic --git
 ```
 
-#### `kgen generate`
+#### `kgn generate`
 
 Generate artifacts from RDF data and templates.
 
@@ -66,7 +66,7 @@ kgen generate <template> [options]
 kgen generate charter.njk --data project.ttl --output dist/ --format pdf
 ```
 
-#### `kgen validate`
+#### `kgn validate`
 
 Validate RDF data against SHACL shapes.
 
@@ -84,7 +84,7 @@ kgen validate <data> [options]
 kgen validate project.ttl --shapes shapes.ttl --format table
 ```
 
-#### `kgen query`
+#### `kgn query`
 
 Execute SPARQL queries against RDF data.
 
@@ -104,7 +104,7 @@ kgen query "SELECT ?s ?p ?o WHERE { ?s ?p ?o }" --data project.ttl
 
 ### Template Management
 
-#### `kgen template list`
+#### `kgn template list`
 
 List available templates.
 
@@ -116,7 +116,7 @@ kgen template list [options]
 - `--category, -c <name>` - Filter by category
 - `--format, -f <format>` - Output format (table, json)
 
-#### `kgen template show`
+#### `kgn template show`
 
 Show template details and variables.
 
@@ -128,7 +128,7 @@ kgen template show <name> [options]
 - `--variables` - Show template variables
 - `--example` - Show usage example
 
-#### `kgen template validate`
+#### `kgn template validate`
 
 Validate template syntax and dependencies.
 
@@ -138,7 +138,7 @@ kgen template validate <path> [options]
 
 ### Cache Management
 
-#### `kgen cache status`
+#### `kgn cache status`
 
 Show cache statistics and usage.
 
@@ -146,7 +146,7 @@ Show cache statistics and usage.
 kgen cache status [options]
 ```
 
-#### `kgen cache clean`
+#### `kgn cache clean`
 
 Clean cache contents.
 
@@ -161,7 +161,7 @@ kgen cache clean [options]
 
 ### Drift Detection
 
-#### `kgen drift check`
+#### `kgn drift check`
 
 Check for drift in generated artifacts.
 
@@ -173,7 +173,7 @@ kgen drift check [path] [options]
 - `--baseline, -b <path>` - Baseline directory
 - `--report, -r <format>` - Report format (json, html)
 
-#### `kgen drift baseline`
+#### `kgn drift baseline`
 
 Create new drift baseline.
 
@@ -183,7 +183,7 @@ kgen drift baseline <path> [options]
 
 ### Configuration
 
-#### `kgen config show`
+#### `kgn config show`
 
 Display current configuration.
 
@@ -191,7 +191,7 @@ Display current configuration.
 kgen config show [options]
 ```
 
-#### `kgen config set`
+#### `kgn config set`
 
 Set configuration value.
 
@@ -203,7 +203,7 @@ kgen config set <key> <value> [options]
 - `--global` - Set global configuration
 - `--local` - Set local project configuration
 
-#### `kgen config get`
+#### `kgn config get`
 
 Get configuration value.
 
@@ -213,7 +213,7 @@ kgen config get <key> [options]
 
 ### Provenance
 
-#### `kgen provenance show`
+#### `kgn provenance show`
 
 Show provenance information for generated artifacts.
 
@@ -221,7 +221,7 @@ Show provenance information for generated artifacts.
 kgen provenance show <file> [options]
 ```
 
-#### `kgen provenance verify`
+#### `kgn provenance verify`
 
 Verify artifact provenance and integrity.
 
@@ -853,7 +853,7 @@ import express from 'express';
 import { KGENEngine } from '@kgen/core';
 
 const app = express();
-const kgen = new KGENEngine();
+const kgn = new KGENEngine();
 
 app.post('/generate', async (req, res) => {
   try {
@@ -900,8 +900,8 @@ jobs:
       
       - name: Generate artifacts
         run: |
-          kgen generate charter.njk --data project.ttl --format pdf
-          kgen drift check --baseline main
+          kgn generate charter.njk --data project.ttl --format pdf
+          kgn drift check --baseline main
       
       - name: Upload artifacts
         uses: actions/upload-artifact@v3
@@ -949,7 +949,7 @@ CMD ["kgen", "generate", "charter.njk", "--data", "project.ttl"]
 import { KGENEngine, PerformanceMonitor } from '@kgen/core';
 
 const monitor = new PerformanceMonitor();
-const kgen = new KGENEngine({ monitor });
+const kgn = new KGENEngine({ monitor });
 
 // Monitor performance metrics
 monitor.on('operation', (metrics) => {
@@ -968,4 +968,4 @@ monitor.on('memory', (usage) => {
 - **Issues**: [https://github.com/kgen/kgen/issues](https://github.com/kgen/kgen/issues)
 - **Community**: [https://discord.gg/kgen](https://discord.gg/kgen)
 
-For additional help, run `kgen --help` or `kgen <command> --help` for command-specific information.
+For additional help, run `kgn --help` or `kgn <command> --help` for command-specific information.

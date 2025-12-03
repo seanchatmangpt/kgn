@@ -29,7 +29,7 @@ Integration Test:         COMPLETE ✅
 ## Validated Components
 
 ### 1. Determinism Proof System ✅
-- **Command:** `kgen determinism create|verify|compare`
+- **Command:** `kgn determinism create|verify|compare`
 - **Status:** FULLY OPERATIONAL
 - **Evidence:**
   - Creates `DETERMINISM/proof.json` with merkle roots
@@ -47,7 +47,7 @@ Integration Test:         COMPLETE ✅
   - All hashes deterministic
 
 ### 3. Git Anchoring ✅
-- **Command:** `kgen git-anchor anchor|verify|list|export`
+- **Command:** `kgn git-anchor anchor|verify|list|export`
 - **Status:** FULLY OPERATIONAL
 - **Evidence:**
   - Anchors receipts using git-notes

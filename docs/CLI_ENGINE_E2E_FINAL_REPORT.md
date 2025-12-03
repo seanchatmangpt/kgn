@@ -9,7 +9,7 @@
 
 #### 1. **CLI Command Structure** ✅ COMPLETE
 - CLI properly routes commands through citty framework
-- `kgen artifact generate` command successfully invokes engine
+- `kgn artifact generate` command successfully invokes engine
 - JSON output formatting works correctly
 - Error handling and reporting functional
 

@@ -13,7 +13,7 @@ KGEN v1 is **NOT PRODUCTION READY**. Critical syntax errors prevent basic CLI fu
 ### ❌ CLI Commands - FAILED
 - **Status:** BROKEN
 - **Error:** `SyntaxError: Unexpected reserved word` in `discovery.js:432`
-- **Impact:** ALL kgen commands fail (`kgen --help`, `kgen validate`, `kgen generate`, `kgen deterministic`)
+- **Impact:** ALL kgn commands fail (`kgn --help`, `kgn validate`, `kgn generate`, `kgn deterministic`)
 - **Root Cause:** Improper async/await syntax in template mapping function
 
 ### ❌ Unit Tests - FAILED
@@ -80,11 +80,11 @@ KGEN v1 is **NOT PRODUCTION READY**. Critical syntax errors prevent basic CLI fu
 - CLI commands for SPARC phases non-functional
 
 ### Deterministic Artifact Generation - ❌ NOT VERIFIED
-- Cannot test `kgen deterministic` command due to CLI failures
+- Cannot test `kgn deterministic` command due to CLI failures
 - Build process fails before artifacts can be generated
 
 ### SHACL Validation - ❌ NOT VERIFIED
-- Cannot test `kgen validate` command due to CLI failures
+- Cannot test `kgn validate` command due to CLI failures
 - RDF/TTL files present but validation functionality untestable
 
 ### RDF Knowledge Graph Processing - ❌ NOT VERIFIED
@@ -156,11 +156,11 @@ Following the TRUTH PROTOCOL from CLAUDE.md:
 5. Create minimal working CLI commands
 
 ### Before Next Validation:
-1. Demonstrate working `kgen --help`
+1. Demonstrate working `kgn --help`
 2. Show passing unit tests (`npm test`)
 3. Show passing BDD scenarios (`npm run test:cucumber`)
 4. Successful build (`pnpm build`)
-5. Working basic commands (`kgen validate`, `kgen generate`)
+5. Working basic commands (`kgn validate`, `kgn generate`)
 
 ## Final Verdict
 

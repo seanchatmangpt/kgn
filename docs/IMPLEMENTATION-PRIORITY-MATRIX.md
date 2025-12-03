@@ -132,7 +132,7 @@ GitPort, RegistryPort, SigningPort, HashPort, CanonPort
 **Blocks**: End-to-end pipeline
 
 **Current Issue**: Template import errors breaking CLI
-**Target State**: Working kgen commands with new architecture
+**Target State**: Working kgn commands with new architecture
 **Unlock Value**: Functional KGEN for users
 
 ### 6. TEMPLATE SYSTEM INTEGRATION
@@ -245,7 +245,7 @@ gantt
 - **Day 1**: Engine interface callable - `import('@kgen/core').then(({createEngine}) => console.log('✅'))`
 - **Day 3**: Port definitions complete - 9 ports implemented and testable
 - **Day 4**: Adapters functional - All external dependencies abstracted
-- **Day 6**: CLI commands work - `kgen artifact generate` succeeds
+- **Day 6**: CLI commands work - `kgn artifact generate` succeeds
 - **Day 7**: Deterministic output - Same input → same output guaranteed
 
 ### Quality Gates

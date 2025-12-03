@@ -1,11 +1,11 @@
 {
   "name": "kgn-cli",
   "version": "1.1.0",
-  "description": "KGEN Command Line Interface for deterministic knowledge graph compilation",
+  "description": "KGN Command Line Interface for deterministic knowledge graph compilation",
   "type": "module",
   "main": "./src/index.js",
   "bin": {
-    "kgn": "./bin/kgen"
+    "kgn": "./bin/kgn"
   },
   "exports": {
     ".": "./src/index.js",
@@ -13,7 +13,7 @@
     "./utils": "./src/utils/index.js"
   },
   "scripts": {
-    "build": "echo 'kgen-cli - ES modules verified'",
+    "build": "echo 'kgn-cli - ES modules verified'",
     "build:watch": "nodemon --watch src --exec 'npm run build'",
     "test": "vitest run",
     "test:watch": "vitest --watch",
@@ -26,8 +26,8 @@
     "test:all": "npm run test && npm run test:cucumber && npm run test:e2e",
     "lint": "eslint src/ --ext .js,.mjs",
     "lint:fix": "eslint src/ --ext .js,.mjs --fix",
-    "typecheck": "echo 'kgen-cli - JavaScript validation not configured'",
-    "dev": "node --watch bin/kgen",
+    "typecheck": "echo 'kgn-cli - JavaScript validation not configured'",
+    "dev": "node --watch bin/kgn",
     "clean": "rm -rf coverage .nyc_output dist build .tmp .act"
   },
   "dependencies": {
@@ -89,7 +89,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/dfllss/kgen.git",
-    "directory": "packages/kgen-cli"
+    "directory": "packages/kgn-cli"
   },
   "bugs": {
     "url": "https://github.com/dfllss/kgen/issues"

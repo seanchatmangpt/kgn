@@ -1,6 +1,6 @@
-# KGEN - Knowledge Graph Engine
+# KGN - Knowledge Graph eNgine
 
-[![npm version](https://img.shields.io/npm/v/@kgen/cli.svg)](https://www.npmjs.com/package/@kgen/cli)
+[![npm version](https://img.shields.io/npm/v/kgn-cli.svg)](https://www.npmjs.com/package/kgn-cli)
 [![Node.js CI](https://github.com/kgen/kgen/workflows/Node.js%20CI/badge.svg)](https://github.com/kgen/kgen/actions)
 [![E2E Pipeline](https://github.com/kgen/kgen/workflows/E2E%20Ingest%20Generate/badge.svg)](https://github.com/kgen/kgen/actions)
 [![Documentation](https://img.shields.io/badge/docs-kgen.dev-blue.svg)](https://kgen.dev)
@@ -8,7 +8,7 @@
 
 **Deterministic artifact generation from RDF knowledge graphs with AI-powered autonomic ingestion.**
 
-KGEN transforms any enterprise data (CSV, JSON, Markdown, Word, PDF) into canonical RDF knowledge graphs through zero-touch AI pipelines, then generates verified artifacts with cryptographic provenance. Built for compliance, determinism, and autonomic operation.
+KGN transforms any enterprise data (CSV, JSON, Markdown, Word, PDF) into canonical RDF knowledge graphs through zero-touch AI pipelines, then generates verified artifacts with cryptographic provenance. Built for compliance, determinism, and autonomic operation.
 
 ## 🎯 Enterprise Capabilities (V1) - ✅ PRODUCTION READY
 
@@ -46,10 +46,10 @@ KGEN transforms any enterprise data (CSV, JSON, Markdown, Word, PDF) into canoni
 
 ```bash
 # Install globally
-npm install -g @kgen/cli
+npm install -g kgn-cli
 
 # Or use with npx
-npx @kgen/cli --version
+npx kgn-cli --version
 
 # Install with Ollama for AI capabilities
 curl -fsSL https://ollama.com/install.sh | sh
@@ -60,22 +60,22 @@ ollama pull qwen3-coder:30b
 
 ```bash
 # Initialize a new project
-kgen init my-project --template academic
+kgn init my-project --template academic
 
 # Run autonomic ingestion pipeline
-kgen ingest run manifest.json --source data.csv --deterministic
+kgn ingest run manifest.json --source data.csv --deterministic
 
 # Generate artifacts from RDF data
-kgen artifact generate --graph knowledge.ttl --template api-service
+kgn artifact generate --graph knowledge.ttl --template api-service
 
 # Create determinism proof
-kgen determinism create ./output --proof proof.json
+kgn determinism create ./output --proof proof.json
 
 # Anchor proofs to Git
-kgen git-anchor create proof.json
+kgn git-anchor create proof.json
 
 # Validate with SHACL shapes
-kgen validate graph knowledge.ttl --shacl shapes.ttl
+kgn validate graph knowledge.ttl --shacl shapes.ttl
 ```
 
 ## 📊 Production Use Case: Autonomic Financial Reporting
@@ -287,13 +287,13 @@ cat ./INGESTED/*/kpack.json
 act -W .github/workflows/e2e-ingest-generate.yml
 
 # Verify determinism
-npx kgen determinism verify ./DETERMINISM/proof.json
+npx kgn determinism verify ./DETERMINISM/proof.json
 
 # Check Git anchoring
-npx kgen git-anchor verify HEAD
+npx kgn git-anchor verify HEAD
 
 # Validate SHACL compliance
-npx kgen validate graph output.ttl --shacl shapes.ttl
+npx kgn validate graph output.ttl --shacl shapes.ttl
 ```
 
 ### KPIs & Success Metrics

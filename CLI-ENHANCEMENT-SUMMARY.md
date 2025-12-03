@@ -83,13 +83,13 @@ The CLI Surface Owner has successfully enhanced the KGEN CLI with comprehensive 
 
 ### Before Enhancement:
 ```bash
-$ kgen artifact generate
+$ kgn artifact generate
 Error: Either --graph or --template is required
 ```
 
 ### After Enhancement:
 ```bash
-$ kgen artifact generate
+$ kgn artifact generate
 🎯 Interactive artifact generation
 
 Knowledge graph file path: api-model.ttl

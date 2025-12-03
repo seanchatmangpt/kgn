@@ -215,7 +215,7 @@ Parse  Execute  Norm.  Crypto
 
 The KGEN system is fully operational and ready for production deployment with:
 
-- **Working CLI**: `kgen template render|analyze|verify|lint`
+- **Working CLI**: `kgn template render|analyze|verify|lint`
 - **Functional Template Engine**: Deterministic rendering with filters
 - **Clean Build Process**: Optimized bundles, minimal warnings
 - **Security Compliance**: Zero nondeterminism, complete attestation

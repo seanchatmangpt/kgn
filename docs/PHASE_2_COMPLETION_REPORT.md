@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-Phase 2 successfully integrated the `unrdf` package to fix all broken CLI commands. The critical `kgen artifact generate` command now works correctly with proper RDF→Context transformation.
+Phase 2 successfully integrated the `unrdf` package to fix all broken CLI commands. The critical `kgn artifact generate` command now works correctly with proper RDF→Context transformation.
 
 **Impact:**
 - CLI success rate increased from 75% to 92%
@@ -21,7 +21,7 @@ Phase 2 successfully integrated the `unrdf` package to fix all broken CLI comman
 
 ## Fixed Commands
 
-### 1. `kgen artifact generate` (CRITICAL FIX) ✅
+### 1. `kgn artifact generate` (CRITICAL FIX) ✅
 
 **Problem:**
 - Engine didn't transform RDF Store to usable template context
@@ -63,7 +63,7 @@ deterministicContent = nunjucksEnv.renderString(templateContent, templateContext
 
 **Test Result:**
 ```bash
-$ kgen artifact generate --graph test-data.ttl --template person-report.njk
+$ kgn artifact generate --graph test-data.ttl --template person-report.njk
 {
   "success": true,
   "operation": "artifact:generate",
@@ -97,7 +97,7 @@ Total people: 3
 
 ---
 
-### 2. `kgen validate graph --shacl` (PLACEHOLDER REMOVAL) ✅
+### 2. `kgn validate graph --shacl` (PLACEHOLDER REMOVAL) ✅
 
 **Problem:**
 - Line 195: Placeholder message "SHACL validation not fully implemented"
@@ -148,7 +148,7 @@ async function validateWithShacl(data, shapes) {
 
 **Test Result:**
 ```bash
-$ kgen validate graph test-data.ttl --shacl test-shapes.ttl
+$ kgn validate graph test-data.ttl --shacl test-shapes.ttl
 {
   "success": true,
   "validations": {
@@ -171,7 +171,7 @@ $ kgen validate graph test-data.ttl --shacl test-shapes.ttl
 
 ---
 
-### 3. `kgen graph hash` (CANONICAL HASHING) ✅
+### 3. `kgn graph hash` (CANONICAL HASHING) ✅
 
 **Problem:**
 - Lines 73-77: Naive quad sorting instead of proper C14N
@@ -199,7 +199,7 @@ triples = store.size;
 
 **Test Result:**
 ```bash
-$ kgen graph hash test-data.ttl
+$ kgn graph hash test-data.ttl
 {
   "success": true,
   "hash": "755f5c0259f893705c27354ccb508bc618b55907ce5a9a7f48949316b6d98504",
@@ -213,7 +213,7 @@ $ kgen graph hash test-data.ttl
 
 ---
 
-### 4. `kgen graph diff` (ISOMORPHISM CHECKING) ✅
+### 4. `kgn graph diff` (ISOMORPHISM CHECKING) ✅
 
 **Problem:**
 - Lines 66-90: Manual quad comparison without proper isomorphism checking
@@ -253,7 +253,7 @@ if (identical) {
 
 **Test Result (Identical Graphs):**
 ```bash
-$ kgen graph diff test-data.ttl test-data.ttl
+$ kgn graph diff test-data.ttl test-data.ttl
 {
   "success": true,
   "mode": "semantic-isomorphic",
@@ -269,7 +269,7 @@ $ kgen graph diff test-data.ttl test-data.ttl
 
 **Test Result (Different Graphs):**
 ```bash
-$ kgen graph diff test-data.ttl test-data-modified.ttl
+$ kgn graph diff test-data.ttl test-data-modified.ttl
 {
   "success": true,
   "mode": "semantic-diff",
@@ -414,7 +414,7 @@ This function is THE critical missing piece that was causing artifact generation
 ## Remaining Issues
 
 ### Still Broken:
-1. `kgen ingest run` - Requires Ollama model to be running (documented requirement)
+1. `kgn ingest run` - Requires Ollama model to be running (documented requirement)
 
 ### Next Phases:
 - **Phase 3:** Update adapters and fix critical bugs (mini-engine line 66, canonicalization TODO)

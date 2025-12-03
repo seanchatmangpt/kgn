@@ -47,8 +47,8 @@ hasher.update(hashes[i]);
 4. **Deterministic Commands** - All determinism proofs invalid
 
 **Affected Systems:**
-- `kgen deterministic verify` - Returns false positives/negatives
-- `kgen git-anchor` - Creates invalid attestations
+- `kgn deterministic verify` - Returns false positives/negatives
+- `kgn git-anchor` - Creates invalid attestations
 - All `@kgen/core` crypto operations
 - KPack marketplace integrity
 - Distributed swarm coordination

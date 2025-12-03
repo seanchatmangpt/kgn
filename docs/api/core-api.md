@@ -27,10 +27,10 @@ Creates a KGEN instance with full dependency injection and service composition.
 import { makeKgen } from '@kgen/core';
 
 // Basic usage
-const kgen = await makeKgen();
+const kgn = await makeKgen();
 
 // With custom configuration
-const kgen = await makeKgen({
+const kgn = await makeKgen({
   cache: { maxSize: 2000 },
   logging: { level: 'debug' },
   ports: {
@@ -89,10 +89,10 @@ Creates a KGEN instance optimized for testing with deterministic behavior.
 import { makeKgenForTesting } from '@kgen/core';
 
 // Use default test doubles
-const kgen = makeKgenForTesting();
+const kgn = makeKgenForTesting();
 
 // With custom test doubles
-const kgen = makeKgenForTesting({
+const kgn = makeKgenForTesting({
   fileSystem: customMemoryFS,
   clock: customDeterministicClock
 });
@@ -486,7 +486,7 @@ try {
 ### Caching Configuration
 
 ```javascript
-const kgen = await makeKgen({
+const kgn = await makeKgen({
   cache: {
     maxSize: 5000,              // Maximum cached items
     ttl: 3600000,              // 1 hour TTL
@@ -534,7 +534,7 @@ import { createEngine } from '@kgen/templates';
 
 async function generateAPIService() {
   // Initialize KGEN
-  const kgen = await makeKgen({
+  const kgn = await makeKgen({
     cache: { maxSize: 1000 },
     logging: { level: 'info' }
   });
@@ -581,7 +581,7 @@ describe('KGEN Artifact Generation', () => {
   let kgen;
 
   beforeEach(async () => {
-    kgen = makeKgenForTesting({
+    kgn = makeKgenForTesting({
       clock: createDeterministicClock(1640995200000),
       rng: createDeterministicRNG(12345)
     });

@@ -357,7 +357,7 @@ graph TB
 2. **Day 4: End-to-End Integration**
    ```javascript
    // Create comprehensive integration test
-   const kgen = new KGENEngine();
+   const kgn = new KGENEngine();
    const result = await kgen.generateArtifact(sampleGraph, sampleTemplate);
    // Validate: canonical → filters → shacl → template → attestation
    ```

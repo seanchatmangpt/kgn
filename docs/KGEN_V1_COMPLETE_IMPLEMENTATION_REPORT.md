@@ -34,28 +34,28 @@ After systematically finding and verifying all implementations, KGEN v1 is **100
 
 ```bash
 # Project Management
-✅ npx kgen init                    # Project initialization
-✅ npx kgen completion install      # Shell integration
+✅ npx kgn init                    # Project initialization
+✅ npx kgn completion install      # Shell integration
 
 # Knowledge Graph Processing
-✅ npx kgen graph hash test.ttl     # Semantic hashing with N3.js
-✅ npx kgen graph diff a.ttl b.ttl  # Graph comparison
-✅ npx kgen validate graph test.ttl # RDF validation
+✅ npx kgn graph hash test.ttl     # Semantic hashing with N3.js
+✅ npx kgn graph diff a.ttl b.ttl  # Graph comparison
+✅ npx kgn validate graph test.ttl # RDF validation
 
 # Artifact Generation
-✅ npx kgen artifact generate       # Code generation
-✅ npx kgen artifact drift          # Change detection
-✅ npx kgen artifact explain        # Provenance
+✅ npx kgn artifact generate       # Code generation
+✅ npx kgn artifact drift          # Change detection
+✅ npx kgn artifact explain        # Provenance
 
 # Generator System
-✅ npx kgen generators list         # Template discovery
-✅ npx kgen generators execute      # Template execution
+✅ npx kgn generators list         # Template discovery
+✅ npx kgn generators execute      # Template execution
 
 # System Management
-✅ npx kgen cache gc --dry-run     # Cache management
-✅ npx kgen server --help          # REST API server
-✅ npx kgen template --help        # Template rendering
-✅ npx kgen project --help         # Project lifecycle
+✅ npx kgn cache gc --dry-run     # Cache management
+✅ npx kgn server --help          # REST API server
+✅ npx kgn template --help        # Template rendering
+✅ npx kgn project --help         # Project lifecycle
 ```
 
 ### 2. **Real RDF Processing - ENHANCED** ✅

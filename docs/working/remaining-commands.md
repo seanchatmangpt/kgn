@@ -13,7 +13,7 @@ Based on comprehensive code analysis, KGEN CLI has **8 UNTESTED command groups**
 
 ## 📊 Command-by-Command Analysis
 
-### 1. `kgen graph` - **HIGH PRIORITY** ⚠️
+### 1. `kgn graph` - **HIGH PRIORITY** ⚠️
 
 **Status**: Partial Implementation
 **Subcommands**: `hash`, `diff`, `index`
@@ -49,7 +49,7 @@ async function buildIndex(graphPath) {
 
 ---
 
-### 2. `kgen project` - **LOW PRIORITY** 🟡
+### 2. `kgn project` - **LOW PRIORITY** 🟡
 
 **Status**: Minimal Implementation
 **Subcommands**: `lock`
@@ -75,7 +75,7 @@ kgen project lock --graph api.ttl --templates
 
 ---
 
-### 3. `kgen cache` - **MEDIUM PRIORITY** 🟢
+### 3. `kgn cache` - **MEDIUM PRIORITY** 🟢
 
 **Status**: Well Implemented
 **Subcommands**: `gc`, `stats`, `show`
@@ -96,7 +96,7 @@ kgen project lock --graph api.ttl --templates
 
 ---
 
-### 4. `kgen generators` - **HIGH PRIORITY** ⚠️
+### 4. `kgn generators` - **HIGH PRIORITY** ⚠️
 
 **Status**: Feature Complete Structure
 **Subcommands**: `discover`, `list`, `select`, `execute`, `help`
@@ -123,7 +123,7 @@ const result = await manager.execute(generatorName, variables);
 
 ---
 
-### 5. `kgen server` - **MEDIUM PRIORITY** 🟢
+### 5. `kgn server` - **MEDIUM PRIORITY** 🟢
 
 **Status**: Production Ready
 **Subcommands**: `start`, `status`, `stop`
@@ -152,7 +152,7 @@ POST /api/v1/validate       - Validation service
 
 ---
 
-### 6. `kgen template` - **MEDIUM PRIORITY** 🟢
+### 6. `kgn template` - **MEDIUM PRIORITY** 🟢
 
 **Status**: Well Structured
 **Subcommands**: `render`, `analyze`, `verify`, `lint`
@@ -170,7 +170,7 @@ POST /api/v1/validate       - Validation service
 
 ---
 
-### 7. `kgen document` - **LOW PRIORITY** 🔴
+### 7. `kgn document` - **LOW PRIORITY** 🔴
 
 **Status**: Placeholder Implementation
 **Subcommands**: `generate`, `list`
@@ -201,7 +201,7 @@ async function generateWord(template, data, variables, outputPath) {
 
 ---
 
-### 8. `kgen marketplace` - **LOW PRIORITY** 🔴
+### 8. `kgn marketplace` - **LOW PRIORITY** 🔴
 
 **Status**: Spec Complete, Backend Missing
 **Subcommands**: `init`, `publish`, `install`, `verify`, `search`
@@ -333,19 +333,19 @@ async function fetchFromRegistry(packRef, registry) {
 
 ### ✅ INCLUDE in V1 (Essential for Core Functionality):
 
-1. **`kgen graph hash`** - Already working
-2. **`kgen generators execute`** - Needs 1-day fix
-3. **`kgen server start`** - Needs minor polish
-4. **`kgen cache stats`** - Already working
-5. **`kgen template render`** - Needs testing
+1. **`kgn graph hash`** - Already working
+2. **`kgn generators execute`** - Needs 1-day fix
+3. **`kgn server start`** - Needs minor polish
+4. **`kgn cache stats`** - Already working
+5. **`kgn template render`** - Needs testing
 
 ### ❌ EXCLUDE from V1 (Defer to V2):
 
-1. **`kgen graph diff`** - Nice to have, not essential
-2. **`kgen graph index`** - Advanced feature
-3. **`kgen project lock`** - Complex dependency system
-4. **`kgen document generate`** - Limited business value
-5. **`kgen marketplace *`** - Requires major infrastructure
+1. **`kgn graph diff`** - Nice to have, not essential
+2. **`kgn graph index`** - Advanced feature
+3. **`kgn project lock`** - Complex dependency system
+4. **`kgn document generate`** - Limited business value
+5. **`kgn marketplace *`** - Requires major infrastructure
 
 ---
 
@@ -398,11 +398,11 @@ async function fetchFromRegistry(packRef, registry) {
 ## ✅ Success Criteria for V1
 
 ### Must Work:
-1. `kgen graph hash <file.ttl>` - Generate semantic hashes
-2. `kgen generators execute <name>` - Generate real artifacts
-3. `kgen server start` - REST API with health checks
-4. `kgen cache stats` - Show cache usage
-5. `kgen template render <template>` - Process templates
+1. `kgn graph hash <file.ttl>` - Generate semantic hashes
+2. `kgn generators execute <name>` - Generate real artifacts
+3. `kgn server start` - REST API with health checks
+4. `kgn cache stats` - Show cache usage
+5. `kgn template render <template>` - Process templates
 
 ### Must Pass Tests:
 ```bash

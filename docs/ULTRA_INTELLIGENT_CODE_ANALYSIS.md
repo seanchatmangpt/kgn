@@ -211,7 +211,7 @@ Current adapters are **development-grade** implementations:
 
 **Current API:**
 ```javascript
-const kgen = makeKgen({ ports: {...} });
+const kgn = makeKgen({ ports: {...} });
 await kgen.templates.render(templateName, context);
 ```
 

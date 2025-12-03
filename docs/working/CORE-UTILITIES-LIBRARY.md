@@ -334,10 +334,10 @@ const report = await ValidationUtils.validateShapes(graph, shapes);
 ## 🎯 SUCCESS METRICS
 
 When these utilities are properly implemented:
-1. `kgen artifact generate` will create real code from RDF
-2. `kgen ingest run` will transform data using AI
-3. `kgen determinism create` will use real BLAKE3
-4. `kgen validate graph` will check real constraints
+1. `kgn artifact generate` will create real code from RDF
+2. `kgn ingest run` will transform data using AI
+3. `kgn determinism create` will use real BLAKE3
+4. `kgn validate graph` will check real constraints
 5. Test failures will drop from 348 to <50
 
 ---

@@ -48,7 +48,7 @@ $ node packages/kgen-cli/bin/kgen.js --help
 
 Knowledge Graph to Artifact Compilation Tool for Autonomous Agents (kgen v1.0.0)
 
-USAGE kgen [OPTIONS] artifact|graph|project|validate|cache|init|template|determinism|git-anchor|ingest|completion
+USAGE kgn [OPTIONS] artifact|graph|project|validate|cache|init|template|determinism|git-anchor|ingest|completion
 
 COMMANDS
      artifact    Generate, validate, and explain artifacts from knowledge graphs
@@ -72,23 +72,23 @@ All 11 command groups tested with `--help`:
 
 | Command | Status | Subcommands | Test Result |
 |---------|--------|-------------|-------------|
-| `kgen artifact` | ✅ | generate, drift, explain | PASS |
-| `kgen graph` | ✅ | hash, diff, index | PASS |
-| `kgen project` | ✅ | lock | PASS |
-| `kgen validate` | ✅ | graph, artifacts | PASS |
-| `kgen cache` | ✅ | gc, stats, show | PASS |
-| `kgen init` | ✅ | - | PASS |
-| `kgen template` | ✅ | - | PASS |
-| `kgen determinism` | ✅ | create, verify, compare | PASS |
-| `kgen git-anchor` | ✅ | anchor, verify, list | PASS |
-| `kgen ingest` | ✅ | run, map, validate | PASS |
-| `kgen completion` | ✅ | install | PASS |
+| `kgn artifact` | ✅ | generate, drift, explain | PASS |
+| `kgn graph` | ✅ | hash, diff, index | PASS |
+| `kgn project` | ✅ | lock | PASS |
+| `kgn validate` | ✅ | graph, artifacts | PASS |
+| `kgn cache` | ✅ | gc, stats, show | PASS |
+| `kgn init` | ✅ | - | PASS |
+| `kgn template` | ✅ | - | PASS |
+| `kgn determinism` | ✅ | create, verify, compare | PASS |
+| `kgn git-anchor` | ✅ | anchor, verify, list | PASS |
+| `kgn ingest` | ✅ | run, map, validate | PASS |
+| `kgn completion` | ✅ | install | PASS |
 
 **Result:** 11/11 command groups working ✅
 
 ### Individual Command Tests
 
-#### `kgen artifact generate`
+#### `kgn artifact generate`
 ```bash
 $ node packages/kgen-cli/bin/kgen.js artifact generate --help
 
@@ -110,7 +110,7 @@ OPTIONS
 
 ✅ **Working**
 
-#### `kgen ingest run`
+#### `kgn ingest run`
 ```bash
 $ node packages/kgen-cli/bin/kgen.js ingest run --help
 
@@ -129,7 +129,7 @@ OPTIONS
 
 ✅ **Working**
 
-#### `kgen determinism create`
+#### `kgn determinism create`
 ```bash
 $ node packages/kgen-cli/bin/kgen.js determinism create --help
 
@@ -148,7 +148,7 @@ OPTIONS
 
 ✅ **Working**
 
-#### `kgen git-anchor create`
+#### `kgn git-anchor create`
 ```bash
 $ node packages/kgen-cli/bin/kgen.js git-anchor create --help
 
@@ -167,7 +167,7 @@ OPTIONS
 
 ✅ **Working**
 
-#### `kgen validate graph`
+#### `kgn validate graph`
 ```bash
 $ node packages/kgen-cli/bin/kgen.js validate graph --help
 
@@ -228,13 +228,13 @@ Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kgen/templates'
 
 **Verification:**
 ```bash
-$ kgen --help
+$ kgn --help
 ✓ SUCCESS
 
-$ kgen artifact generate --help
+$ kgn artifact generate --help
 ✓ SUCCESS
 
-$ kgen ingest run --help
+$ kgn ingest run --help
 ✓ SUCCESS
 ```
 
@@ -287,82 +287,82 @@ npm test
 
 ### Core Commands (High Priority)
 
-1. **`kgen init`** - Project initialization
+1. **`kgn init`** - Project initialization
    - Status: ✅ Working
    - Priority: HIGH
-   - Usage: `kgen init <directory> --template <name>`
+   - Usage: `kgn init <directory> --template <name>`
 
-2. **`kgen ingest run`** - AI-powered data ingestion
+2. **`kgn ingest run`** - AI-powered data ingestion
    - Status: ✅ Working
    - Priority: HIGH (V1 flagship feature)
-   - Usage: `kgen ingest run manifest.json --source data.csv`
+   - Usage: `kgn ingest run manifest.json --source data.csv`
 
-3. **`kgen artifact generate`** - RDF to code generation
+3. **`kgn artifact generate`** - RDF to code generation
    - Status: ✅ Working
    - Priority: HIGH (V1 core feature)
-   - Usage: `kgen artifact generate --graph data.ttl --template api-service`
+   - Usage: `kgn artifact generate --graph data.ttl --template api-service`
 
-4. **`kgen artifact drift`** - Semantic drift detection
+4. **`kgn artifact drift`** - Semantic drift detection
    - Status: ✅ Working
    - Priority: HIGH (compliance requirement)
-   - Usage: `kgen artifact drift ./generated --exit-code`
+   - Usage: `kgn artifact drift ./generated --exit-code`
 
-5. **`kgen validate graph`** - SHACL validation
+5. **`kgn validate graph`** - SHACL validation
    - Status: ✅ Working
    - Priority: HIGH (V1 requirement)
-   - Usage: `kgen validate graph data.ttl --shacl shapes.ttl`
+   - Usage: `kgn validate graph data.ttl --shacl shapes.ttl`
 
-6. **`kgen determinism create`** - Proof creation
+6. **`kgn determinism create`** - Proof creation
    - Status: ✅ Working
    - Priority: HIGH (V1 core feature)
-   - Usage: `kgen determinism create ./output --proof proof.json`
+   - Usage: `kgn determinism create ./output --proof proof.json`
 
-7. **`kgen determinism verify`** - Proof verification
+7. **`kgn determinism verify`** - Proof verification
    - Status: ✅ Working
    - Priority: HIGH (V1 core feature)
-   - Usage: `kgen determinism verify --proof proof.json`
+   - Usage: `kgn determinism verify --proof proof.json`
 
-8. **`kgen git-anchor create`** - Git provenance
+8. **`kgn git-anchor create`** - Git provenance
    - Status: ✅ Working
    - Priority: MEDIUM (V1 feature)
-   - Usage: `kgen git-anchor create --file proof.json`
+   - Usage: `kgn git-anchor create --file proof.json`
 
 ### Supporting Commands (Medium Priority)
 
-9. **`kgen graph hash`** - Content hashing
+9. **`kgn graph hash`** - Content hashing
    - Status: ✅ Working
    - Priority: MEDIUM
-   - Usage: `kgen graph hash data.ttl`
+   - Usage: `kgn graph hash data.ttl`
 
-10. **`kgen graph diff`** - Graph comparison
+10. **`kgn graph diff`** - Graph comparison
     - Status: ✅ Working
     - Priority: MEDIUM
-    - Usage: `kgen graph diff graph1.ttl graph2.ttl`
+    - Usage: `kgn graph diff graph1.ttl graph2.ttl`
 
-11. **`kgen cache gc`** - Garbage collection
+11. **`kgn cache gc`** - Garbage collection
     - Status: ✅ Working
     - Priority: LOW
-    - Usage: `kgen cache gc`
+    - Usage: `kgn cache gc`
 
-12. **`kgen cache stats`** - Cache statistics
+12. **`kgn cache stats`** - Cache statistics
     - Status: ✅ Working
     - Priority: LOW
-    - Usage: `kgen cache stats`
+    - Usage: `kgn cache stats`
 
-13. **`kgen project lock`** - Lockfile management
+13. **`kgn project lock`** - Lockfile management
     - Status: ✅ Working
     - Priority: MEDIUM
-    - Usage: `kgen project lock`
+    - Usage: `kgn project lock`
 
-14. **`kgen template`** - Template operations
+14. **`kgn template`** - Template operations
     - Status: ✅ Working
     - Priority: LOW
-    - Usage: `kgen template --help`
+    - Usage: `kgn template --help`
 
-15. **`kgen completion install`** - Shell completion
+15. **`kgn completion install`** - Shell completion
     - Status: ✅ Working
     - Priority: LOW
-    - Usage: `kgen completion install --shell bash`
+    - Usage: `kgn completion install --shell bash`
 
 ---
 
@@ -391,9 +391,9 @@ npm test
 ### Short-term (Optional Improvements)
 
 1. **Add missing commands** (if needed for V1)
-   - `kgen query` - SPARQL query execution
-   - `kgen config show` - Configuration display
-   - `kgen provenance show` - Provenance chain
+   - `kgn query` - SPARQL query execution
+   - `kgn config show` - Configuration display
+   - `kgn provenance show` - Provenance chain
 
 2. **Fix GITVAN tests** (unrelated project)
    - 12 daemon tests failing

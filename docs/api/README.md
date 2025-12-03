@@ -34,7 +34,7 @@ import { makeKgen } from '@kgen/core';
 import { createEngine } from '@kgen/templates';
 
 // Create KGEN instance
-const kgen = await makeKgen();
+const kgn = await makeKgen();
 
 // Create template engine
 const templateEngine = createEngine({

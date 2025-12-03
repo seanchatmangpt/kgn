@@ -129,9 +129,9 @@ cd packages/kgen-cli && node bin/kgen.js generate
 
 ### What Cannot Be Verified (CLI BROKEN):
 Since CLI commands are placeholders, these features are **UNVERIFIED**:
-- SHACL validation (`kgen validate graph`)
+- SHACL validation (`kgn validate graph`)
 - RDF processing capabilities
-- Deterministic artifact generation (`kgen deterministic verify`)
+- Deterministic artifact generation (`kgn deterministic verify`)
 - Knowledge graph operations
 - Template rendering engine
 - SPARC methodology implementation

@@ -71,7 +71,7 @@ Template System ← Placeholder Implementation
 ### Completed Components (78% Total)
 | Component | Status | Evidence | Impact |
 |-----------|--------|----------|--------|
-| **CLI System** | ✅ 100% | `kgen --help` works, all commands accessible | High |
+| **CLI System** | ✅ 100% | `kgn --help` works, all commands accessible | High |
 | **Build System** | ✅ 95% | `pnpm build` completes, dist artifacts generated | High |
 | **RDF Engine** | ✅ 85% | 23.76 MB/s throughput, optimized caching | High |
 | **Test Infrastructure** | ✅ 80% | 1208 tests pass, vitest + BDD working | High |

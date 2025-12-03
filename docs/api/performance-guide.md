@@ -72,7 +72,7 @@ KGEN achieves significant performance improvements through several key optimizat
 ```javascript
 import { makeKgen } from '@kgen/core';
 
-const kgen = await makeKgen({
+const kgn = await makeKgen({
   // Performance-optimized configuration
   cache: {
     maxSize: 10000,           // Larger cache for better hit rates

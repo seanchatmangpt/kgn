@@ -30,25 +30,25 @@
 
 ### 1. **CLI Commands - ALL WORKING** ✅
 ```bash
-✅ npx kgen init                    # Project initialization
-✅ npx kgen artifact generate       # Artifact generation
-✅ npx kgen artifact drift          # Drift detection
-✅ npx kgen artifact explain        # Provenance
-✅ npx kgen graph hash              # RDF hashing with N3.js
-✅ npx kgen graph diff              # Graph comparison
-✅ npx kgen graph index             # Graph indexing
-✅ npx kgen validate graph          # RDF validation
-✅ npx kgen validate artifacts      # Artifact validation
-✅ npx kgen cache gc                # Cache garbage collection
-✅ npx kgen cache stats             # Cache statistics
-✅ npx kgen cache show              # Cache inspection
-✅ npx kgen generators list         # Generator discovery
-✅ npx kgen generators execute      # Generator execution
-✅ npx kgen server start            # REST API server
-✅ npx kgen server status           # Server status
-✅ npx kgen template render         # Template rendering
-✅ npx kgen project lock            # Project locking
-✅ npx kgen completion install      # Shell completion
+✅ npx kgn init                    # Project initialization
+✅ npx kgn artifact generate       # Artifact generation
+✅ npx kgn artifact drift          # Drift detection
+✅ npx kgn artifact explain        # Provenance
+✅ npx kgn graph hash              # RDF hashing with N3.js
+✅ npx kgn graph diff              # Graph comparison
+✅ npx kgn graph index             # Graph indexing
+✅ npx kgn validate graph          # RDF validation
+✅ npx kgn validate artifacts      # Artifact validation
+✅ npx kgn cache gc                # Cache garbage collection
+✅ npx kgn cache stats             # Cache statistics
+✅ npx kgn cache show              # Cache inspection
+✅ npx kgn generators list         # Generator discovery
+✅ npx kgn generators execute      # Generator execution
+✅ npx kgn server start            # REST API server
+✅ npx kgn server status           # Server status
+✅ npx kgn template render         # Template rendering
+✅ npx kgn project lock            # Project locking
+✅ npx kgn completion install      # Shell completion
 ```
 
 ### 2. **Core Architecture - SOLID** ✅
@@ -88,7 +88,7 @@ All 10 command groups tested and confirmed working:
 ### Real-World Testing
 ```bash
 # RDF Processing with N3.js
-$ npx kgen graph hash test-graph.ttl
+$ npx kgn graph hash test-graph.ttl
 {
   "success": true,
   "operation": "graph:hash",
@@ -103,7 +103,7 @@ $ npx kgen graph hash test-graph.ttl
 }
 
 # Generator System
-$ npx kgen generators list
+$ npx kgn generators list
 {
   "success": true,
   "operation": "generators:discover",

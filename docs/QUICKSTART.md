@@ -283,8 +283,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
       - run: npm install -g @kgen/cli
-      - run: kgen ingest run manifest.json --source data.csv
-      - run: kgen determinism verify ./DETERMINISM/proof.json
+      - run: kgn ingest run manifest.json --source data.csv
+      - run: kgn determinism verify ./DETERMINISM/proof.json
 ```
 
 ### Local Development

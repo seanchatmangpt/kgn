@@ -189,7 +189,7 @@ kgen artifact generate --interactive
 
 Artifact commands handle the generation, validation, and management of code artifacts from knowledge graphs.
 
-### `kgen artifact generate`
+### `kgn artifact generate`
 
 Generate artifacts from RDF knowledge graphs using templates.
 
@@ -251,7 +251,7 @@ kgen artifact generate \
   --output ./docs/api/
 ```
 
-### `kgen artifact explain`
+### `kgn artifact explain`
 
 Explain the provenance and generation details of an artifact.
 
@@ -294,7 +294,7 @@ kgen artifact explain ./generated/UserAPI.ts
 | `--verify` | Verify attestation signature |
 | `--trace` | Show detailed generation trace |
 
-### `kgen artifact drift`
+### `kgn artifact drift`
 
 Detect semantic drift between generated artifacts and their specifications.
 
@@ -322,7 +322,7 @@ kgen artifact drift ./generated/ --report drift-report.html
 | `--semantic-only` | Only check semantic changes |
 | `--threshold <number>` | Drift threshold (0-1) |
 
-### `kgen artifact validate`
+### `kgn artifact validate`
 
 Validate artifacts against their original templates and specifications.
 
@@ -341,7 +341,7 @@ kgen artifact validate ./generated/ --shapes ./validation-shapes.ttl
 
 Template management commands handle template discovery, validation, and lifecycle.
 
-### `kgen template list`
+### `kgn template list`
 
 List available templates with their metadata.
 
@@ -386,7 +386,7 @@ Total: 9 templates
 | `--detailed` | Show detailed template information |
 | `--search <term>` | Search templates by name or description |
 
-### `kgen template show`
+### `kgn template show`
 
 Show detailed information about a specific template.
 
@@ -420,7 +420,7 @@ kgen template show api-service
   • enableSwagger (boolean) - Generate Swagger docs (default: true)
 
 💡 Example Usage:
-  kgen artifact generate \
+  kgn artifact generate \
     --template api-service \
     --context '{
       "serviceName": "UserAPI",
@@ -452,7 +452,7 @@ kgen template show api-service
 | `--show-examples` | Show usage examples |
 | `--validate` | Validate template syntax |
 
-### `kgen template validate`
+### `kgn template validate`
 
 Validate template syntax and dependencies.
 
@@ -482,7 +482,7 @@ kgen template validate --all
 ✅ Template validation passed
 ```
 
-### `kgen template create`
+### `kgn template create`
 
 Create a new template interactively.
 
@@ -510,7 +510,7 @@ kgen template create --from ./my-template.njk --name my-template
 
 Graph operations handle RDF knowledge graph loading, querying, and manipulation.
 
-### `kgen graph load`
+### `kgn graph load`
 
 Load and parse RDF graphs in various formats.
 
@@ -548,7 +548,7 @@ kgen graph load ./model.ttl --validate --shapes ./shapes.ttl
 ✅ Graph loaded as 'user-model'
 ```
 
-### `kgen graph query`
+### `kgn graph query`
 
 Execute SPARQL queries against loaded graphs.
 
@@ -595,7 +595,7 @@ ASK {
 }
 ```
 
-### `kgen graph validate`
+### `kgn graph validate`
 
 Validate graphs against SHACL shape constraints.
 
@@ -629,7 +629,7 @@ kgen graph validate ./model.ttl --shapes ./shapes.ttl --report validation-report
 📄 Report saved: validation-report.html
 ```
 
-### `kgen graph info`
+### `kgn graph info`
 
 Get detailed information about loaded graphs.
 
@@ -648,7 +648,7 @@ kgen graph info user-model --stats
 
 Validation commands ensure data quality and compliance.
 
-### `kgen validate graph`
+### `kgn validate graph`
 
 Validate RDF graphs against SHACL shapes.
 
@@ -663,7 +663,7 @@ kgen validate graph ./model.ttl --shapes ./shapes.ttl --severity warning
 kgen validate graph ./models/*.ttl --shapes ./shapes/ --recursive
 ```
 
-### `kgen validate artifacts`
+### `kgn validate artifacts`
 
 Validate generated artifacts against specifications.
 
@@ -678,7 +678,7 @@ kgen validate artifacts ./generated/ --baseline ./expected/
 kgen validate artifacts ./generated/ --pattern "**/*.ts"
 ```
 
-### `kgen validate templates`
+### `kgn validate templates`
 
 Validate template syntax and dependencies.
 
@@ -697,7 +697,7 @@ kgen validate templates ./custom-templates/
 
 Cache commands manage KGEN's content-addressed cache system.
 
-### `kgen cache stats`
+### `kgn cache stats`
 
 Show cache statistics and usage information.
 
@@ -731,7 +731,7 @@ kgen cache stats
   • Orphaned entries: 0
 ```
 
-### `kgen cache show`
+### `kgn cache show`
 
 Show specific cache entries.
 
@@ -746,7 +746,7 @@ kgen cache show --list
 kgen cache show --search "api-service"
 ```
 
-### `kgen cache gc`
+### `kgn cache gc`
 
 Run garbage collection on cache.
 
@@ -768,7 +768,7 @@ kgen cache gc --dry-run
 
 The generator system provides higher-level code generation workflows.
 
-### `kgen generators list`
+### `kgn generators list`
 
 List available code generators.
 
@@ -804,7 +804,7 @@ kgen generators list --detailed
 Total: 9 generators
 ```
 
-### `kgen generators execute`
+### `kgn generators execute`
 
 Execute a specific generator.
 
@@ -825,7 +825,7 @@ kgen generators execute nest-api --config ./generator-config.yaml
 kgen generators execute nest-api --dry-run --interactive
 ```
 
-### `kgen generators info`
+### `kgn generators info`
 
 Get detailed information about a generator.
 
@@ -875,7 +875,7 @@ kgen generators info nest-api
   • passport-jwt
 
 💡 Example:
-  kgen generators execute nest-api \
+  kgn generators execute nest-api \
     --param serviceName="UserAPI" \
     --param database="postgresql" \
     --param auth="jwt"
@@ -885,7 +885,7 @@ kgen generators info nest-api
 
 Project management commands handle KGEN project lifecycle.
 
-### `kgen init`
+### `kgn init`
 
 Initialize a new KGEN project.
 
@@ -903,7 +903,7 @@ kgen init ./my-project --name "My API Project"
 kgen init --git --interactive
 ```
 
-### `kgen project info`
+### `kgn project info`
 
 Show project information and status.
 
@@ -945,7 +945,7 @@ kgen project info
 ✅ Project status: Healthy
 ```
 
-### `kgen project lock`
+### `kgn project lock`
 
 Create project lockfile for reproducible builds.
 
@@ -962,7 +962,7 @@ kgen project lock --update
 
 ## Configuration
 
-### `kgen config show`
+### `kgn config show`
 
 Display current configuration.
 
@@ -977,7 +977,7 @@ kgen config show templates
 kgen config show --format yaml
 ```
 
-### `kgen config set`
+### `kgn config set`
 
 Set configuration values.
 
@@ -992,7 +992,7 @@ kgen config set templates.cache '{"maxSize": 1000, "ttl": 3600}'
 kgen config set --global cli.format json
 ```
 
-### `kgen config get`
+### `kgn config get`
 
 Get configuration values.
 

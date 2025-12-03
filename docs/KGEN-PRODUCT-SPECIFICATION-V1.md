@@ -16,7 +16,7 @@ KGEN v1.0 is **35% implemented** with excellent architectural foundation but cri
 - ✅ **Comprehensive CLI Framework**: Full command structure with interactive prompts
 - ✅ **Advanced Template Engine**: Nunjucks integration with deterministic rendering
 - ❌ **100% Test Failure Rate**: All 116 test suites failing due to syntax and configuration errors
-- ❌ **Non-Functional CLI**: Cannot execute `kgen --help` without JavaScript syntax errors
+- ❌ **Non-Functional CLI**: Cannot execute `kgn --help` without JavaScript syntax errors
 - ❌ **Missing Integration**: Components exist in isolation but don't work together
 
 ## 📋 Complete Feature Matrix
@@ -42,16 +42,16 @@ KGEN v1.0 is **35% implemented** with excellent architectural foundation but cri
 
 | Command | Description | Implementation | Interactive | JSON Output | Status |
 |---------|-------------|----------------|-------------|-------------|---------|
-| `kgen --help` | Global help system | ✅ Rich help framework | ✅ | ✅ | ❌ Syntax errors |
-| `kgen init` | Initialize project | ✅ Project scaffolding | ✅ | ✅ | ⚠️ Untested |
-| `kgen artifact generate` | Generate from RDF | ✅ Core functionality | ✅ | ✅ | ⚠️ Basic only |
-| `kgen artifact drift` | Detect changes | ✅ Advanced algorithms | ❌ | ✅ | ⚠️ Integration issues |
-| `kgen artifact explain` | Provenance explanation | ⚠️ Basic framework | ✅ | ✅ | ❌ Incomplete |
-| `kgen validate graph` | SHACL validation | ✅ Complete validator | ❌ | ✅ | ✅ Works |
-| `kgen graph hash` | Content hashing | ✅ Implementation | ❌ | ✅ | ⚠️ Untested |
-| `kgen generators list` | Discover templates | ✅ Discovery system | ✅ | ✅ | ❌ Syntax errors |
-| `kgen template render` | Template execution | ✅ Advanced engine | ❌ | ✅ | ⚠️ Integration gaps |
-| `kgen cache stats` | CAS performance | ✅ Comprehensive metrics | ❌ | ✅ | ✅ Works |
+| `kgn --help` | Global help system | ✅ Rich help framework | ✅ | ✅ | ❌ Syntax errors |
+| `kgn init` | Initialize project | ✅ Project scaffolding | ✅ | ✅ | ⚠️ Untested |
+| `kgn artifact generate` | Generate from RDF | ✅ Core functionality | ✅ | ✅ | ⚠️ Basic only |
+| `kgn artifact drift` | Detect changes | ✅ Advanced algorithms | ❌ | ✅ | ⚠️ Integration issues |
+| `kgn artifact explain` | Provenance explanation | ⚠️ Basic framework | ✅ | ✅ | ❌ Incomplete |
+| `kgn validate graph` | SHACL validation | ✅ Complete validator | ❌ | ✅ | ✅ Works |
+| `kgn graph hash` | Content hashing | ✅ Implementation | ❌ | ✅ | ⚠️ Untested |
+| `kgn generators list` | Discover templates | ✅ Discovery system | ✅ | ✅ | ❌ Syntax errors |
+| `kgn template render` | Template execution | ✅ Advanced engine | ❌ | ✅ | ⚠️ Integration gaps |
+| `kgn cache stats` | CAS performance | ✅ Comprehensive metrics | ❌ | ✅ | ✅ Works |
 
 ## 🏗️ Architecture Analysis
 
@@ -231,7 +231,7 @@ export const main = defineCommand({
 7. KGEN supports drift detection for CI/CD
 
 **Key Capabilities:**
-- **Interactive CLI**: `kgen artifact generate` with prompts
+- **Interactive CLI**: `kgn artifact generate` with prompts
 - **Deterministic Output**: Same input → same output (byte-identical)
 - **SHACL Validation**: Strict constraint checking
 - **Template Flexibility**: Nunjucks templates with RDF context
@@ -341,8 +341,8 @@ export const main = defineCommand({
 ## 🏆 Success Metrics for v1.0
 
 ### Release Gates (Must Achieve)
-- [ ] **CLI Execution**: `kgen --help` works without errors
-- [ ] **Core Workflow**: `kgen artifact generate` produces output
+- [ ] **CLI Execution**: `kgn --help` works without errors
+- [ ] **Core Workflow**: `kgn artifact generate` produces output
 - [ ] **Deterministic**: Same input produces identical output
 - [ ] **Test Pass Rate**: >80% of BDD scenarios pass
 - [ ] **Workshop Success**: Tutorial completes without manual fixes

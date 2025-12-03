@@ -985,7 +985,7 @@ When('I run the command {string}', async (command) => {
   }
 });
 
-When('I run kgen {string} with arguments {string}', async (subcommand, argsString) => {
+When('I run kgn {string} with arguments {string}', async (subcommand, argsString) => {
   const args = argsString.split(' ').filter(arg => arg.length > 0);
   testHelper.lastResult = await testHelper.runKgenCommand(subcommand, args);
 });

@@ -233,7 +233,7 @@ participant "kgen-cli" as CLI
 participant "Engine" as ENG
 participant "Adapters" as ADP
 
-USER -> CLI: kgen artifact generate --graph api.ttl
+USER -> CLI: kgn artifact generate --graph api.ttl
 CLI -> ENG: loadContract(frontmatter)
 ENG -> ADP: resolve URIs, parse RDF, validate SHACL
 ADP --> ENG: canonical context

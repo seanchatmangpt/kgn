@@ -394,8 +394,8 @@ npm run test:e2e                                     # Full pipeline success
 
 **IMMEDIATE ACTIONS**:
 1. Verify current test status: `npm test`
-2. Check command functionality: `kgen --help`
-3. Test artifact generation: `kgen artifact generate --graph test.ttl`
+2. Check command functionality: `kgn --help`
+3. Test artifact generation: `kgn artifact generate --graph test.ttl`
 4. Confirm template engine import issues
 
 **PRIORITY SEQUENCE** (DO NOT DEVIATE):

@@ -78,19 +78,19 @@ importers:
 
   examples/workshop:
     dependencies:
-      '@kgn/cli':
+      kgn-cli:
         specifier: workspace:*
         version: link:../../packages/kgen-cli
-      '@kgn/core':
+      kgn-core:
         specifier: workspace:*
         version: link:../../packages/kgen-core
-      '@kgn/rules':
+      kgn-rules:
         specifier: workspace:*
         version: link:../../packages/kgen-rules
-      '@kgn/templates':
+      kgn-templates:
         specifier: workspace:*
         version: link:../../packages/kgen-templates
-      '@kgn/test-utils':
+      kgn-test-utils:
         specifier: workspace:*
         version: link:../../packages/test-utils
     devDependencies:
@@ -100,21 +100,21 @@ importers:
 
   packages/gitvan-cli:
     dependencies:
-      '@kgn/gitvan-core':
-        specifier: workspace:*
-        version: link:../gitvan-core
-      '@kgn/gitvan-daemon':
-        specifier: workspace:*
-        version: link:../gitvan-daemon
-      '@kgn/gitvan-schemas':
-        specifier: workspace:*
-        version: link:../gitvan-schemas
       citty:
         specifier: ^0.1.6
         version: 0.1.6
       consola:
         specifier: ^3.2.3
         version: 3.4.2
+      kgn-gitvan-core:
+        specifier: workspace:*
+        version: link:../gitvan-core
+      kgn-gitvan-daemon:
+        specifier: workspace:*
+        version: link:../gitvan-daemon
+      kgn-gitvan-schemas:
+        specifier: workspace:*
+        version: link:../gitvan-schemas
     devDependencies:
       '@amiceli/vitest-cucumber':
         specifier: ^4.1.1
@@ -125,7 +125,7 @@ importers:
 
   packages/gitvan-cookbook:
     dependencies:
-      '@kgn/gitvan-schemas':
+      kgn-gitvan-schemas:
         specifier: workspace:*
         version: link:../gitvan-schemas
     devDependencies:
@@ -135,7 +135,7 @@ importers:
 
   packages/gitvan-core:
     dependencies:
-      '@kgn/gitvan-schemas':
+      kgn-gitvan-schemas:
         specifier: workspace:*
         version: link:../gitvan-schemas
     devDependencies:
@@ -148,10 +148,10 @@ importers:
 
   packages/gitvan-daemon:
     dependencies:
-      '@kgn/gitvan-core':
+      kgn-gitvan-core:
         specifier: workspace:*
         version: link:../gitvan-core
-      '@kgn/gitvan-llm':
+      kgn-gitvan-llm:
         specifier: workspace:*
         version: link:../gitvan-llm
     devDependencies:
@@ -186,9 +186,6 @@ importers:
       '@comunica/query-sparql':
         specifier: ^3.3.0
         version: 3.3.0(encoding@0.1.13)
-      '@kgn/core':
-        specifier: workspace:^
-        version: link:../kgen-core
       '@noble/curves':
         specifier: ^1.2.0
         version: 1.9.7
@@ -234,6 +231,9 @@ importers:
       jsonld:
         specifier: ^8.3.2
         version: 8.3.3(web-streams-polyfill@3.3.3)
+      kgn-core:
+        specifier: workspace:^
+        version: link:../kgen-core
       marked:
         specifier: ^16.3.0
         version: 16.3.0
@@ -295,21 +295,6 @@ importers:
       '@ai-sdk/openai':
         specifier: ^1.0.0
         version: 1.3.24(zod@3.24.1)
-      '@kgn/adapters':
-        specifier: workspace:*
-        version: link:../kgen-adapters
-      '@kgn/core':
-        specifier: workspace:*
-        version: link:../kgen-core
-      '@kgn/schemas':
-        specifier: workspace:*
-        version: link:../kgen-schemas
-      '@kgn/templates':
-        specifier: workspace:*
-        version: link:../kgen-templates
-      '@kgn/test-utils':
-        specifier: workspace:*
-        version: link:../test-utils
       ai:
         specifier: ^4.0.0
         version: 4.3.19(react@19.1.1)(zod@3.24.1)
@@ -349,6 +334,21 @@ importers:
       jsdom:
         specifier: ^25.0.0
         version: 25.0.1
+      kgn-adapters:
+        specifier: workspace:*
+        version: link:../kgen-adapters
+      kgn-core:
+        specifier: workspace:*
+        version: link:../kgen-core
+      kgn-schemas:
+        specifier: workspace:*
+        version: link:../kgen-schemas
+      kgn-templates:
+        specifier: workspace:*
+        version: link:../kgen-templates
+      kgn-test-utils:
+        specifier: workspace:*
+        version: link:../test-utils
       mammoth:
         specifier: ^1.8.0
         version: 1.10.0
@@ -392,9 +392,6 @@ importers:
 
   packages/kgen-core:
     dependencies:
-      '@kgn/schemas':
-        specifier: workspace:*
-        version: link:../kgen-schemas
       '@noble/ed25519':
         specifier: ^3.0.0
         version: 3.0.0
@@ -416,6 +413,9 @@ importers:
       isomorphic-git:
         specifier: ^1.33.1
         version: 1.33.1
+      kgn-schemas:
+        specifier: workspace:*
+        version: link:../kgen-schemas
       lru-cache:
         specifier: ^11.2.4
         version: 11.2.4
@@ -426,20 +426,20 @@ importers:
         specifier: ^3.1.7
         version: 3.1.7
       unrdf:
-        specifier: ^4.0.0
+        specifier: ^4.1.1
         version: 4.1.1(@rdfjs/types@2.0.1)(chokidar@3.6.0)(encoding@0.1.13)(esbuild@0.25.9)(node@20.19.6)(react-dom@19.2.0(react@19.1.1))(react@19.1.1)(rollup@4.50.1)(vite@5.4.20(@types/node@22.18.3))(web-streams-polyfill@3.3.3)
 
   packages/kgen-rules:
     dependencies:
-      '@kgn/core':
-        specifier: workspace:*
-        version: link:../kgen-core
-      '@kgn/test-utils':
-        specifier: workspace:*
-        version: link:../test-utils
       jsonld:
         specifier: ^8.3.2
         version: 8.3.3(web-streams-polyfill@3.3.3)
+      kgn-core:
+        specifier: workspace:*
+        version: link:../kgen-core
+      kgn-test-utils:
+        specifier: workspace:*
+        version: link:../test-utils
       n3:
         specifier: ^1.17.0
         version: 1.26.0
@@ -471,18 +471,18 @@ importers:
 
   packages/kgen-templates:
     dependencies:
-      '@kgn/core':
-        specifier: workspace:*
-        version: link:../kgen-core
-      '@kgn/test-utils':
-        specifier: workspace:*
-        version: link:../test-utils
       fs-extra:
         specifier: ^11.3.1
         version: 11.3.1
       gray-matter:
         specifier: ^4.0.3
         version: 4.0.3
+      kgn-core:
+        specifier: workspace:*
+        version: link:../kgen-core
+      kgn-test-utils:
+        specifier: workspace:*
+        version: link:../test-utils
       nunjucks:
         specifier: ^3.2.4
         version: 3.2.4(chokidar@3.6.0)

@@ -115,7 +115,7 @@ These TODOs complete the implementation with nice-to-have features.
   2. Add RDF context extraction before template rendering
   3. Update context preparation (lines 191-201)
   4. Fix error handling for RDF processing failures
-- **Verification:** `kgen artifact generate --graph test.ttl --template class-js` works
+- **Verification:** `kgn artifact generate --graph test.ttl --template class-js` works
 - **Risk:** HIGH - Primary user-facing functionality
 
 ### TODO 2.3: Template Engine Factory

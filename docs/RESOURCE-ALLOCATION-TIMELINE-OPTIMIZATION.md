@@ -92,7 +92,7 @@ Time: 0800-1600 (8 hours)
 Task: Fix template engine integration in CLI
 Files: packages/kgen-cli/src/commands/artifact/generate.js
 Deliverable: Working artifact generation command
-Verification: kgen artifact generate --graph test.ttl --template class-js
+Verification: kgn artifact generate --graph test.ttl --template class-js
 ```
 
 **Systems Developer (AI Pipeline Core)**:
@@ -101,7 +101,7 @@ Time: 0800-1600 (8 hours)
 Task: Ollama integration implementation
 Files: packages/kgen-cli/src/commands/ingest.js
 Deliverable: Real AI processing (replace mocks)
-Verification: kgen ingest run manifest.json --source data.csv
+Verification: kgn ingest run manifest.json --source data.csv
 ```
 
 #### Day 3: Integration & Testing
@@ -130,7 +130,7 @@ Time: 0800-1600 (8 hours)
 Task: BLAKE3 implementation + critical test fixes
 Files: packages/kgen-core/src/crypto/blake3.js + test repairs
 Deliverable: Real cryptographic hashing + stable tests
-Verification: kgen determinism create ./output --proof
+Verification: kgn determinism create ./output --proof
 ```
 
 #### Day 4: Verification & Polish

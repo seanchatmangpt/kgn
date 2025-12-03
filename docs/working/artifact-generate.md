@@ -231,9 +231,9 @@ export class Person {
 
 #### Scenario 2: Template Discovery
 **Test**: Verify template search path resolution
-1. Built-in template: `kgen artifact generate --template class-js`
-2. User template: `kgen artifact generate --template ./my-template.njk`
-3. Project template: `kgen artifact generate --template project-class`
+1. Built-in template: `kgn artifact generate --template class-js`
+2. User template: `kgn artifact generate --template ./my-template.njk`
+3. Project template: `kgn artifact generate --template project-class`
 
 #### Scenario 3: Error Handling
 **Test**: Graceful failure modes
@@ -258,7 +258,7 @@ export class Person {
 
 1. **End-to-End Generation**:
    ```bash
-   kgen artifact generate --graph examples/ontologies/person.ttl --template class-js
+   kgn artifact generate --graph examples/ontologies/person.ttl --template class-js
    ```
 
 2. **Template Variable Validation**:
@@ -284,7 +284,7 @@ export class Person {
 4. Add template search path for built-in templates
 
 **Deliverables**:
-- Working `kgen artifact generate` command
+- Working `kgn artifact generate` command
 - JavaScript class generation from OWL classes
 - Basic error handling and validation
 
@@ -337,7 +337,7 @@ export class Person {
 ## Success Criteria
 
 ### Technical Success
-- [ ] `kgen artifact generate` command completes successfully
+- [ ] `kgn artifact generate` command completes successfully
 - [ ] Generated artifacts compile/validate in target language
 - [ ] Deterministic output (same input = same output)
 - [ ] Template discovery works for built-in and user templates

@@ -110,7 +110,7 @@ packages/
 ### ✅ Command Structure
 **Status**: ✅ **RESOLVED**
 - CLI requires subcommand (render/analyze/verify/lint)
-- Proper usage: `kgen template render file.njk --data data.json`
+- Proper usage: `kgn template render file.njk --data data.json`
 - Help system working correctly
 
 ## Final Validation

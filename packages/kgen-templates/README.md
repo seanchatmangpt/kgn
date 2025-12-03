@@ -1,4 +1,4 @@
-# @kgen/templates
+# kgn-templates
 
 🎯 **100% Functional Deterministic Nunjucks Template System**
 
@@ -22,7 +22,7 @@ All features from the original unjucks system have been successfully ported and 
 ## 🚀 Quick Start
 
 ```javascript
-import { renderTemplate, TemplateEngine } from '@kgen/templates';
+import { renderTemplate, TemplateEngine } from 'kgn-templates';
 
 // Simple template rendering
 const result = await renderTemplate('my-template.njk', {

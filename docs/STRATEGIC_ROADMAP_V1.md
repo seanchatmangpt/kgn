@@ -135,9 +135,9 @@ export async function graphDiff(graph1Path, graph2Path, options) {
 ```
 
 **Success Criteria:**
-- `kgen graph hash <file.ttl>` returns deterministic hash
-- `kgen graph diff <file1.ttl> <file2.ttl>` shows differences
-- `kgen graph index <dir>` creates searchable index
+- `kgn graph hash <file.ttl>` returns deterministic hash
+- `kgn graph diff <file1.ttl> <file2.ttl>` shows differences
+- `kgn graph index <dir>` creates searchable index
 
 #### 2.1.2 Complete RDF Processing Pipeline
 **Files to Create/Modify:**
@@ -187,8 +187,8 @@ export async function executeGenerator(generatorId, graphPath, options) {
 ```
 
 **Success Criteria:**
-- `kgen generators list` shows available generators
-- `kgen generators run <id> <graph.ttl>` creates artifacts
+- `kgn generators list` shows available generators
+- `kgn generators run <id> <graph.ttl>` creates artifacts
 - Generated artifacts are deterministic
 
 #### 2.2.2 Template Processing System
@@ -329,9 +329,9 @@ Phase 3.1 (Missing Commands) → Phase 3.2 (Hardening) → Phase 3.3 (Docs)
 
 ### Phase 2 Success Metrics
 - [ ] All CLI commands have functional backends
-- [ ] `kgen graph hash` produces deterministic hashes
-- [ ] `kgen generators list` shows available generators
-- [ ] `kgen artifact generate` creates valid outputs
+- [ ] `kgn graph hash` produces deterministic hashes
+- [ ] `kgn generators list` shows available generators
+- [ ] `kgn artifact generate` creates valid outputs
 - [ ] RDF processing pipeline complete
 - [ ] Test suite maintains 100% pass rate
 

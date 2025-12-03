@@ -237,16 +237,16 @@ After running tests, verify outputs:
 
 ```bash
 # Verify determinism proof
-npx kgen determinism verify ./INGESTED/DETERMINISM/proof.json
+npx kgn determinism verify ./INGESTED/DETERMINISM/proof.json
 
 # Check Git anchor
-npx kgen git-anchor verify HEAD
+npx kgn git-anchor verify HEAD
 
 # Compare two runs
 diff -r .tmp/e2e-output/run1 .tmp/e2e-output/run2
 
 # Check SHACL validation
-npx kgen validate graph ./INGESTED/output.ttl --shacl ./test-fixtures/shapes.shacl.ttl
+npx kgn validate graph ./INGESTED/output.ttl --shacl ./test-fixtures/shapes.shacl.ttl
 ```
 
 ## Writing New E2E Tests

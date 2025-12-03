@@ -747,7 +747,7 @@ import { makeKgen } from '@kgen/core';
 
 async function generateAPIService() {
   // Initialize KGEN with template engine
-  const kgen = await makeKgen();
+  const kgn = await makeKgen();
   const engine = new KGenTemplateEngine({
     deterministicMode: true,
     enableAttestation: true

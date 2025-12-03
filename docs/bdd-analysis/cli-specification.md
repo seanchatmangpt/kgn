@@ -14,18 +14,18 @@ kgen <tool> <verb> [options]
 
 ### 1. Core Commands
 
-#### `kgen --help`
+#### `kgn --help`
 - **Purpose**: Display global help and overview
 - **Output**: Tool version, usage patterns, available commands
 - **Format**: Contextual help with examples and tips
 - **Features**: Progressive help disclosure, searchable content
 
-#### `kgen --version`
+#### `kgn --version`
 - **Purpose**: Display version information
 - **Output**: Version number in standard format
 - **Verification**: Version matches expected semantic versioning
 
-#### `kgen init`
+#### `kgn init`
 - **Purpose**: Initialize new KGEN project
 - **Actions**:
   - Creates `kgen.config.js` with defaults
@@ -34,9 +34,9 @@ kgen <tool> <verb> [options]
   - Initializes directory structure
 - **Output**: Project scaffolding confirmation
 
-### 2. Artifact Management (`kgen artifact`)
+### 2. Artifact Management (`kgn artifact`)
 
-#### `kgen artifact generate`
+#### `kgn artifact generate`
 - **Primary Purpose**: Generate deterministic artifacts from knowledge graphs
 - **Required Arguments**:
   - `--graph <file>`: Knowledge graph file path (.ttl, .rdf, .owl)
@@ -56,9 +56,9 @@ kgen <tool> <verb> [options]
 - **Deterministic Verification**: Identical inputs produce identical outputs
 - **Exit Codes**: 0 (success), 1 (error), 130 (cancelled)
 
-#### `kgen artifact drift`
+#### `kgn artifact drift`
 - **Purpose**: Detect semantic drift in generated artifacts
-- **Usage**: `kgen artifact drift <directory> [options]`
+- **Usage**: `kgn artifact drift <directory> [options]`
 - **Key Options**:
   - `--exit-code`: Set exit code based on drift detection
   - `--detailed`: Comprehensive drift analysis report
@@ -71,45 +71,45 @@ kgen <tool> <verb> [options]
 - **CI/CD Integration**: Exit codes for pipeline control
 - **Exit Codes**: 0 (no drift), 3 (semantic drift), 1 (error)
 
-#### `kgen artifact explain`
+#### `kgn artifact explain`
 - **Purpose**: Provide explanations for generated artifacts
-- **Usage**: `kgen artifact explain <file>`
+- **Usage**: `kgn artifact explain <file>`
 - **Output**: Artifact provenance and generation logic
 
-### 3. Graph Operations (`kgen graph`)
+### 3. Graph Operations (`kgn graph`)
 
-#### `kgen graph hash`
+#### `kgn graph hash`
 - **Purpose**: Generate deterministic hash of knowledge graph
-- **Usage**: `kgen graph hash <file>`
+- **Usage**: `kgn graph hash <file>`
 - **Output**: SHA-256 hash with metadata
 - **Features**: Integrity verification, deterministic across runs
 
-#### `kgen graph diff`
+#### `kgn graph diff`
 - **Purpose**: Compare knowledge graphs for differences
-- **Usage**: `kgen graph diff <file1> <file2>`
+- **Usage**: `kgn graph diff <file1> <file2>`
 - **Output**:
   - Semantic differences highlighting
   - Added, removed, and modified triples
   - "No differences found" for identical graphs
 
-#### `kgen graph merge`
+#### `kgn graph merge`
 - **Purpose**: Merge multiple knowledge graphs
-- **Usage**: `kgen graph merge <files...> --output <file>`
+- **Usage**: `kgn graph merge <files...> --output <file>`
 - **Features**:
   - Namespace conflict resolution
   - Complete triple preservation
   - Semantic consistency maintenance
 
-#### `kgen graph validate`
+#### `kgn graph validate`
 - **Purpose**: Validate graph syntax and semantics
-- **Usage**: `kgen graph validate <file> [--syntax] [--semantics]`
+- **Usage**: `kgn graph validate <file> [--syntax] [--semantics]`
 - **Output**: Validation results with triple count statistics
 
-### 4. Validation Commands (`kgen validate`)
+### 4. Validation Commands (`kgn validate`)
 
-#### `kgen validate graph`
+#### `kgn validate graph`
 - **Purpose**: Validate knowledge graphs with SHACL shapes
-- **Usage**: `kgen validate graph <file> [--shacl <shapes>]`
+- **Usage**: `kgn validate graph <file> [--shacl <shapes>]`
 - **Features**:
   - SHACL constraint validation
   - Detailed validation metrics
@@ -117,33 +117,33 @@ kgen <tool> <verb> [options]
   - JSON output format option
 - **Exit Codes**: 0 (valid), 1 (invalid), 2 (file not found), 3 (syntax error)
 
-#### `kgen validate artifacts`
+#### `kgn validate artifacts`
 - **Purpose**: Validate generated artifacts
-- **Usage**: `kgen validate artifacts <directory> [options]`
+- **Usage**: `kgn validate artifacts <directory> [options]`
 - **Validation Types**:
   - Semantic drift detection
   - Integrity verification
   - Lockfile validation
 
-### 5. Generator Management (`kgen generators`)
+### 5. Generator Management (`kgn generators`)
 
-#### `kgen generators list`
+#### `kgn generators list`
 - **Purpose**: Display available generators/templates
 - **Output**: Generator descriptions, categories, capabilities
 - **Features**: Categorized listings, quick start commands
 
-#### `kgen generators execute`
+#### `kgn generators execute`
 - **Purpose**: Execute specific generator interactively
-- **Usage**: `kgen generators execute [<name>]`
+- **Usage**: `kgn generators execute [<name>]`
 - **Interactive Features**:
   - Generator selection menu
   - Parameter prompting with validation
   - Form validation with retry mechanisms
   - Variable autocompletion
 
-#### `kgen generators help`
+#### `kgn generators help`
 - **Purpose**: Contextual help for generators
-- **Usage**: `kgen generators help [<name>] [options]`
+- **Usage**: `kgn generators help [<name>] [options]`
 - **Options**:
   - `--interactive`: Help browser interface
   - `--search <term>`: Search functionality
@@ -151,16 +151,16 @@ kgen <tool> <verb> [options]
   - `--export <format>`: Export documentation
   - `--focus <aspect>`: Focus on specific aspects
 
-### 6. Cache Management (`kgen cache`)
+### 6. Cache Management (`kgn cache`)
 
 #### Available Commands:
-- `kgen cache show`: Display cache contents
-- `kgen cache stats`: Show cache statistics
-- `kgen cache gc`: Garbage collect cache
+- `kgn cache show`: Display cache contents
+- `kgn cache stats`: Show cache statistics
+- `kgn cache gc`: Garbage collect cache
 
-### 7. Configuration (`kgen config`)
+### 7. Configuration (`kgn config`)
 
-#### `kgen config --show`
+#### `kgn config --show`
 - **Purpose**: Display current configuration
 - **Output**: Configuration values and sources
 - **Features**: Source identification, validation status
@@ -216,10 +216,10 @@ kgen <tool> <verb> [options]
 ## Help System Structure
 
 ### Multi-Level Help Architecture
-1. **Global Help** (`kgen --help`): Tool overview, main commands
-2. **Command Help** (`kgen <tool> --help`): Tool-specific commands
-3. **Subcommand Help** (`kgen <tool> <verb> --help`): Detailed argument info
-4. **Generator Help** (`kgen generators help <name>`): Generator-specific info
+1. **Global Help** (`kgn --help`): Tool overview, main commands
+2. **Command Help** (`kgn <tool> --help`): Tool-specific commands
+3. **Subcommand Help** (`kgn <tool> <verb> --help`): Detailed argument info
+4. **Generator Help** (`kgn generators help <name>`): Generator-specific info
 5. **Interactive Help**: Real-time contextual assistance
 
 ### Help Features

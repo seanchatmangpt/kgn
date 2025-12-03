@@ -13,7 +13,7 @@ KGEN v1 has a **solid foundation** with all three critical ports implemented, bu
 ### ✅ What Actually Works (Verified by Execution)
 | Component | Status | Evidence |
 |-----------|--------|----------|
-| **CLI Commands** | ✅ FUNCTIONAL | `kgen --help` shows complete command structure |
+| **CLI Commands** | ✅ FUNCTIONAL | `kgn --help` shows complete command structure |
 | **BDD Scenarios** | ✅ 25/25 PASSING | `npm run test:cucumber` - all tests pass in 395ms |
 | **GitHub Actions** | ✅ SYNTAX VALID | `act --list` parses 27 jobs across 7 workflows |
 | **Port Implementation** | ✅ COMPLETE | 43,803 bytes of production code, 35,682 bytes tests |

@@ -20,10 +20,10 @@
 **After unrdf:** 11/12 commands working (92%)
 
 ### Fixed in Phase 2:
-1. ✅ **`kgen artifact generate`** - NOW WORKS (was CRITICAL FAILURE)
-2. ✅ **`kgen validate graph --shacl`** - NOW WORKS (was placeholder)
-3. ✅ **`kgen graph hash`** - NOW USES CANONICAL URDNA2015 (was naive sorting)
-4. ✅ **`kgen graph diff`** - NOW USES ISOMORPHISM (was manual comparison)
+1. ✅ **`kgn artifact generate`** - NOW WORKS (was CRITICAL FAILURE)
+2. ✅ **`kgn validate graph --shacl`** - NOW WORKS (was placeholder)
+3. ✅ **`kgn graph hash`** - NOW USES CANONICAL URDNA2015 (was naive sorting)
+4. ✅ **`kgn graph diff`** - NOW USES ISOMORPHISM (was manual comparison)
 
 ### Phase 3 Improvements:
 - ✅ Fixed 2 critical production bugs (SHACL silent failure, Math.random() rule engine)
@@ -38,7 +38,7 @@
 
 ### ✅ PASSED (8 commands)
 
-#### 1. `kgen init` - Project Initialization
+#### 1. `kgn init` - Project Initialization
 **JTBD:** Create KGEN project directory structure
 
 **Test:**
@@ -62,7 +62,7 @@ Created directory structure:
 
 ---
 
-#### 2. `kgen graph hash` - Knowledge Graph Hashing
+#### 2. `kgn graph hash` - Knowledge Graph Hashing
 **JTBD:** Generate canonical hash of RDF knowledge graph
 
 **Test Data:**
@@ -96,7 +96,7 @@ kgen graph hash /tmp/test.ttl
 
 ---
 
-#### 3. `kgen graph diff` - Knowledge Graph Comparison
+#### 3. `kgn graph diff` - Knowledge Graph Comparison
 **JTBD:** Compare two RDF graphs and detect semantic differences
 
 **Test:**
@@ -122,7 +122,7 @@ kgen graph diff /tmp/test.ttl /tmp/test.ttl
 
 ---
 
-#### 4. `kgen graph index` - Knowledge Graph Indexing
+#### 4. `kgn graph index` - Knowledge Graph Indexing
 **JTBD:** Create searchable index of RDF graph structure
 
 **Test:**
@@ -158,7 +158,7 @@ kgen graph index /tmp/test.ttl --output /tmp/test-index.json
 
 ---
 
-#### 5. `kgen validate graph` - RDF Validation
+#### 5. `kgn validate graph` - RDF Validation
 **JTBD:** Validate RDF syntax and optionally check against SHACL shapes
 
 **Test Data (SHACL):**
@@ -196,7 +196,7 @@ kgen validate graph /tmp/test.ttl --shacl /tmp/test-shapes.ttl
 
 ---
 
-#### 6. `kgen determinism create` - Determinism Proof Creation
+#### 6. `kgn determinism create` - Determinism Proof Creation
 **JTBD:** Create cryptographic proof of deterministic artifact generation
 
 **Test:**
@@ -233,7 +233,7 @@ kgen determinism create --packDir /tmp/kgen-output --output /tmp/proof.json
 
 ---
 
-#### 7. `kgen determinism verify` - Determinism Proof Verification
+#### 7. `kgn determinism verify` - Determinism Proof Verification
 **JTBD:** Verify cryptographic proof of deterministic generation
 
 **Test:**
@@ -260,7 +260,7 @@ kgen determinism verify --proof /tmp/proof.json
 
 ---
 
-#### 8. `kgen cache stats` - Cache Statistics
+#### 8. `kgn cache stats` - Cache Statistics
 **JTBD:** Report content-addressed cache usage
 
 **Test:**
@@ -285,12 +285,12 @@ kgen cache stats
 
 ---
 
-#### 9. `kgen artifact drift` - Semantic Drift Detection
+#### 9. `kgn artifact drift` - Semantic Drift Detection
 **JTBD:** Detect drift between generated artifacts and knowledge graph
 
 **Test:**
 ```bash
-cd /tmp/kgen-output && kgen artifact drift .
+cd /tmp/kgen-output && kgn artifact drift .
 ```
 
 **Result:** ✅ SUCCESS
@@ -313,12 +313,12 @@ cd /tmp/kgen-output && kgen artifact drift .
 
 ---
 
-#### 10. `kgen project lock` - Project Lockfile Generation
+#### 10. `kgn project lock` - Project Lockfile Generation
 **JTBD:** Generate lockfile of project state for reproducibility
 
 **Test:**
 ```bash
-cd /tmp/kgen-output && kgen project lock
+cd /tmp/kgen-output && kgn project lock
 ```
 
 **Result:** ✅ SUCCESS
@@ -338,7 +338,7 @@ cd /tmp/kgen-output && kgen project lock
 
 ### ❌ FAILED (4 commands)
 
-#### 1. `kgen artifact generate` - Artifact Generation from RDF
+#### 1. `kgn artifact generate` - Artifact Generation from RDF
 **JTBD:** Generate code/artifacts from knowledge graph using templates
 
 **Test Data (Nunjucks template):**
@@ -377,7 +377,7 @@ kgen artifact generate --graph /tmp/test.ttl --template /tmp/test-template.njk
 
 ---
 
-#### 2. `kgen ingest run` - Data Ingestion Pipeline
+#### 2. `kgn ingest run` - Data Ingestion Pipeline
 **JTBD:** Transform arbitrary data formats to RDF using AI-powered ingestion
 
 **Test Data:** CSV with person records
@@ -425,7 +425,7 @@ Stages:
 
 ---
 
-#### 3. `kgen git-anchor` - Git Provenance Anchoring
+#### 3. `kgn git-anchor` - Git Provenance Anchoring
 **JTBD:** Create immutable audit trail using git-notes
 
 **Test:**
@@ -454,7 +454,7 @@ kgen git-anchor anchor --file /tmp/proof.json --message "Test anchor"
 
 ---
 
-#### 4. `kgen template render` - Template Rendering (Not Tested Yet)
+#### 4. `kgn template render` - Template Rendering (Not Tested Yet)
 **JTBD:** Render templates with deterministic output
 
 **Status:** Command exists but not tested due to artifact generate failure
@@ -467,14 +467,14 @@ kgen git-anchor anchor --file /tmp/proof.json --message "Test anchor"
 
 ### Commands That Actually Work (9/12 = 75%)
 The following commands complete their Jobs To Be Done successfully:
-- ✅ `kgen init` - Project setup
-- ✅ `kgen graph {hash,diff,index}` - Knowledge graph operations
-- ✅ `kgen validate graph` - RDF validation (syntax only)
-- ✅ `kgen determinism {create,verify}` - Cryptographic proofs
-- ✅ `kgen cache stats` - Cache management
-- ✅ `kgen artifact drift` - Drift detection
-- ✅ `kgen project lock` - Lockfile generation
-- ✅ `kgen git-anchor {anchor,verify,list}` - Git provenance (works with correct verb)
+- ✅ `kgn init` - Project setup
+- ✅ `kgn graph {hash,diff,index}` - Knowledge graph operations
+- ✅ `kgn validate graph` - RDF validation (syntax only)
+- ✅ `kgn determinism {create,verify}` - Cryptographic proofs
+- ✅ `kgn cache stats` - Cache management
+- ✅ `kgn artifact drift` - Drift detection
+- ✅ `kgn project lock` - Lockfile generation
+- ✅ `kgn git-anchor {anchor,verify,list}` - Git provenance (works with correct verb)
 
 ### Critical Failures (2/12 = 17%)
 - ❌ **Artifact generation** - Core KGEN feature broken (template engine)

@@ -25,9 +25,9 @@ KGEN CLI is **85% structurally complete** but only **40% functionally operationa
 | Issue | Impact | Verification Command | Fix Time |
 |-------|--------|---------------------|----------|
 | **SHACL Validation Fake** | No data validation | `grep "conforms: true" packages/kgen-cli/src/commands/validate.js` | 2 days |
-| **AI Features Mocked** | No intelligent processing | `kgen ingest run --source test.csv` (returns hardcoded) | 3 days |
+| **AI Features Mocked** | No intelligent processing | `kgn ingest run --source test.csv` (returns hardcoded) | 3 days |
 | **BLAKE3 is SHA256** | Incorrect hashes | `node -e "require('@kgen/core').hash('test')"` | 1 day |
-| **Template Engine Missing** | No artifact generation | `kgen artifact generate --graph test.ttl` | 2 days |
+| **Template Engine Missing** | No artifact generation | `kgn artifact generate --graph test.ttl` | 2 days |
 | **345 Tests Failing** | Unreliable codebase | `npm test` (106/174 files fail) | 3 days |
 
 ## 🎯 80/20 Priority Matrix
@@ -38,21 +38,21 @@ KGEN CLI is **85% structurally complete** but only **40% functionally operationa
    ```bash
    # Current: Error - template engine not found
    # Target: Successfully generates artifacts
-   kgen artifact generate --graph ontologies/core.ttl --template class-js
+   kgn artifact generate --graph ontologies/core.ttl --template class-js
    ```
 
 2. **Implement Real AI Ingestion** (3 days)
    ```bash
    # Current: Returns mock SPARQL
    # Target: Actual Ollama/OpenAI integration
-   kgen ingest run examples/ingest-manifests/sales-data.ingest.json
+   kgn ingest run examples/ingest-manifests/sales-data.ingest.json
    ```
 
 3. **Fix BLAKE3 Implementation** (1 day)
    ```bash
    # Current: SHA256 disguised as BLAKE3
    # Target: Real BLAKE3 hashing
-   kgen determinism create ./output --proof
+   kgn determinism create ./output --proof
    ```
 
 ### Leave These 80% for Later:

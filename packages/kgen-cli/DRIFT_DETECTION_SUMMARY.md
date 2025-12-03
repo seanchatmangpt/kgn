@@ -128,7 +128,7 @@ The implementation includes **200+ test cases** covering:
 ## 🛠 Integration Points
 
 The drift detection framework integrates seamlessly with:
-- **KGEN CLI** commands (`kgen artifact drift`)
+- **KGEN CLI** commands (`kgn artifact drift`)
 - **CI/CD pipelines** (GitHub Actions, GitLab CI, Jenkins)
 - **Testing frameworks** (JUnit, Vitest, Jest)
 - **Security tools** (SARIF-compatible scanners)
@@ -149,6 +149,6 @@ The framework is designed for extensibility:
 
 All tasks have been successfully implemented with comprehensive testing, documentation, and CI/CD integration. The KGEN drift detection system is now production-ready with enterprise-grade features for semantic change detection and automated pipeline gating.
 
-**Verification Command**: `kgen artifact drift <directory> --exit-code`
+**Verification Command**: `kgn artifact drift <directory> --exit-code`
 
 🚀 **Ready for deployment and continuous delivery integration!**

@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+
+/**
+ * KGN CLI Executable
+ *
+ * Entry point for the KGN command-line interface.
+ * Provides deterministic artifact generation from knowledge graphs using
+ * the new ports & adapters architecture.
+ */
+
+import { runMain } from 'citty';
+import { main } from '../src/index.js';
+// Import removed - using the factory through CLI commands directly
+
+// Handle uncaught errors gracefully with JSON output
+process.on('uncaughtException', (error) => {
+  const errorResult = {
+    success: false,
+    operation: 'system:error',
+    error: {
+      code: 'UNCAUGHT_EXCEPTION',
+      message: error.message,
+      stack: process.env.KGN_DEBUG ? error.stack : undefined
+    },
+    metadata: {
+      timestamp: new Date().toISOString(),
+      nodeVersion: process.version,
+      platform: process.platform
+    }
+  };
+
+  console.error(JSON.stringify(errorResult, null, 2));
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason) => {
+  const errorResult = {
+    success: false,
+    operation: 'system:error',
+    error: {
+      code: 'UNHANDLED_REJECTION',
+      message: reason?.message || String(reason),
+      stack: process.env.KGN_DEBUG && reason?.stack ? reason.stack : undefined
+    },
+    metadata: {
+      timestamp: new Date().toISOString(),
+      nodeVersion: process.version,
+      platform: process.platform
+    }
+  };
+
+  console.error(JSON.stringify(errorResult, null, 2));
+  process.exit(1);
+});
+
+// Run the CLI
+runMain(main).catch((error) => {
+  const errorResult = {
+    success: false,
+    operation: 'system:fatal',
+    error: {
+      code: 'CLI_FATAL_ERROR',
+      message: error.message,
+      stack: process.env.KGN_DEBUG ? error.stack : undefined
+    },
+    metadata: {
+      timestamp: new Date().toISOString(),
+      nodeVersion: process.version,
+      platform: process.platform,
+      args: process.argv.slice(2)
+    }
+  };
+
+  console.error(JSON.stringify(errorResult, null, 2));
+  process.exit(1);
+});

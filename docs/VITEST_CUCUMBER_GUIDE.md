@@ -210,7 +210,7 @@ Feature: Deterministic Artifact Generation
   Scenario: Multiple generation runs produce identical outputs
     Given a knowledge graph file "project-data.ttl"
     And a template file "code/component.njk"
-    When I run kgen artifact generate twice with identical parameters
+    When I run kgn artifact generate twice with identical parameters
     Then both generated artifacts must have identical SHA256 hashes
     And the generation metadata must be identical
 ```
@@ -226,7 +226,7 @@ Feature: SHACL Validation Engine
   Scenario: Valid data passes SHACL validation
     Given a knowledge graph with valid project metadata
     And SHACL shapes requiring dct:title and dct:description
-    When I run kgen validate graph with SHACL validation
+    When I run kgn validate graph with SHACL validation
     Then the validation must pass
     And no SHACL violations should be reported
 ```
@@ -307,7 +307,7 @@ describeFeature(feature, ({ Scenario, Background, Given, When, Then, And, But })
     })
     
     When('I run the KGEN command {string} and capture the output file path', (command) => {
-      const fullCommand = `cd ${testContext.projectDir} && kgen ${command}`
+      const fullCommand = `cd ${testContext.projectDir} && kgn ${command}`
       const result = execSync(fullCommand, { encoding: 'utf8' })
       testContext.firstOutput = result
       testContext.firstGeneratedFile = extractOutputPath(result)
@@ -318,7 +318,7 @@ describeFeature(feature, ({ Scenario, Background, Given, When, Then, And, But })
     })
     
     And('I run the KGEN command {string} a second time', (command) => {
-      const fullCommand = `cd ${testContext.projectDir} && kgen ${command}`  
+      const fullCommand = `cd ${testContext.projectDir} && kgn ${command}`  
       const result = execSync(fullCommand, { encoding: 'utf8' })
       testContext.secondOutput = result
       testContext.secondGeneratedFile = extractOutputPath(result)
@@ -708,7 +708,7 @@ describeFeature(feature, ({ Background, Scenario, Given, When, Then, And }) => {
     
     When('I run {string}', (command) => {
       try {
-        const result = execSync(`cd ${testContext.projectDir} && kgen ${command}`, {
+        const result = execSync(`cd ${testContext.projectDir} && kgn ${command}`, {
           encoding: 'utf8',
           stdio: 'pipe'
         })
@@ -764,13 +764,13 @@ describeFeature(feature, ({ Background, Scenario, Given, When, Then, And }) => {
     
     When('I run {string} twice', (command) => {
       // First run
-      execSync(`cd ${testContext.projectDir} && kgen ${command}`, { encoding: 'utf8' })
+      execSync(`cd ${testContext.projectDir} && kgn ${command}`, { encoding: 'utf8' })
       const firstOutput = join(testContext.projectDir, 'api-spec.json')
       testContext.firstHash = calculateHash(firstOutput)
       testContext.firstGeneratedContent = readFileSync(firstOutput, 'utf8')
       
       // Second run  
-      execSync(`cd ${testContext.projectDir} && kgen ${command}`, { encoding: 'utf8' })
+      execSync(`cd ${testContext.projectDir} && kgn ${command}`, { encoding: 'utf8' })
       const secondOutput = join(testContext.projectDir, 'api-spec.json')
       testContext.secondHash = calculateHash(secondOutput)
       testContext.secondGeneratedContent = readFileSync(secondOutput, 'utf8')

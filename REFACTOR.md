@@ -167,7 +167,7 @@ participant "NunjucksTemplateAdapter" as TPL
 participant "Blake3HashAdapter" as HASH
 participant "CanonAdapter" as CANON
 
-Bot -> CLI: kgen render frontmatter.yaml TEMPLATE_URI
+Bot -> CLI: kgn render frontmatter.yaml TEMPLATE_URI
 CLI -> ENG: loadContract(fm)
 ENG -> URI: resolve(ontology://..., shapes://..., query://...)
 URI --> ENG: {digest, bytes, text} × N

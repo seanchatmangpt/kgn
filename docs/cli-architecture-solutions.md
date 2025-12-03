@@ -32,7 +32,7 @@ const cliEntryPath = join(__dirname, '..', 'dist', 'cli-entry.js');
 try {
   await import(cliEntryPath);
 } catch (error) {
-  console.error('Failed to start kgen CLI:', error.message);
+  console.error('Failed to start kgn CLI:', error.message);
   process.exit(1);
 }
 ```

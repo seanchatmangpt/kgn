@@ -164,8 +164,8 @@ export async function graphHash(graphPath, options) {
 ```
 
 **Success Criteria:**
-- [ ] `kgen graph hash <file.ttl>` produces deterministic hashes
-- [ ] `kgen graph diff <a.ttl> <b.ttl>` shows semantic differences
+- [ ] `kgn graph hash <file.ttl>` produces deterministic hashes
+- [ ] `kgn graph diff <a.ttl> <b.ttl>` shows semantic differences
 - [ ] Graph operations integrate with CAS system
 
 #### 2.1.2 RDF Processing Pipeline Completion - CRITICAL

@@ -196,10 +196,10 @@ tests/
 - Exported all RDF operations through single wrapper
 
 ### Phase 2: Fix CLI Commands ✅
-- Fixed `kgen artifact generate` (CRITICAL - Store→Context transformation)
-- Fixed `kgen validate graph --shacl` (replaced placeholder)
-- Fixed `kgen graph hash` (URDNA2015 canonicalization)
-- Fixed `kgen graph diff` (RDF isomorphism)
+- Fixed `kgn artifact generate` (CRITICAL - Store→Context transformation)
+- Fixed `kgn validate graph --shacl` (replaced placeholder)
+- Fixed `kgn graph hash` (URDNA2015 canonicalization)
+- Fixed `kgn graph diff` (RDF isomorphism)
 - CLI success rate: 75% → 92%
 
 ### Phase 3: Engine Consolidation & Bug Fixes ✅

@@ -18,7 +18,7 @@ The KGEN CLI has **extensive command infrastructure** with 58 JavaScript files i
 ### The Problem
 
 ```bash
-# Running kgen CLI produces:
+# Running kgn CLI produces:
 Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kgen/templates'
 imported from /Users/sac/kgen/packages/kgen-cli/src/commands/document.js
 ```
@@ -95,16 +95,16 @@ kgen <command-group> <verb> [options]
 
 | Command | Documented | Implemented | Status |
 |---------|-----------|-------------|--------|
-| `kgen init` | ✅ | ✅ | ⚠️ Untestable (deps) |
-| `kgen ingest run` | ✅ | ✅ | ⚠️ Untestable (deps) |
-| `kgen artifact generate` | ✅ | ✅ | ⚠️ Untestable (deps) |
-| `kgen artifact drift` | ✅ | ✅ | ⚠️ Untestable (deps) |
-| `kgen validate graph` | ✅ | ✅ | ⚠️ Untestable (deps) |
-| `kgen determinism create` | ✅ | ✅ | ⚠️ Untestable (deps) |
-| `kgen git-anchor create` | ✅ | ✅ | ⚠️ Untestable (deps) |
-| `kgen marketplace publish` | ✅ | ✅ | ⚠️ Untestable (deps) |
-| `kgen marketplace search` | ✅ | ✅ | ⚠️ Untestable (deps) |
-| `kgen marketplace install` | ✅ | ✅ | ⚠️ Untestable (deps) |
+| `kgn init` | ✅ | ✅ | ⚠️ Untestable (deps) |
+| `kgn ingest run` | ✅ | ✅ | ⚠️ Untestable (deps) |
+| `kgn artifact generate` | ✅ | ✅ | ⚠️ Untestable (deps) |
+| `kgn artifact drift` | ✅ | ✅ | ⚠️ Untestable (deps) |
+| `kgn validate graph` | ✅ | ✅ | ⚠️ Untestable (deps) |
+| `kgn determinism create` | ✅ | ✅ | ⚠️ Untestable (deps) |
+| `kgn git-anchor create` | ✅ | ✅ | ⚠️ Untestable (deps) |
+| `kgn marketplace publish` | ✅ | ✅ | ⚠️ Untestable (deps) |
+| `kgn marketplace search` | ✅ | ✅ | ⚠️ Untestable (deps) |
+| `kgn marketplace install` | ✅ | ✅ | ⚠️ Untestable (deps) |
 
 ### Commands in API.md (docs/API.md)
 
@@ -126,39 +126,39 @@ kgen <command-group> <verb> [options]
 
 **High-value, production-ready commands:**
 
-1. **`kgen ingest run`** - Complete ingestion pipeline
+1. **`kgn ingest run`** - Complete ingestion pipeline
    - File: `src/commands/ingest.js` (100 lines)
    - Features: AI-powered transpilation, SHACL validation, deterministic output
    - Dependencies: @kgen/adapters (csv, json, excel, pdf, docx)
    - **Priority: HIGH** - Core feature for V1
 
-2. **`kgen artifact generate`** - Artifact generation from RDF
+2. **`kgn artifact generate`** - Artifact generation from RDF
    - File: `src/commands/artifact/generate.js` (200+ lines)
    - Features: Interactive prompts, template selection, attestation
    - Dependencies: @kgen/templates, @kgen/core
    - **Priority: HIGH** - Core feature for V1
 
-3. **`kgen artifact drift`** - Semantic drift detection
+3. **`kgn artifact drift`** - Semantic drift detection
    - File: `src/commands/artifact/drift.js`
    - Features: Baseline comparison, exit codes for CI/CD
    - **Priority: HIGH** - Compliance requirement
 
-4. **`kgen determinism create/verify`** - Determinism proofs
+4. **`kgn determinism create/verify`** - Determinism proofs
    - File: `src/commands/determinism.js` (200+ lines)
    - Features: BLAKE3 hashing, environment capture, merkle roots
    - **Priority: HIGH** - Core V1 feature
 
-5. **`kgen git-anchor create/verify`** - Git anchoring
+5. **`kgn git-anchor create/verify`** - Git anchoring
    - File: `src/commands/git-anchor.js`
    - Features: Git notes integration, immutable audit trail
    - **Priority: MEDIUM** - V1 feature
 
-6. **`kgen validate graph`** - SHACL validation
+6. **`kgn validate graph`** - SHACL validation
    - File: `src/commands/validate/graph.js`
    - Dependencies: @kgen/core (SHACL validator)
    - **Priority: HIGH** - V1 requirement
 
-7. **`kgen init`** - Project initialization
+7. **`kgn init`** - Project initialization
    - File: `src/commands/init.js`
    - Features: Template selection, config generation
    - **Priority: MEDIUM** - Developer experience
@@ -167,43 +167,43 @@ kgen <command-group> <verb> [options]
 
 **Commands that exist but need completion:**
 
-1. **`kgen marketplace`** - KPack marketplace
+1. **`kgn marketplace`** - KPack marketplace
    - File: `src/commands/marketplace.js`
    - Status: Command structure exists, but backend integration unclear
    - Missing: Network endpoints, authentication, transaction handling
    - **Recommendation: REMOVE or 80/20 complete**
 
-2. **`kgen server`** - Development server
+2. **`kgn server`** - Development server
    - Files: `src/commands/server/{start,stop,status}.js`
    - Status: Commands exist, but no server implementation found
    - Missing: Actual HTTP server, file watcher, reload mechanism
    - **Recommendation: REMOVE unless needed for V1**
 
-3. **`kgen template`** - Template operations
+3. **`kgn template`** - Template operations
    - File: `src/commands/template.js`
    - Status: Command exists, but incomplete implementation
    - Missing: List, show, validate subcommands
    - **Recommendation: 80/20 - add basic list/show**
 
-4. **`kgen document`** - Document generation
+4. **`kgn document`** - Document generation
    - File: `src/commands/document.js`
    - Status: Imports @kgen/templates but unclear what it does differently from `artifact generate`
    - **Recommendation: CONSOLIDATE with artifact generate or REMOVE**
 
 ### ❌ MISSING (documented but not implemented)
 
-1. **`kgen query`** - SPARQL query execution
+1. **`kgn query`** - SPARQL query execution
    - Documented in: docs/API.md (line 87-103)
    - Status: **NOT IMPLEMENTED**
    - **Recommendation: Add basic SPARQL query command for V1**
 
-2. **`kgen config`** - Configuration management
+2. **`kgn config`** - Configuration management
    - Documented in: docs/API.md (line 184-210)
    - Subcommands: show, set, get
    - Status: **NOT IMPLEMENTED**
    - **Recommendation: Add basic config show/set for V1**
 
-3. **`kgen provenance`** - Provenance display
+3. **`kgn provenance`** - Provenance display
    - Documented in: docs/API.md (line 212-230)
    - Status: Partial - git-anchor covers some provenance
    - **Recommendation: Add provenance show command**
@@ -262,20 +262,20 @@ sh: vitest: command not found
 
 **Commands REMOVED:**
 
-1. ✅ **`kgen marketplace`** - Removed (too ambitious for V1)
+1. ✅ **`kgn marketplace`** - Removed (too ambitious for V1)
    - Files deleted: `src/commands/marketplace.js`
    - Tests deleted: `tests/commands/marketplace.test.js`, `tests/features/kpack-marketplace.feature`
    - Docs updated: README.md, API.md
 
-2. ✅ **`kgen server`** - Removed (not core feature)
+2. ✅ **`kgn server`** - Removed (not core feature)
    - Files deleted: `src/commands/server/` (start.js, stop.js, status.js, index.js)
    - Docs updated: API.md
 
-3. ✅ **`kgen document`** - Removed (duplicate of artifact generate)
+3. ✅ **`kgn document`** - Removed (duplicate of artifact generate)
    - Files deleted: `src/commands/document.js`
    - Consolidated into `artifact generate`
 
-4. ✅ **`kgen generators`** - Removed (unclear scope)
+4. ✅ **`kgn generators`** - Removed (unclear scope)
    - Files deleted: `src/commands/generators/`, `src/generators/`
    - Tests deleted: `tests/generators/`
 
@@ -293,23 +293,23 @@ sh: vitest: command not found
 
 **Add these minimal implementations:**
 
-1. **`kgen query`** (4 hours)
+1. **`kgn query`** (4 hours)
    - Basic SPARQL SELECT query execution
    - Read TTL file, execute query, output results
    - JSON/table output formats
    - **Files:** `src/commands/query.js`
 
-2. **`kgen config show`** (2 hours)
+2. **`kgn config show`** (2 hours)
    - Display current kgen.config.js contents
    - No modification, just read and display
    - **Files:** `src/commands/config/show.js`
 
-3. **`kgen template list`** (2 hours)
+3. **`kgn template list`** (2 hours)
    - List available templates in @kgen/templates
    - Show name, description, variables
    - **Files:** `src/commands/template/list.js`
 
-4. **`kgen provenance show`** (3 hours)
+4. **`kgn provenance show`** (3 hours)
    - Read DETERMINISM proof and git-anchor notes
    - Display provenance chain
    - **Files:** `src/commands/provenance/show.js`
@@ -363,21 +363,21 @@ sh: vitest: command not found
 ### Immediate (Week 1)
 
 1. ✅ **Fix workspace dependencies** - BLOCKER
-2. ✅ **Run `kgen --help`** - Verify CLI loads
+2. ✅ **Run `kgn --help`** - Verify CLI loads
 3. ✅ **Test each documented command with --help** - See what exists
 4. ✅ **Remove marketplace, server, document, generators** - Simplify
 
 ### Short-term (Week 2)
 
-5. ✅ **Add `kgen query` command** - Fill critical gap
-6. ✅ **Add `kgen config show`** - Basic config access
+5. ✅ **Add `kgn query` command** - Fill critical gap
+6. ✅ **Add `kgn config show`** - Basic config access
 7. ✅ **Run BDD test suite** - Identify real issues
 8. ✅ **Fix failing tests** - Ensure quality
 
 ### Polish (Week 3)
 
-9. ✅ **Add `kgen template list`** - Developer experience
-10. ✅ **Add `kgen provenance show`** - Compliance feature
+9. ✅ **Add `kgn template list`** - Developer experience
+10. ✅ **Add `kgn provenance show`** - Compliance feature
 11. ✅ **Update all documentation** - Match reality
 12. ✅ **Create CLI verification script** - Automated smoke test
 
@@ -425,24 +425,24 @@ import { TemplateEngine } from '@kgen/templates';
 
 ### Commands in Docs but Not Implemented
 
-1. **API.md line 87-103:** `kgen query` - SPARQL query
-2. **API.md line 184-210:** `kgen config` - Configuration management
-3. **API.md line 212-230:** `kgen provenance` - Provenance display
-4. **API.md line 234-250:** `kgen dev test` - Test runner
+1. **API.md line 87-103:** `kgn query` - SPARQL query
+2. **API.md line 184-210:** `kgn config` - Configuration management
+3. **API.md line 212-230:** `kgn provenance` - Provenance display
+4. **API.md line 234-250:** `kgn dev test` - Test runner
 
 ### Commands Implemented but Not Documented
 
-1. **`kgen artifact explain`** - Exists in code, not in README
-2. **`kgen graph indexCmd`** - Exists, unclear purpose
-3. **`kgen cache stats/show/gc`** - Implemented, but docs say "clean/status"
+1. **`kgn artifact explain`** - Exists in code, not in README
+2. **`kgn graph indexCmd`** - Exists, unclear purpose
+3. **`kgn cache stats/show/gc`** - Implemented, but docs say "clean/status"
 
 ### Inconsistent Naming
 
 | Docs | Implementation | Fix |
 |------|---------------|-----|
-| `kgen cache clean` | `kgen cache gc` | Use `gc` (garbage collect) |
-| `kgen cache status` | `kgen cache stats` | Use `stats` |
-| `kgen drift check` | `kgen artifact drift` | Use `artifact drift` |
+| `kgn cache clean` | `kgn cache gc` | Use `gc` (garbage collect) |
+| `kgn cache status` | `kgn cache stats` | Use `stats` |
+| `kgn drift check` | `kgn artifact drift` | Use `artifact drift` |
 
 ---
 
@@ -521,16 +521,16 @@ packages/kgen-cli/src/commands/
 
 - [x] **All workspace dependencies resolve**
 - [ ] **Core 10 commands work end-to-end**
-  - kgen init
-  - kgen ingest run
-  - kgen artifact generate
-  - kgen artifact drift
-  - kgen validate graph
-  - kgen determinism create/verify
-  - kgen git-anchor create/verify
-  - kgen query
-  - kgen config show
-  - kgen template list
+  - kgn init
+  - kgn ingest run
+  - kgn artifact generate
+  - kgn artifact drift
+  - kgn validate graph
+  - kgn determinism create/verify
+  - kgn git-anchor create/verify
+  - kgn query
+  - kgn config show
+  - kgn template list
 - [ ] **All BDD tests pass (100% pass rate)**
 - [ ] **Documentation matches implementation**
 - [ ] **No untested commands documented**

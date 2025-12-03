@@ -71,7 +71,7 @@ export class MemoryFileSystemAdapter {
 import { makeKgen, createProductionAdapters } from '@kgen/core';
 
 // Production setup
-const kgen = await makeKgen({
+const kgn = await makeKgen({
   ports: createProductionAdapters()
 });
 
@@ -1718,7 +1718,7 @@ export class SeededRNGAdapter {
 import { makeKgenForTesting } from '@kgen/core';
 
 // Use default test doubles
-const kgen = makeKgenForTesting();
+const kgn = makeKgenForTesting();
 
 // Use custom test doubles
 const customKgen = makeKgenForTesting({

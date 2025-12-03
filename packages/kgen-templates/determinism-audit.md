@@ -2,7 +2,7 @@
 
 **Generated:** 2025-09-13
 **Auditor:** Determinism Sentinel Agent
-**Scope:** unjucks and kgen codebases
+**Scope:** unjucks and kgn codebases
 **Status:** CRITICAL VIOLATIONS DETECTED
 
 ## Executive Summary

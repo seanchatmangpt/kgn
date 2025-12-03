@@ -104,26 +104,26 @@ export class CAS {
 
 ### Working Commands ✅
 ```bash
-npx kgen --help                    # ✅ Shows comprehensive help
-npx kgen init                      # ✅ Creates project structure
-npx kgen generators list           # ✅ Lists available generators
-npx kgen generators discover       # ✅ Discovers templates
-npx kgen generators help           # ✅ Shows generator help
-npx kgen artifact generate         # ✅ Basic generation works
-npx kgen artifact drift            # ✅ Drift detection works
+npx kgn --help                    # ✅ Shows comprehensive help
+npx kgn init                      # ✅ Creates project structure
+npx kgn generators list           # ✅ Lists available generators
+npx kgn generators discover       # ✅ Discovers templates
+npx kgn generators help           # ✅ Shows generator help
+npx kgn artifact generate         # ✅ Basic generation works
+npx kgn artifact drift            # ✅ Drift detection works
 ```
 
 ### Partially Working ⚠️
 ```bash
-npx kgen validate graph            # ⚠️ Basic validation only
-npx kgen template render           # ⚠️ Framework exists
+npx kgn validate graph            # ⚠️ Basic validation only
+npx kgn template render           # ⚠️ Framework exists
 ```
 
 ### Not Working ❌
 ```bash
-npx kgen graph hash                # ❌ Not implemented
-npx kgen cache gc                  # ❌ Not implemented
-npx kgen server start              # ❌ Not implemented
+npx kgn graph hash                # ❌ Not implemented
+npx kgn cache gc                  # ❌ Not implemented
+npx kgn server start              # ❌ Not implemented
 ```
 
 ## 📋 NEXT STEPS FOR COMPLETION

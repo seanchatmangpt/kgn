@@ -385,7 +385,7 @@ describe('Deterministic Generation', () => {
         
         try {
           // Generate in isolated environment
-          const command = `cd ${tempDir} && kgen generate ${template.name} ${template.args}`;
+          const command = `cd ${tempDir} && kgn generate ${template.name} ${template.args}`;
           execSync(command, { env: { ...process.env, KGEN_DETERMINISTIC: '1' } });
           
           // Read all generated files
@@ -602,7 +602,7 @@ jobs:
         # Generate all templates multiple times
         for i in {1..3}; do
           echo "Generation run $i"
-          kgen generate --all --force
+          kgn generate --all --force
           
           # Store checksums
           find src -type f \( -name "*.js" -o -name "*.ts" \) -exec sha256sum {} \; > checksums-$i.txt
@@ -772,7 +772,7 @@ export const {{dataSetName | camelCase}} = [
 
 ```bash
 # Run with detailed debugging
-KGEN_DEBUG=determinism kgen generate component --componentName="Debug"
+KGEN_DEBUG=determinism kgn generate component --componentName="Debug"
 
 # Output:
 # 🔍 Determinism Debug Mode
@@ -815,7 +815,7 @@ for (const template of templates) {
   
   for (let i = 0; i < runs; i++) {
     try {
-      const output = execSync(`kgen generate ${template} --dry-run --hash-only`, {
+      const output = execSync(`kgn generate ${template} --dry-run --hash-only`, {
         encoding: 'utf8',
         env: { ...process.env, KGEN_DETERMINISTIC: '1' }
       });

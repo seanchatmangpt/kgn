@@ -68,7 +68,7 @@ project/
 Every generated artifact includes:
 ```yaml
 ---
-generated_by: kgen v1.0.0
+generated_by: kgn v1.0.0
 git_commit: abc123def456
 git_author: user@example.com
 git_timestamp: 2024-01-15T10:30:00Z

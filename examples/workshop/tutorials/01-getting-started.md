@@ -402,10 +402,10 @@ kgen clean                # Clean cache and temporary files
 **Solution**: Install globally: `npm install -g @kgen/cli`
 
 **Issue**: Template not found
-**Solution**: Ensure template is in `_templates/` directory and run `kgen list`
+**Solution**: Ensure template is in `_templates/` directory and run `kgn list`
 
 **Issue**: Generation fails with variable error
-**Solution**: Check required variables with `kgen help <template>`
+**Solution**: Check required variables with `kgn help <template>`
 
 **Issue**: Permission denied
 **Solution**: Check file permissions and ensure output directory exists
@@ -423,7 +423,7 @@ kgen generate --help
 kgen help <template-name>
 
 # Debug mode
-KGEN_DEBUG=1 kgen generate <template> [options]
+KGEN_DEBUG=1 kgn generate <template> [options]
 ```
 
 ## Conclusion

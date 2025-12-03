@@ -37,7 +37,7 @@ The KGEN monorepo has excellent architecture and documentation but needs **2-3 w
 ### MUST WORK (20% effort, 80% value)
 1. **Basic RDF loading**: Parse TTL files into memory
 2. **Simple template rendering**: Load template, inject context, generate output
-3. **CLI generation command**: `kgen artifact generate --graph data.ttl --template basic`
+3. **CLI generation command**: `kgn artifact generate --graph data.ttl --template basic`
 4. **Deterministic output**: Same input → same output (byte-identical)
 5. **One working example**: Workshop tutorial completes successfully
 
@@ -75,7 +75,7 @@ The KGEN monorepo has excellent architecture and documentation but needs **2-3 w
 **Goal: Implement minimum viable features**
 
 #### Monday-Tuesday
-- [ ] Complete `kgen artifact generate` command
+- [ ] Complete `kgn artifact generate` command
 - [ ] Connect RDF loading → Template rendering → File output
 - [ ] Implement basic SHACL validation (not just placeholder)
 - [ ] Add deterministic generation (fixed timestamps)
@@ -137,7 +137,7 @@ describe.skip('Feature Not Implemented', () => {
 
 ### v1.0 Release Gates
 - [ ] `npm test` passes with >90% (including skipped)
-- [ ] `kgen artifact generate` produces deterministic output
+- [ ] `kgn artifact generate` produces deterministic output
 - [ ] Workshop example completes without manual intervention
 - [ ] No critical bugs or data corruption
 - [ ] Installation works: `npm install -g @kgen/cli`

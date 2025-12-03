@@ -17,13 +17,13 @@ KGEN v1 shows **MIXED PRODUCTION READINESS**. Core CLI functionality works, BDD 
 ```bash
 $ node packages/kgen-cli/src/index.js --help
 Knowledge Graph to Artifact Compilation Tool for Autonomous Agents (kgen v1.0.0)
-USAGE kgen [OPTIONS] artifact|graph|project|validate|cache|generators|server|init|template|completion
+USAGE kgn [OPTIONS] artifact|graph|project|validate|cache|generators|server|init|template|completion
 ```
 
 **Working Commands Verified:**
-- `kgen --help` ✅ Shows complete help system
-- `kgen validate --help` ✅ Shows validation subcommands
-- `kgen template --help` ✅ Shows template rendering options
+- `kgn --help` ✅ Shows complete help system
+- `kgn validate --help` ✅ Shows validation subcommands
+- `kgn template --help` ✅ Shows template rendering options
 - Basic CLI structure operational
 
 ### ✅ BDD Scenarios - PASSING

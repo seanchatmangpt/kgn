@@ -83,8 +83,8 @@ IsScenarioOutlineError: Scenario Outline issues
    - **Status:** Implementation exists, all tests failing
 
 3. **CLI Core Commands** (20% of value)
-   - `kgen validate graph` - SHACL validation
-   - `kgen artifact drift` - CI/CD integration
+   - `kgn validate graph` - SHACL validation
+   - `kgn artifact drift` - CI/CD integration
    - **Status:** Commands exist, untested
 
 4. **Cross-Package Integration** (10% of value)
@@ -113,7 +113,7 @@ IsScenarioOutlineError: Scenario Outline issues
 1. Fix async/await syntax in `/packages/kgen-cli/tests/generators/`
 2. Configure vitest to handle .feature files properly
 3. Create minimal smoke test validating SHACL system
-4. Verify core CLI commands (`kgen --help`) work
+4. Verify core CLI commands (`kgn --help`) work
 
 ### Phase 2: Critical Validation (4-8 hours)
 1. Test SHACL validation with real TTL files

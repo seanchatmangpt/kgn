@@ -344,9 +344,9 @@ kgen artifact --help                            # ✅ Subcommands documented
 ## SUCCESS CRITERIA DEFINITIONS
 
 ### MINIMUM VIABLE V1 COMPLETE:
-- [ ] `kgen artifact generate --graph model.ttl --template class` produces working code
-- [ ] `kgen ingest run manifest.json --source data.csv` creates valid RDF
-- [ ] `kgen determinism create ./output` generates cryptographic proof
+- [ ] `kgn artifact generate --graph model.ttl --template class` produces working code
+- [ ] `kgn ingest run manifest.json --source data.csv` creates valid RDF
+- [ ] `kgn determinism create ./output` generates cryptographic proof
 - [ ] All BDD scenarios passing
 - [ ] All unit tests passing
 - [ ] Documentation reflects actual capabilities (no false promises)

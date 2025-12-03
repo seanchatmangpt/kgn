@@ -220,11 +220,11 @@ Error: Template not found: rest-service
 
 💡 Suggestions:
    1. Check template name and path
-   2. List available templates: kgen generators list
+   2. List available templates: kgn generators list
    3. Tried locations: rest-service, _templates/rest-service, _templates/rest-service.njk
 
 📚 For more help:
-   kgen help generators
+   kgn help generators
 ```
 
 ### Error Recovery

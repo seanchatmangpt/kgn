@@ -342,13 +342,13 @@ pnpm clean                      # Clean all build artifacts
 
 | Phase | Core Command | Description |
 |-------|--------------|-------------|
-| **Specification** | `kgen validate graph <file.ttl> --shacl` | Validate ontologies against SHACL shapes |
+| **Specification** | `kgn validate graph <file.ttl> --shacl` | Validate ontologies against SHACL shapes |
 | | `npm run test:cucumber -- --testNamePattern="Feature: Specification"` | Run BDD specification tests |
-| **Development** | `kgen artifact generate --graph <file.ttl>` | Generate code and artifacts |
+| **Development** | `kgn artifact generate --graph <file.ttl>` | Generate code and artifacts |
 | | `npm run test:cucumber -- --testNamePattern="Feature: Development"` | Run development workflow tests |
-| **Verification** | `kgen artifact drift <dir> --exit-code` | Gate CI/CD on semantic drift |
+| **Verification** | `kgn artifact drift <dir> --exit-code` | Gate CI/CD on semantic drift |
 | | `npm run test:cucumber:watch` | Continuous testing during development |
-| **Completion** | `kgen project attest <dir>` | Create signed attestation bundle |
+| **Completion** | `kgn project attest <dir>` | Create signed attestation bundle |
 | | `npm run test:cucumber:coverage` | Final test coverage with BDD |
 
 ---

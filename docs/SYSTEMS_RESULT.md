@@ -17,7 +17,7 @@ target.pdf: source.tex style.sty
 **KGEN Make**: IRI-based semantic dependency resolution
 ```bash
 <urn:report:quarterly>: <urn:data:financials> <urn:template:sox-compliance> <urn:rules:gaap>
-    kgen generate --graph <urn:data:financials> --template <urn:template:sox-compliance> --rules <urn:rules:gaap>
+    kgn generate --graph <urn:data:financials> --template <urn:template:sox-compliance> --rules <urn:rules:gaap>
 ```
 
 **Implementation Architecture**:

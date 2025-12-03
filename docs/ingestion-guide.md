@@ -47,7 +47,7 @@ ls ./INGESTED/
 
 ## Commands
 
-### `kgen ingest run <manifest>`
+### `kgn ingest run <manifest>`
 
 Execute a full ingestion pipeline defined by a manifest.
 
@@ -66,7 +66,7 @@ kgen ingest run sales-ingest.json \
 - `--anchor`: Anchor results in Git (default: true)
 - `--json`: Output JSON results
 
-### `kgen ingest map`
+### `kgn ingest map`
 
 Generate SPARQL mappings using AI to bridge source data to target ontology.
 
@@ -86,7 +86,7 @@ kgen ingest map \
 - `--model`: AI model for mapping generation
 - `--temperature`: LLM temperature (0 for deterministic)
 
-### `kgen ingest validate`
+### `kgn ingest validate`
 
 Dry-run validation to check if data would pass or be quarantined.
 
@@ -288,7 +288,7 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - run: npm install -g @kgen/cli
-      - run: kgen ingest run production.ingest.json
+      - run: kgn ingest run production.ingest.json
       - run: git push origin refs/notes/kgen/ingestion
 ```
 
@@ -298,7 +298,7 @@ jobs:
 // File watcher example
 fs.watch('./dropzone', (event, filename) => {
   if (event === 'rename' && filename.endsWith('.xlsx')) {
-    exec(`kgen ingest run manifest.json --source ./dropzone/${filename}`);
+    exec(`kgn ingest run manifest.json --source ./dropzone/${filename}`);
   }
 });
 ```

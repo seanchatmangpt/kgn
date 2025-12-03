@@ -1,6 +1,6 @@
-# @kgen/test-utils
+# kgn-test-utils
 
-Comprehensive test utilities package for the KGEN monorepo. Provides fixtures, helpers, mocks, builders, and setup utilities for consistent testing across all KGEN packages.
+Comprehensive test utilities package for the KGN monorepo. Provides fixtures, helpers, mocks, builders, and setup utilities for consistent testing across all KGN packages.
 
 ## Features
 
@@ -14,7 +14,7 @@ Comprehensive test utilities package for the KGEN monorepo. Provides fixtures, h
 ## Installation
 
 ```bash
-npm install @kgen/test-utils --save-dev
+npm install kgn-test-utils --save-dev
 ```
 
 ## Quick Start
@@ -27,7 +27,7 @@ import {
   createArtifact,
   quickSetup,
   expectValidArtifact
-} from '@kgen/test-utils';
+} from 'kgn-test-utils';
 
 // Setup test environment
 const { getEnvironment, getMocks } = quickSetup.integration();
@@ -61,7 +61,7 @@ Builders provide a fluent API for creating test data with sensible defaults.
 ### Project Builder
 
 ```javascript
-import { createProject } from '@kgen/test-utils';
+import { createProject } from 'kgn-test-utils';
 
 const project = createProject()
   .withName('my-project')
@@ -75,7 +75,7 @@ const project = createProject()
 ### Knowledge Graph Builder
 
 ```javascript
-import { createKnowledgeGraph } from '@kgen/test-utils';
+import { createKnowledgeGraph } from 'kgn-test-utils';
 
 const graph = createKnowledgeGraph()
   .addProject('test:Project', 'Test Project', 'A test project')
@@ -87,7 +87,7 @@ const graph = createKnowledgeGraph()
 ### Artifact Builder
 
 ```javascript
-import { createArtifact } from '@kgen/test-utils';
+import { createArtifact } from 'kgn-test-utils';
 
 // Preset artifacts
 const jsFile = createArtifact().asJavaScriptFile().build();
@@ -100,7 +100,7 @@ const jsonFile = createArtifact().asJSONFile().build();
 Comprehensive mocking infrastructure for external dependencies.
 
 ```javascript
-import { MockFileSystem, MockCLIRunner } from '@kgen/test-utils';
+import { MockFileSystem, MockCLIRunner } from 'kgn-test-utils';
 
 const fs = new MockFileSystem();
 const cli = new MockCLIRunner();
@@ -126,7 +126,7 @@ import {
   readFile,
   createTempDir,
   expectFileToExist
-} from '@kgen/test-utils';
+} from 'kgn-test-utils';
 
 await ensureDir('/test/directory');
 await writeFile('/test/file.txt', 'content');
@@ -140,7 +140,7 @@ import {
   expectValidArtifact,
   expectValidKnowledgeGraph,
   expectValidationSuccess
-} from '@kgen/test-utils';
+} from 'kgn-test-utils';
 
 expectValidArtifact(artifact);
 expectValidKnowledgeGraph(graph);
@@ -152,7 +152,7 @@ expectValidationSuccess(validationResult);
 Automated test environment configuration.
 
 ```javascript
-import { quickSetup } from '@kgen/test-utils';
+import { quickSetup } from 'kgn-test-utils';
 
 // Preconfigured setups
 const integrationSetup = quickSetup.integration();

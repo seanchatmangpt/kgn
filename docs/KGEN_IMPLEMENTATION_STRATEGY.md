@@ -211,7 +211,7 @@ registry.git/
 - [ ] Deterministic document packers for Office/PDF
 - [ ] SHACL validation engine with exit codes
 - [ ] Basic attestation generation and verification
-- [ ] CLI with `kgen generate`, `kgen validate`, `kgen verify`
+- [ ] CLI with `kgn generate`, `kgn validate`, `kgn verify`
 
 ### Phase 2: Registry & Distribution (6-12 months)
 - [ ] Git-native registry implementation

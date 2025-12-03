@@ -45,10 +45,10 @@ const logger = container.resolve('logger');
 
 ```javascript
 // Production
-const kgen = makeKgen(); // Uses real file system, RDF store, etc.
+const kgn = makeKgen(); // Uses real file system, RDF store, etc.
 
 // Testing
-const kgen = makeKgenForTesting(); // Uses in-memory doubles
+const kgn = makeKgenForTesting(); // Uses in-memory doubles
 ```
 
 ### 3. Production Adapters
@@ -75,7 +75,7 @@ const mocks = {
   rng: createSeededRNG()
 };
 
-const kgen = makeKgenForTesting(mocks);
+const kgn = makeKgenForTesting(mocks);
 ```
 
 ### Test Determinism
@@ -91,10 +91,10 @@ const kgen = makeKgenForTesting(mocks);
 import { makeKgen } from '@kgen/core';
 
 // Default production configuration
-const kgen = makeKgen();
+const kgn = makeKgen();
 
 // Custom configuration
-const kgen = makeKgen({
+const kgn = makeKgen({
   cache: { maxSize: 5000 },
   logging: { level: 'debug' }
 });
@@ -107,19 +107,19 @@ await kgen.generateArtifact('template.njk', { name: 'John' });
 import { makeKgenForTesting } from '@kgen/core';
 
 // Test with deterministic doubles
-const kgen = makeKgenForTesting();
+const kgn = makeKgenForTesting();
 
 // Custom test doubles
 const customMocks = {
   fileSystem: mockFileSystem,
   clock: deterministicClock
 };
-const kgen = makeKgenForTesting(customMocks);
+const kgn = makeKgenForTesting(customMocks);
 ```
 
 ### Extension Points
 ```javascript
-const kgen = makeKgen();
+const kgn = makeKgen();
 
 // Add custom services
 kgen.extend('customService', (logger, rng) => {

@@ -102,8 +102,8 @@ packages/kgen-cli/src/discovery/
 - Interactive prompts for missing variables
 
 **KGEN Commands:**
-- `kgen generate` - Basic generation
-- `kgen validate` - SHACL validation
+- `kgn generate` - Basic generation
+- `kgn validate` - SHACL validation
 - ❌ No generator listing
 - ❌ No interactive prompts
 - ❌ No context-sensitive help

@@ -47,7 +47,7 @@ KGEN v1.0 is the first stable release of the Knowledge Graph Engine - a determin
 - `@kgen/rules` - N3.js rule processing
 
 ### New in v1.0
-- Document generation command (`kgen document`)
+- Document generation command (`kgn document`)
 - Office template support
 - Enhanced drift detection with baseline management
 - Graph indexing with RDF parsing
@@ -55,35 +55,35 @@ KGEN v1.0 is the first stable release of the Knowledge Graph Engine - a determin
 ## 🛠️ CLI Commands (19 Total)
 
 ### Artifact Commands
-- `kgen artifact generate` - Generate code from RDF
-- `kgen artifact drift` - Detect changes (FIXED: now detects actual changes)
-- `kgen artifact explain` - Show provenance
+- `kgn artifact generate` - Generate code from RDF
+- `kgn artifact drift` - Detect changes (FIXED: now detects actual changes)
+- `kgn artifact explain` - Show provenance
 
 ### Graph Commands
-- `kgen graph hash` - Generate deterministic hash
-- `kgen graph diff` - Compare graphs (FIXED: proper RDF comparison)
-- `kgen graph index` - Build index (FIXED: real RDF parsing)
+- `kgn graph hash` - Generate deterministic hash
+- `kgn graph diff` - Compare graphs (FIXED: proper RDF comparison)
+- `kgn graph index` - Build index (FIXED: real RDF parsing)
 
 ### Document Commands (NEW)
-- `kgen document generate` - Generate documents
-- `kgen document list` - List templates
+- `kgn document generate` - Generate documents
+- `kgn document list` - List templates
 
 ### Validation Commands
-- `kgen validate graph` - Validate RDF
-- `kgen validate artifacts` - Check quality
+- `kgn validate graph` - Validate RDF
+- `kgn validate artifacts` - Check quality
 
 ### Template Commands
-- `kgen template render` - Render templates
-- `kgen template analyze` - Check determinism
-- `kgen template verify` - Verify consistency
+- `kgn template render` - Render templates
+- `kgn template analyze` - Check determinism
+- `kgn template verify` - Verify consistency
 
 ### Other Commands
-- `kgen init` - Initialize project
-- `kgen project lock` - Create lockfile
-- `kgen cache gc` - Garbage collection
-- `kgen generators list/execute` - Manage generators
-- `kgen server start` - REST API
-- `kgen completion install` - Shell completion
+- `kgn init` - Initialize project
+- `kgn project lock` - Create lockfile
+- `kgn cache gc` - Garbage collection
+- `kgn generators list/execute` - Manage generators
+- `kgn server start` - REST API
+- `kgn completion install` - Shell completion
 
 ## 🐛 Fixes
 

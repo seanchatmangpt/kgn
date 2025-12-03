@@ -648,7 +648,7 @@ create_test_data
 
 # Run 3 times, compare outputs
 for i in {1..3}; do
-  kgen artifact generate --graph /tmp/test-ontology.ttl --template class-js --output /tmp/gen-$i
+  kgn artifact generate --graph /tmp/test-ontology.ttl --template class-js --output /tmp/gen-$i
 done
 
 # Outputs should be identical
@@ -671,7 +671,7 @@ kgen determinism verify /tmp/proof.json || exit 1
 
 # 5. Performance Benchmark
 echo "5. Running performance benchmarks..."
-time kgen artifact generate --graph /tmp/test-ontology.ttl --template class-js --output /tmp/perf-test
+time kgn artifact generate --graph /tmp/test-ontology.ttl --template class-js --output /tmp/perf-test
 # Should complete in < 5 seconds
 
 echo "✅ Post-migration validation complete"

@@ -79,7 +79,7 @@ const engine = createEngine(ports, ctx);  // ✅ WORKS - Function export
 ### Expected vs Actual API
 **Expected (tests assume)**:
 ```javascript
-const kgen = new KgenCore();
+const kgn = new KgenCore();
 await kgen.generateWithProvenance(options);
 await kgen.generateAllTemplates(projectDir);
 await kgen.detectDrift(projectDir);

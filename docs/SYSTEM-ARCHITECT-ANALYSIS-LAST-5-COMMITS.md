@@ -80,7 +80,7 @@ The KGEN system has undergone significant architectural transformation across th
 
 **Before (Legacy):**
 ```javascript
-const kgen = makeKgen();
+const kgn = makeKgen();
 await kgen.loadGraph(graphPath);
 const result = await kgen.generateArtifact(template, context);
 ```

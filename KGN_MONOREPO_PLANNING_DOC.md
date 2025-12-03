@@ -275,7 +275,7 @@ kgen/
          // Setup knowledge graph
        })
        
-       When('I run kgen artifact generate', async () => {
+       When('I run kgn artifact generate', async () => {
          // Execute CLI command
        })
        

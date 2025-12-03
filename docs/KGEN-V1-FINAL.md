@@ -41,37 +41,37 @@ kgen document generate --graph model.ttl --template latex-paper --output paper.t
 ## Core Commands (19 Total)
 
 ### Data Model Operations
-- `kgen graph hash <file>` - Generate deterministic hash of RDF file
-- `kgen graph diff <file1> <file2>` - Compare two RDF graphs
-- `kgen graph index <file>` - Build searchable index of graph data
+- `kgn graph hash <file>` - Generate deterministic hash of RDF file
+- `kgn graph diff <file1> <file2>` - Compare two RDF graphs
+- `kgn graph index <file>` - Build searchable index of graph data
 
 ### Code Generation
-- `kgen artifact generate` - Generate code from RDF model
-- `kgen artifact drift` - Detect manual changes to generated code
-- `kgen artifact explain` - Show provenance of generated artifact
+- `kgn artifact generate` - Generate code from RDF model
+- `kgn artifact drift` - Detect manual changes to generated code
+- `kgn artifact explain` - Show provenance of generated artifact
 
 ### Document Generation
-- `kgen document generate` - Create LaTeX/Word/Excel/PowerPoint docs
-- `kgen document list` - List available document templates
+- `kgn document generate` - Create LaTeX/Word/Excel/PowerPoint docs
+- `kgn document list` - List available document templates
 
 ### Validation
-- `kgen validate graph` - Validate RDF against SHACL shapes
-- `kgen validate artifacts` - Check generated code quality
+- `kgn validate graph` - Validate RDF against SHACL shapes
+- `kgn validate artifacts` - Check generated code quality
 
 ### Template System
-- `kgen template render` - Render templates with data
-- `kgen template analyze` - Analyze template for determinism
-- `kgen template verify` - Verify template output consistency
+- `kgn template render` - Render templates with data
+- `kgn template analyze` - Analyze template for determinism
+- `kgn template verify` - Verify template output consistency
 
 ### Generator Management
-- `kgen generators list` - Show available code generators
-- `kgen generators execute` - Run specific generator
+- `kgn generators list` - Show available code generators
+- `kgn generators execute` - Run specific generator
 
 ### Project Management
-- `kgen init` - Initialize new KGEN project
-- `kgen project lock` - Create lockfile for reproducible builds
-- `kgen cache gc` - Clean unused cache entries
-- `kgen server start` - Start REST API server
+- `kgn init` - Initialize new KGEN project
+- `kgn project lock` - Create lockfile for reproducible builds
+- `kgn cache gc` - Clean unused cache entries
+- `kgn server start` - Start REST API server
 
 ## Real-World Use Cases
 
@@ -117,7 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@v2
       - run: npm install -g @kgen/cli
-      - run: kgen artifact drift ./generated --exit-code
+      - run: kgn artifact drift ./generated --exit-code
       # Fails if generated code was manually modified
 ```
 
@@ -212,7 +212,7 @@ kgen artifact generate --graph model.ttl --template extracted
 kgen artifact drift ./src --baseline manual.json
 
 # Step 4: Integrate into workflow
-npm run build && kgen artifact drift ./generated --exit-code
+npm run build && kgn artifact drift ./generated --exit-code
 ```
 
 ## Support

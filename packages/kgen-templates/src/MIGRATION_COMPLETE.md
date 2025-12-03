@@ -2,7 +2,7 @@
 
 ## Mission Accomplished
 
-**Template Engine Porter Agent** has successfully migrated from nunjucks to kgen native implementation.
+**Template Engine Porter Agent** has successfully migrated from nunjucks to kgn native implementation.
 
 ## ✅ **COMPLETED DELIVERABLES**
 

@@ -317,12 +317,12 @@ kgen artifact generate --graph /tmp/persons.ttl --template class-js --output /tm
 echo '@prefix ex: <http://example.org/> .' > /tmp/large.ttl
 for i in {1..1000}; do echo "ex:Entity$i a ex:Thing ." >> /tmp/large.ttl; done
 
-time kgen artifact generate --graph /tmp/large.ttl --template class-js --output /tmp/perf
+time kgn artifact generate --graph /tmp/large.ttl --template class-js --output /tmp/perf
 # Must: Complete in < 30 seconds
 # Must: Use < 1GB memory
 
 # Deterministic performance
-time kgen determinism create /tmp/perf --proof /tmp/perf-proof.json
+time kgn determinism create /tmp/perf --proof /tmp/perf-proof.json
 # Must: Complete in < 10 seconds for ~100 files
 ```
 
@@ -332,7 +332,7 @@ time kgen determinism create /tmp/perf --proof /tmp/perf-proof.json
 
 ### Day 1: Template Engine Foundation
 **Objective:** Get basic artifact generation working
-**Success Metric:** `kgen artifact generate` creates valid JavaScript from RDF
+**Success Metric:** `kgn artifact generate` creates valid JavaScript from RDF
 
 **Tasks:**
 - [ ] Fix @kgen/templates package integration
@@ -358,7 +358,7 @@ time kgen determinism create /tmp/perf --proof /tmp/perf-proof.json
 
 ### Day 3: AI Integration Setup
 **Objective:** Connect Ollama and get basic AI pipeline working
-**Success Metric:** `kgen ingest run` processes CSV with AI assistance
+**Success Metric:** `kgn ingest run` processes CSV with AI assistance
 
 **Tasks:**
 - [ ] Fix Ollama integration and model management
@@ -384,7 +384,7 @@ time kgen determinism create /tmp/perf --proof /tmp/perf-proof.json
 
 ### Day 5: Cryptographic Proof System
 **Objective:** Real BLAKE3 and determinism proofs working
-**Success Metric:** `kgen determinism create/verify` works with real crypto
+**Success Metric:** `kgn determinism create/verify` works with real crypto
 
 **Tasks:**
 - [ ] Replace fake BLAKE3 with real implementation
@@ -427,10 +427,10 @@ time kgen determinism create /tmp/perf --proof /tmp/perf-proof.json
 ## 📊 SUCCESS METRICS
 
 ### Minimum Viable V1 (Required for Release)
-- [ ] **Artifact Generation:** `kgen artifact generate` creates working code from RDF
-- [ ] **AI Ingestion:** `kgen ingest run` transforms CSV to valid RDF using AI
-- [ ] **Determinism Proofs:** `kgen determinism create/verify` uses real cryptography
-- [ ] **Graph Validation:** `kgen validate graph` performs SHACL validation
+- [ ] **Artifact Generation:** `kgn artifact generate` creates working code from RDF
+- [ ] **AI Ingestion:** `kgn ingest run` transforms CSV to valid RDF using AI
+- [ ] **Determinism Proofs:** `kgn determinism create/verify` uses real cryptography
+- [ ] **Graph Validation:** `kgn validate graph` performs SHACL validation
 - [ ] **Test Success:** <50 failing tests (down from 348)
 - [ ] **Documentation Accuracy:** No false promises in README/docs
 

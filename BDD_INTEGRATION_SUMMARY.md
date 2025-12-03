@@ -14,7 +14,7 @@ Created executable step definitions for core KGEN CLI commands connecting to the
 
 ### 2. Core CLI Commands Implemented
 
-#### ✅ `kgen graph hash` - RDF Graph Hashing
+#### ✅ `kgn graph hash` - RDF Graph Hashing
 ```typescript
 When('I run KGEN variable extraction', async function(this: KgenWorld) {
   const command = `node "${KGEN_CLI_PATH}" graph index "${rdfGraph}"`;
@@ -23,7 +23,7 @@ When('I run KGEN variable extraction', async function(this: KgenWorld) {
 });
 ```
 
-#### ✅ `kgen artifact generate` - Deterministic Generation
+#### ✅ `kgn artifact generate` - Deterministic Generation
 ```typescript
 When('I run KGEN generation', async function(this: KgenWorld) {
   const command = `node "${KGEN_CLI_PATH}" artifact generate --graph "${rdfGraph}" --template "${templateName}"`;
@@ -31,7 +31,7 @@ When('I run KGEN generation', async function(this: KgenWorld) {
 });
 ```
 
-#### ✅ `kgen validate graph` - RDF/SHACL Validation
+#### ✅ `kgn validate graph` - RDF/SHACL Validation
 ```typescript
 When('I run KGEN validation', async function(this: KgenWorld) {
   const command = `node "${KGEN_CLI_PATH}" validate graph "${rdfGraph}"`;
@@ -39,7 +39,7 @@ When('I run KGEN validation', async function(this: KgenWorld) {
 });
 ```
 
-#### ✅ `kgen drift detect` - Change Detection
+#### ✅ `kgn drift detect` - Change Detection
 ```typescript
 When('I run KGEN drift detection', async function(this: KgenWorld) {
   const command = `node "${KGEN_CLI_PATH}" drift detect "${workingDir}"`;
@@ -47,7 +47,7 @@ When('I run KGEN drift detection', async function(this: KgenWorld) {
 });
 ```
 
-#### ✅ `kgen project init` - Project Initialization
+#### ✅ `kgn project init` - Project Initialization
 ```typescript
 When('I run KGEN init', async function(this: KgenWorld) {
   const command = `node "${KGEN_CLI_PATH}" project init`;
@@ -134,10 +134,10 @@ When('I run KGEN init', async function(this: KgenWorld) {
 ## ✅ Validation Results
 
 ### Working CLI Commands
-- `kgen --help` ✅ 
-- `kgen graph hash` ✅
-- `kgen graph index` ✅  
-- `kgen templates ls` ✅
+- `kgn --help` ✅ 
+- `kgn graph hash` ✅
+- `kgn graph index` ✅  
+- `kgn templates ls` ✅
 
 ### Verified Features
 - **JSON output parsing** with trace filtering
@@ -156,10 +156,10 @@ When('I run KGEN init', async function(this: KgenWorld) {
 
 Successfully implemented **executable step definitions** connecting to the **real KGEN CLI** for authentic BDD testing. The implementation focuses on the **80/20 critical path** covering:
 
-1. **Core Generation**: `kgen generate` with deterministic output
-2. **RDF Processing**: `kgen graph` operations for semantic data  
-3. **Validation**: `kgen validate` for quality assurance
-4. **Change Detection**: `kgen drift` for artifact integrity
-5. **Project Management**: `kgen init` for project setup
+1. **Core Generation**: `kgn generate` with deterministic output
+2. **RDF Processing**: `kgn graph` operations for semantic data  
+3. **Validation**: `kgn validate` for quality assurance
+4. **Change Detection**: `kgn drift` for artifact integrity
+5. **Project Management**: `kgn init` for project setup
 
 **Result**: 80% integration success rate with real CLI execution, providing a solid foundation for BDD-driven KGEN development and testing.

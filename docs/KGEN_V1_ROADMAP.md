@@ -12,7 +12,7 @@
 1. **Basic RDF Graph Loading** - Can read .ttl files
 2. **Simple Template Engine** - String interpolation from graph data
 3. **File Generation** - Output files to disk deterministically
-4. **CLI Core Commands** - `kgen artifact generate --graph X --template Y`
+4. **CLI Core Commands** - `kgn artifact generate --graph X --template Y`
 5. **Basic Validation** - Verify graph syntax and template existence
 
 ### 80% of Features to Defer (v1.1+)
@@ -31,7 +31,7 @@
 **Core Value Proposition**: "Generate code/config files deterministically from RDF knowledge graphs"
 
 **Success Criteria**:
-- User can run `kgen artifact generate --graph api.ttl --template nodejs-api` and get working code
+- User can run `kgn artifact generate --graph api.ttl --template nodejs-api` and get working code
 - Generated artifacts are deterministic (same input → same output)
 - Basic validation prevents broken inputs
 - Documentation shows clear examples

@@ -329,11 +329,11 @@ jobs:
     - name: Setup KGEN
       run: npm install -g kgen-cli
     - name: Validate RDF
-      run: kgen validate project.ttl --shapes shapes.ttl
+      run: kgn validate project.ttl --shapes shapes.ttl
     - name: Generate Code
-      run: kgen generate-all project.ttl --output ./generated
+      run: kgn generate-all project.ttl --output ./generated
     - name: Self-Validate
-      run: kgen self-validate ./generated --depth 2
+      run: kgn self-validate ./generated --depth 2
     - name: Commit Generated Code
       run: |
         git add generated/

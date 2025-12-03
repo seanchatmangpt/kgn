@@ -15,7 +15,7 @@ All BDD scenarios must provide **externally verifiable evidence** of system beha
 Scenario: Generate deterministic artifact
   When I run "kgen artifact generate --template docs/readme"
   Then the generated file must have SHA256 hash "a1b2c3d4e5f6..."
-  And kgen validate can verify the artifact integrity
+  And kgn validate can verify the artifact integrity
 
 # ❌ BAD: Unverifiable claims
 Scenario: Generate artifact
@@ -232,7 +232,7 @@ When('I run {string}', async (command) => {
 })
 
 When('I generate artifact {string} from template {string}', async (artifactName, templateName) => {
-  const command = `kgen artifact generate --template ${templateName} --output ${artifactName}`
+  const command = `kgn artifact generate --template ${templateName} --output ${artifactName}`
   await executeKGENCommand(command)
 })
 
@@ -310,7 +310,7 @@ afterEach(() => {
 ```javascript
 // Robust command execution
 async function executeKGENCommand(command, options = {}) {
-  const fullCommand = `cd ${testContext.projectDir} && kgen ${command}`
+  const fullCommand = `cd ${testContext.projectDir} && kgn ${command}`
   
   try {
     const result = await execAsync(fullCommand, {

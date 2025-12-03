@@ -36,7 +36,7 @@ The KGEN v1 migration has been **partially completed** with a functional project
 **Test Results (Using Original CLI)**:
 ```bash
 # Graph hashing - SUCCESS
-$ kgen graph hash test.ttl
+$ kgn graph hash test.ttl
 {
   "success": true,
   "hash": "759d9d1379e18522fd4130e379a7fd71cf0027c86264db27ea5a6ed767f400af",
@@ -45,7 +45,7 @@ $ kgen graph hash test.ttl
 }
 
 # Graph validation - SUCCESS  
-$ kgen validate graph test.ttl
+$ kgn validate graph test.ttl
 {
   "success": true,
   "operation": "validate:graph",

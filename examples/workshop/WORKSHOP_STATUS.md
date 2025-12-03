@@ -2,7 +2,7 @@
 
 ## 📋 Summary
 
-The KGEN workshop examples have been successfully ported from the unjucks project to the kgen project. All components are now available and validated for workshop participants.
+The KGEN workshop examples have been successfully ported from the unjucks project to the kgn project. All components are now available and validated for workshop participants.
 
 ## ✅ Completed Components
 

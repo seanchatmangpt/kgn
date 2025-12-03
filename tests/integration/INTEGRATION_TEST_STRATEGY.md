@@ -51,7 +51,7 @@ describe('E2E: SHACL Validation Integration', () => {
 describe('E2E: CLI Command Integration', () => {
   it('should execute CLI commands against real filesystem', async () => {
     // 1. Create temporary project directory
-    // 2. Execute kgen CLI commands via spawn()
+    // 2. Execute kgn CLI commands via spawn()
     // 3. Verify real file creation and modification
     // 4. Test drift detection with real lockfiles
   });

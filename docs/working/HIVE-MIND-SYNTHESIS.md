@@ -15,21 +15,21 @@ The Hive Mind has completed comprehensive analysis of KGEN's V1 implementation s
 **Location**: `packages/kgen-cli/src/commands/artifact/generate.js`
 **Issue**: Template engine exists but integration is broken
 **Solution**: Connect RDF extraction to template rendering
-**Verification**: `kgen artifact generate --graph test.ttl --template class-js`
+**Verification**: `kgn artifact generate --graph test.ttl --template class-js`
 
 ### Days 3-4: AI Integration
 **Impact**: Enables intelligent data ingestion
 **Location**: `packages/kgen-cli/src/commands/ingest.js:267-310`
 **Issue**: Hardcoded mock instead of using configured AI providers
 **Solution**: Replace mock with Ollama/OpenAI integration
-**Verification**: `kgen ingest run examples/sales-data.ingest.json`
+**Verification**: `kgn ingest run examples/sales-data.ingest.json`
 
 ### Day 5: BLAKE3 Implementation
 **Impact**: Restores cryptographic integrity
 **Location**: `packages/kgen-core/src/crypto/blake3.js`
 **Issue**: SHA256 masquerading as BLAKE3
 **Solution**: Install real BLAKE3 library
-**Verification**: `kgen determinism create ./output --proof`
+**Verification**: `kgn determinism create ./output --proof`
 
 ### Day 6: Integration & Validation
 **Impact**: Production readiness
