@@ -28,7 +28,7 @@ beforeAll(async () => {
 
   // Pre-load commonly used modules to reduce import time
   await Promise.all([
-    import('@kgen/core'),
+    import('@kgn/core'),
     import('n3'),
     import('fs-extra')
   ]);

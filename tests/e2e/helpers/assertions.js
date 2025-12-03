@@ -2,7 +2,7 @@
  * Common assertion helpers for e2e tests
  */
 
-import { testUtils } from '@kgen/test-utils';
+import { testUtils } from '@kgn/test-utils';
 import { expect } from 'vitest';
 
 /**

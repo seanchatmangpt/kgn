@@ -107,11 +107,11 @@ export default defineConfig({
   // Path resolution
   resolve: {
     alias: {
-      '@kgen/core': resolve(process.cwd(), 'packages/kgen-core/src'),
-      '@kgen/cli': resolve(process.cwd(), 'packages/kgen-cli/src'),
-      '@kgen/rules': resolve(process.cwd(), 'packages/kgen-rules/src'),
-      '@kgen/templates': resolve(process.cwd(), 'packages/kgen-templates/src'),
-      '@kgen/test-utils': resolve(process.cwd(), 'packages/test-utils')
+      '@kgn/core': resolve(process.cwd(), 'packages/kgen-core/src'),
+      '@kgn/cli': resolve(process.cwd(), 'packages/kgen-cli/src'),
+      '@kgn/rules': resolve(process.cwd(), 'packages/kgen-rules/src'),
+      '@kgn/templates': resolve(process.cwd(), 'packages/kgen-templates/src'),
+      '@kgn/test-utils': resolve(process.cwd(), 'packages/test-utils')
     }
   },
 

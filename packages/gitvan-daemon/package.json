@@ -1,5 +1,5 @@
 {
-  "name": "@kgen/gitvan-daemon",
+  "name": "@kgn/gitvan-daemon",
   "version": "1.0.0",
   "description": "GITVAN Daemon - Git notes polling and workflow execution",
   "type": "module",
@@ -18,8 +18,8 @@
     "clean": "rm -rf coverage .vitest"
   },
   "dependencies": {
-    "@kgen/gitvan-core": "workspace:*",
-    "@kgen/gitvan-llm": "workspace:*"
+    "@kgn/gitvan-core": "workspace:*",
+    "@kgn/gitvan-llm": "workspace:*"
   },
   "devDependencies": {
     "@amiceli/vitest-cucumber": "^4.1.1",

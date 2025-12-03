@@ -9,7 +9,7 @@
     "allowSyntheticDefaultImports": true,
     "baseUrl": ".",
     "paths": {
-      "@kgen/cli": ["./src"]
+      "@kgn/cli": ["./src"]
     }
   },
   "include": [

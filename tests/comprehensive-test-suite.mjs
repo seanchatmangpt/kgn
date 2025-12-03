@@ -2,8 +2,8 @@
  * Comprehensive Test Suite for KGEN Frontmatter-v1 Schema Implementation
  *
  * This test suite validates:
- * 1. Frontmatter schema parsing and validation (@kgen/schemas)
- * 2. Content URI parsing functions (@kgen/core)
+ * 1. Frontmatter schema parsing and validation (@kgn/schemas)
+ * 2. Content URI parsing functions (@kgn/core)
  * 3. Integration between both packages
  * 4. Edge cases and error handling
  */
@@ -372,8 +372,8 @@ if (failedTests === 0) {
 
 console.log('\\n🔍 KEY FINDINGS:');
 console.log('================');
-console.log('1. ✅ @kgen/schemas frontmatter-v1 accepts both : and :// URI formats');
-console.log('2. ✅ @kgen/core URI parser only accepts : format (no double-slash)');
+console.log('1. ✅ @kgn/schemas frontmatter-v1 accepts both : and :// URI formats');
+console.log('2. ✅ @kgn/core URI parser only accepts : format (no double-slash)');
 console.log('3. ✅ Both implementations validate 64-character hex digests correctly');
 console.log('4. ✅ Frontmatter validation includes required sections and key format checks');
 console.log('5. ⚠️  Format incompatibility: frontmatter :// URIs cannot be parsed by core');

@@ -45,8 +45,8 @@ export const SAMPLE_CONFIGS = {
       outputPath: "provenance/"
     },
     plugins: [
-      "@kgen/plugin-markdown",
-      "@kgen/plugin-typescript"
+      "@kgn/plugin-markdown",
+      "@kgn/plugin-typescript"
     ]
   },
 
@@ -62,7 +62,7 @@ export const SAMPLE_CONFIGS = {
     ],
     output: "src/commands/",
     context: {
-      packageName: "@kgen/cli",
+      packageName: "@kgn/cli",
       author: "KGEN Team",
       license: "MIT"
     }

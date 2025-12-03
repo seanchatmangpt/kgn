@@ -185,7 +185,7 @@ class HiveMindReportGenerator {
         contributionScore: 0.95,
         insights: [
           'Monorepo structure well-organized with proper workspace configuration',
-          'Package naming follows @kgen/* namespace convention correctly',
+          'Package naming follows @kgn/* namespace convention correctly',
           'Cross-package dependencies properly managed with workspace protocol'
         ]
       },

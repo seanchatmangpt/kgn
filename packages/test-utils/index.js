@@ -112,7 +112,7 @@ export {
 
 // Version and metadata
 export const version = '0.1.0';
-export const name = '@kgen/test-utils';
+export const name = '@kgn/test-utils';
 
 /**
  * Quick start utilities

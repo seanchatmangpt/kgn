@@ -17,8 +17,8 @@ import { tmpdir } from 'os';
 import { TestWorld } from '../london-school-setup.js';
 
 // Import KGEN core components
-import { CAS, CASManager } from '@kgen/core';
-import { TemplateEngine } from '@kgen/templates';
+import { CAS, CASManager } from '@kgn/core';
+import { TemplateEngine } from '@kgn/templates';
 
 // Mock the missing components for now
 const rdfProcessor = {

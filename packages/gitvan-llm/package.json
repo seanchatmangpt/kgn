@@ -1,5 +1,5 @@
 {
-  "name": "@kgen/gitvan-llm",
+  "name": "@kgn/gitvan-llm",
   "version": "1.0.0",
   "description": "GITVAN LLM Integration - Ollama client for workflow automation",
   "type": "module",

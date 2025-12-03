@@ -9,7 +9,7 @@
     "allowSyntheticDefaultImports": true,
     "baseUrl": ".",
     "paths": {
-      "@kgen/templates": ["./src"]
+      "@kgn/templates": ["./src"]
     }
   },
   "include": [

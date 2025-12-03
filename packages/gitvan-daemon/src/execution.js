@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
-import { git, EXECUTIONS_REF } from '@kgen/gitvan-core';
-import * as llm from '@kgen/gitvan-llm';
+import { git, EXECUTIONS_REF } from '@kgn/gitvan-core';
+import * as llm from '@kgn/gitvan-llm';
 
 // Execute a workflow action
 export async function executeAction(note, sha) {

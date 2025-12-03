@@ -1,5 +1,5 @@
 {
-  "name": "kgen",
+  "name": "kgn",
   "version": "1.0.0",
   "description": "Knowledge Graph Enhanced Code Generation - A formal system for domain-specific language generation with semantic validation",
   "main": "index.js",

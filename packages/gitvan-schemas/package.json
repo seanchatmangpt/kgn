@@ -1,5 +1,5 @@
 {
-  "name": "@kgen/gitvan-schemas",
+  "name": "@kgn/gitvan-schemas",
   "version": "1.0.0",
   "description": "GITVAN Schemas - Type definitions and validation for workflow patterns",
   "type": "module",

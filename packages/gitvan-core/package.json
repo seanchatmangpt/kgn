@@ -1,5 +1,5 @@
 {
-  "name": "@kgen/gitvan-core",
+  "name": "@kgn/gitvan-core",
   "version": "1.0.0",
   "description": "GITVAN Core - Git-native workflow patterns engine",
   "type": "module",
@@ -19,7 +19,7 @@
     "clean": "rm -rf coverage .vitest"
   },
   "dependencies": {
-    "@kgen/gitvan-schemas": "workspace:*"
+    "@kgn/gitvan-schemas": "workspace:*"
   },
   "devDependencies": {
     "@amiceli/vitest-cucumber": "^4.1.1",

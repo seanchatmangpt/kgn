@@ -30,9 +30,9 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@kgen/test-utils': join(__dirname, '../../packages/test-utils/src/index.js'),
-      '@kgen/core': join(__dirname, '../../packages/kgen-core/src/index.js'),
-      '@kgen/cli': join(__dirname, '../../packages/kgen-cli/src/index.js')
+      '@kgn/test-utils': join(__dirname, '../../packages/test-utils/src/index.js'),
+      '@kgn/core': join(__dirname, '../../packages/kgen-core/src/index.js'),
+      '@kgn/cli': join(__dirname, '../../packages/kgen-cli/src/index.js')
     }
   },
   define: {

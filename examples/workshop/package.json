@@ -1,5 +1,5 @@
 {
-  "name": "@kgen/workshop-examples",
+  "name": "@kgn/workshop-examples",
   "version": "1.0.0",
   "description": "KGEN Workshop Examples - Hands-on learning materials for knowledge graph code generation",
   "type": "module",
@@ -24,11 +24,11 @@
     "start": "npm run tutorials:start"
   },
   "dependencies": {
-    "@kgen/cli": "workspace:*",
-    "@kgen/core": "workspace:*",
-    "@kgen/rules": "workspace:*",
-    "@kgen/templates": "workspace:*",
-    "@kgen/test-utils": "workspace:*"
+    "@kgn/cli": "workspace:*",
+    "@kgn/core": "workspace:*",
+    "@kgn/rules": "workspace:*",
+    "@kgn/templates": "workspace:*",
+    "@kgn/test-utils": "workspace:*"
   },
   "devDependencies": {
     "fs-extra": "^11.3.1"
@@ -66,7 +66,7 @@
     "README.md"
   ],
   "keywords": [
-    "kgen",
+    "kgn",
     "workshop",
     "examples",
     "knowledge-graph",

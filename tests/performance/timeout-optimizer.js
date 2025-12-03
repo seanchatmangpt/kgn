@@ -101,10 +101,10 @@ export class TimeoutOptimizer {
       // Optimize resolver for faster module loading
       resolve: {
         alias: {
-          '@kgen/core': path.resolve(process.cwd(), 'packages/kgen-core/src'),
-          '@kgen/cli': path.resolve(process.cwd(), 'packages/kgen-cli/src'),
-          '@kgen/templates': path.resolve(process.cwd(), 'packages/kgen-templates/src'),
-          '@kgen/test-utils': path.resolve(process.cwd(), 'packages/test-utils/src')
+          '@kgn/core': path.resolve(process.cwd(), 'packages/kgen-core/src'),
+          '@kgn/cli': path.resolve(process.cwd(), 'packages/kgen-cli/src'),
+          '@kgn/templates': path.resolve(process.cwd(), 'packages/kgen-templates/src'),
+          '@kgn/test-utils': path.resolve(process.cwd(), 'packages/test-utils/src')
         },
         // Prefer ESM versions for faster loading
         conditions: ['import', 'node', 'default']
@@ -146,7 +146,7 @@ beforeAll(async () => {
 
   // Pre-load commonly used modules to reduce import time
   await Promise.all([
-    import('@kgen/core'),
+    import('@kgn/core'),
     import('n3'),
     import('fs-extra')
   ]);

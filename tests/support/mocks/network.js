@@ -240,9 +240,9 @@ export class MockNetworkServices {
       },
 
       // NPM Registry
-      "https://registry.npmjs.org/@kgen/cli": {
+      "https://registry.npmjs.org/@kgn/cli": {
         status: 200,
-        body: { name: "@kgen/cli", version: "1.0.0" },
+        body: { name: "@kgn/cli", version: "1.0.0" },
       },
 
       // Template Registry
@@ -270,7 +270,7 @@ export class MockNetworkServices {
         body: { message: "Not Found" },
       },
 
-      "https://registry.npmjs.org/@kgen/nonexistent": {
+      "https://registry.npmjs.org/@kgn/nonexistent": {
         status: 404,
         statusText: "Not Found",
         body: { error: "Package not found" },

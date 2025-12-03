@@ -2,7 +2,7 @@
  * Test setup for e2e tests
  */
 
-import { testUtils } from '@kgen/test-utils';
+import { testUtils } from '@kgn/test-utils';
 import { beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
 
 // Global test setup

@@ -9,40 +9,40 @@ let KGENCore, KGENRules, KGENTemplates, TestUtils;
 
 try {
   // Import from workspace packages
-  KGENCore = await import('@kgen/core');
-  console.log('✅ Successfully imported @kgen/core');
+  KGENCore = await import('@kgn/core');
+  console.log('✅ Successfully imported @kgn/core');
 } catch (error) {
-  console.warn('⚠️  @kgen/core not available, using fallback implementations');
+  console.warn('⚠️  @kgn/core not available, using fallback implementations');
   KGENCore = null;
 }
 
 try {
-  KGENRules = await import('@kgen/rules');
-  console.log('✅ Successfully imported @kgen/rules');
+  KGENRules = await import('@kgn/rules');
+  console.log('✅ Successfully imported @kgn/rules');
 } catch (error) {
-  console.warn('⚠️  @kgen/rules not available, using fallback implementations');
+  console.warn('⚠️  @kgn/rules not available, using fallback implementations');
   KGENRules = null;
 }
 
 try {
-  KGENTemplates = await import('@kgen/templates');
-  console.log('✅ Successfully imported @kgen/templates');
+  KGENTemplates = await import('@kgn/templates');
+  console.log('✅ Successfully imported @kgn/templates');
 } catch (error) {
-  console.warn('⚠️  @kgen/templates not available, using fallback implementations');
+  console.warn('⚠️  @kgn/templates not available, using fallback implementations');
   KGENTemplates = null;
 }
 
 try {
-  TestUtils = await import('@kgen/test-utils');
-  console.log('✅ Successfully imported @kgen/test-utils');
+  TestUtils = await import('@kgn/test-utils');
+  console.log('✅ Successfully imported @kgn/test-utils');
 } catch (error) {
-  console.warn('⚠️  @kgen/test-utils not available, using fallback implementations');
+  console.warn('⚠️  @kgn/test-utils not available, using fallback implementations');
   TestUtils = null;
 }
 
 /**
  * Workspace-aware RDF processor
- * Uses @kgen/core if available, otherwise provides fallback
+ * Uses @kgn/core if available, otherwise provides fallback
  */
 export class WorkspaceRDFProcessor {
   constructor() {
@@ -80,7 +80,7 @@ export class WorkspaceRDFProcessor {
 
 /**
  * Workspace-aware template processor
- * Uses @kgen/templates if available, otherwise provides fallback
+ * Uses @kgn/templates if available, otherwise provides fallback
  */
 export class WorkspaceTemplateProcessor {
   constructor() {
@@ -130,7 +130,7 @@ export class WorkspaceTemplateProcessor {
 
 /**
  * Workspace-aware rules processor
- * Uses @kgen/rules if available, otherwise provides fallback
+ * Uses @kgn/rules if available, otherwise provides fallback
  */
 export class WorkspaceRulesProcessor {
   constructor() {
@@ -168,7 +168,7 @@ export class WorkspaceRulesProcessor {
 
 /**
  * Workspace-aware test utilities
- * Uses @kgen/test-utils if available, otherwise provides fallback
+ * Uses @kgn/test-utils if available, otherwise provides fallback
  */
 export class WorkspaceTestUtils {
   constructor() {

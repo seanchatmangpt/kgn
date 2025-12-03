@@ -41,11 +41,11 @@ export default defineConfig({
   resolve: {
     alias: {
       // Package aliases for integration testing
-      '@kgen/core': resolve(process.cwd(), 'packages/kgen-core/src'),
-      '@kgen/cli': resolve(process.cwd(), 'packages/kgen-cli/src'),
-      '@kgen/rules': resolve(process.cwd(), 'packages/kgen-rules/src'),
-      '@kgen/templates': resolve(process.cwd(), 'packages/kgen-templates/src'),
-      '@kgen/workshop': resolve(process.cwd(), 'packages/kgen-workshop/src'),
+      '@kgn/core': resolve(process.cwd(), 'packages/kgen-core/src'),
+      '@kgn/cli': resolve(process.cwd(), 'packages/kgen-cli/src'),
+      '@kgn/rules': resolve(process.cwd(), 'packages/kgen-rules/src'),
+      '@kgn/templates': resolve(process.cwd(), 'packages/kgen-templates/src'),
+      '@kgn/workshop': resolve(process.cwd(), 'packages/kgen-workshop/src'),
       // Test utilities
       '@test-utils': resolve(process.cwd(), 'tests/support'),
       '@test-fixtures': resolve(process.cwd(), 'tests/support/fixtures'),

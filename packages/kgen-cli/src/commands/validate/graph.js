@@ -5,7 +5,7 @@
 
 import { defineCommand } from 'citty';
 import { readFileSync, existsSync } from 'fs';
-import { parseTurtle, validateShacl, formatValidationReport } from '@kgen/core/rdf/unrdf-wrapper';
+import { parseTurtle, validateShacl, formatValidationReport } from '@kgn/core/rdf/unrdf-wrapper';
 
 import { success, error, output } from '../../utils/output.js';
 

@@ -5,8 +5,8 @@
  * Deterministic system: Either it works completely or it crashes
  */
 
-import { createEngine } from '@kgen/core';
-import { createAdapterSuite } from '@kgen/adapters';
+import { createEngine } from '@kgn/core';
+import { createAdapterSuite } from '@kgn/adapters';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

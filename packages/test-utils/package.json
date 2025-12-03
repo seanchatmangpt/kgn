@@ -1,5 +1,5 @@
 {
-  "name": "@kgen/test-utils",
+  "name": "@kgn/test-utils",
   "version": "1.0.0",
   "description": "KGEN Test Utilities - London School TDD mocks and helpers",
   "type": "module",
@@ -18,7 +18,7 @@
     "lint:fix": "eslint src/ --ext .js --fix"
   },
   "keywords": [
-    "kgen",
+    "kgn",
     "testing",
     "mocks",
     "london-school-tdd",

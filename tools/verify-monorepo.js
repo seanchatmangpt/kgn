@@ -160,8 +160,8 @@ class MonorepoVerifier {
         }
 
         // Check @kgen namespace
-        if (!packageJson.name?.startsWith('@kgen/')) {
-          this.results.packages.issues.push(`${pkg}: Name should use @kgen/ namespace`)
+        if (!packageJson.name?.startsWith('@kgn/')) {
+          this.results.packages.issues.push(`${pkg}: Name should use @kgn/ namespace`)
           packageValid = false
         }
 
@@ -182,7 +182,7 @@ class MonorepoVerifier {
         // Check workspace dependencies
         if (packageJson.dependencies) {
           for (const [dep, version] of Object.entries(packageJson.dependencies)) {
-            if (dep.startsWith('@kgen/') && !version.startsWith('workspace:')) {
+            if (dep.startsWith('@kgn/') && !version.startsWith('workspace:')) {
               this.results.packages.issues.push(`${pkg}: ${dep} should use workspace: protocol`)
               packageValid = false
             }

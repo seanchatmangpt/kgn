@@ -258,7 +258,7 @@ describe('KPack v1.0 Specification', () => {
       const receipt = {
         apiVersion: 'kpack/receipt-v1',
         pack: {
-          name: '@kgen/test-pack',
+          name: '@kgn/test-pack',
           version: '1.0.0',
           digest: `blake3-256:${'b'.repeat(64)}`
         },

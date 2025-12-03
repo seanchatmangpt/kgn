@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
 import { CAS } from '../../src/cas/index.js'
-import { createMockCAS } from '@kgen/test-utils/src/cas-test-mocks.js'
+import { createMockCAS } from '@kgn/test-utils/src/cas-test-mocks.js'
 import { performance } from 'perf_hooks'
 import os from 'os'
 import path from 'path'

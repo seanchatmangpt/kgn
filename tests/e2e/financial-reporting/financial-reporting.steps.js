@@ -8,8 +8,8 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { execSync } from 'child_process';
-import { createEngine } from '@kgen/core';
-import { createAdapterSuite } from '@kgen/adapters';
+import { createEngine } from '@kgn/core';
+import { createAdapterSuite } from '@kgn/adapters';
 
 const TEST_DIR = path.join(process.cwd(), 'tests/e2e/financial-reporting');
 let firstGenerationHash = null;

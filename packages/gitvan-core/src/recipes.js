@@ -1,5 +1,5 @@
 import { git, workflow, NOTES_REF, RESULTS_REF } from './index.js';
-import { RecipeSchema } from '@kgen/gitvan-schemas';
+import { RecipeSchema } from '@kgn/gitvan-schemas';
 
 // Recipe management and execution
 export async function listRecipes() {

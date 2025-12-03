@@ -100,7 +100,7 @@ export default {
     directory: '_templates',
     paths: [
       '_templates',
-      'node_modules/@kgen/templates'
+      'node_modules/@kgn/templates'
     ],
     globals: {
       projectName: 'complex-project',
@@ -167,11 +167,11 @@ export default {
   },
 
   plugins: [
-    '@kgen/plugin-office',
-    '@kgen/plugin-latex',
-    '@kgen/plugin-database',
+    '@kgn/plugin-office',
+    '@kgn/plugin-latex',
+    '@kgn/plugin-database',
     {
-      name: '@kgen/plugin-custom',
+      name: '@kgn/plugin-custom',
       options: {
         customOption: 'value'
       }
@@ -339,10 +339,10 @@ export const PACKAGE_JSON = `{
     "validate": "kgen validate graph"
   },
   "dependencies": {
-    "@kgen/core": "^1.0.0"
+    "@kgn/core": "^1.0.0"
   },
   "devDependencies": {
-    "@kgen/cli": "^1.0.0",
+    "@kgn/cli": "^1.0.0",
     "jest": "^29.0.0",
     "eslint": "^8.0.0"
   },

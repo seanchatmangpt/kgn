@@ -12,7 +12,7 @@ import {
   getCanonicalHash,
   storeToContext,
   select
-} from '@kgen/core/rdf/unrdf-wrapper';
+} from '@kgn/core/rdf/unrdf-wrapper';
 
 describe('unrdf Integration Tests', () => {
   const sampleTTL = `

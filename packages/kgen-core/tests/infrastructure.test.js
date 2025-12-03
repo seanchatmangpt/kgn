@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 // Using local TestWorld instead of external setup due to path resolution
 // import { londonSchoolUtils } from '../../tests/london-school-setup.js'
-import { createMockCAS } from '@kgen/test-utils/src/cas-test-mocks.js'
+import { createMockCAS } from '@kgn/test-utils/src/cas-test-mocks.js'
 import fs from 'fs-extra'
 import { tmpdir } from 'os'
 import { resolve } from 'path'

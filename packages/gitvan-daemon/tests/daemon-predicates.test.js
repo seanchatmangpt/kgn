@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { evaluatePredicates, evaluateSinglePredicate } from '../src/predicates.js';
-import { configure } from '@kgen/gitvan-core';
+import { configure } from '@kgn/gitvan-core';
 
 describe('GITVAN Daemon Predicates', () => {
   let testDir;

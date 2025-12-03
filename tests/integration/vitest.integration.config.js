@@ -93,11 +93,11 @@ export default defineConfig({
   // Resolve configuration for proper package imports
   resolve: {
     alias: {
-      '@kgen/core': path.resolve('./packages/kgen-core/src'),
-      '@kgen/cli': path.resolve('./packages/kgen-cli/src'),
-      '@kgen/templates': path.resolve('./packages/kgen-templates/src'),
-      '@kgen/rules': path.resolve('./packages/kgen-rules/src'),
-      '@kgen/test-utils': path.resolve('./packages/test-utils/src')
+      '@kgn/core': path.resolve('./packages/kgen-core/src'),
+      '@kgn/cli': path.resolve('./packages/kgen-cli/src'),
+      '@kgn/templates': path.resolve('./packages/kgen-templates/src'),
+      '@kgn/rules': path.resolve('./packages/kgen-rules/src'),
+      '@kgn/test-utils': path.resolve('./packages/test-utils/src')
     }
   },
 

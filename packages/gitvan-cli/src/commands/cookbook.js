@@ -2,8 +2,8 @@ import { defineCommand } from 'citty';
 import { consola } from 'consola';
 import fs from 'node:fs';
 import path from 'node:path';
-import * as core from '@kgen/gitvan-core';
-import { RecipeSchema } from '@kgen/gitvan-schemas';
+import * as core from '@kgn/gitvan-core';
+import { RecipeSchema } from '@kgn/gitvan-schemas';
 
 export const cookbookCommands = defineCommand({
   meta: {

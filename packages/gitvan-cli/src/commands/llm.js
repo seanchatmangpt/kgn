@@ -1,7 +1,7 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
-import * as core from '@kgen/gitvan-core';
-import * as llm from '@kgen/gitvan-llm';
+import * as core from '@kgn/gitvan-core';
+import * as llm from '@kgn/gitvan-llm';
 
 export const llmCommands = defineCommand({
   meta: {

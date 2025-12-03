@@ -140,10 +140,10 @@ export class MockNetworkServices {
   }
 
   mockNpmRegistry() {
-    this.setGetResponse('https://registry.npmjs.org/@kgen/core', {
+    this.setGetResponse('https://registry.npmjs.org/@kgn/core', {
       status: 200,
       data: {
-        name: '@kgen/core',
+        name: '@kgn/core',
         version: '1.0.0',
         description: 'KGEN core package'
       }

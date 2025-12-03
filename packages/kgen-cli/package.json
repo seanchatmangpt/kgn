@@ -1,11 +1,11 @@
 {
-  "name": "@kgen/cli",
+  "name": "@kgn/cli",
   "version": "1.0.0",
   "description": "KGEN Command Line Interface for deterministic knowledge graph compilation",
   "type": "module",
   "main": "./src/index.js",
   "bin": {
-    "kgen": "./bin/kgen"
+    "kgn": "./bin/kgen"
   },
   "exports": {
     ".": "./src/index.js",
@@ -32,11 +32,11 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^1.0.0",
-    "@kgen/adapters": "workspace:*",
-    "@kgen/core": "workspace:*",
-    "@kgen/schemas": "workspace:*",
-    "@kgen/templates": "workspace:*",
-    "@kgen/test-utils": "workspace:*",
+    "@kgn/adapters": "workspace:*",
+    "@kgn/core": "workspace:*",
+    "@kgn/schemas": "workspace:*",
+    "@kgn/templates": "workspace:*",
+    "@kgn/test-utils": "workspace:*",
     "ai": "^4.0.0",
     "ajv": "^8.17.1",
     "c12": "^1.4.2",
@@ -74,7 +74,7 @@
   "keywords": [
     "cli",
     "knowledge-graph",
-    "kgen",
+    "kgn",
     "rdf",
     "code-generation",
     "deterministic",

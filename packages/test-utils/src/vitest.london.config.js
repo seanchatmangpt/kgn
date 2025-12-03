@@ -234,11 +234,11 @@ export default defineConfig({
   // Resolve configuration for test imports
   resolve: {
     alias: {
-      '@kgen/test-utils': resolve(__dirname, 'src'),
-      '@kgen/core': resolve(__dirname, '../kgen-core/src'),
-      '@kgen/cli': resolve(__dirname, '../kgen-cli/src'),
-      '@kgen/templates': resolve(__dirname, '../kgen-templates/src'),
-      '@kgen/rules': resolve(__dirname, '../kgen-rules/src')
+      '@kgn/test-utils': resolve(__dirname, 'src'),
+      '@kgn/core': resolve(__dirname, '../kgen-core/src'),
+      '@kgn/cli': resolve(__dirname, '../kgen-cli/src'),
+      '@kgn/templates': resolve(__dirname, '../kgen-templates/src'),
+      '@kgn/rules': resolve(__dirname, '../kgen-rules/src')
     }
   },
 

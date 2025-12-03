@@ -67,7 +67,7 @@ export class CanonAdapter {
 
     try {
       // CRITICAL FIX: Use proper URDNA2015 canonicalization via unrdf
-      const { parseTurtle, canonicalize } = await import('@kgen/core/rdf/unrdf-wrapper');
+      const { parseTurtle, canonicalize } = await import('@kgn/core/rdf/unrdf-wrapper');
 
       // Parse Turtle to RDF store
       const store = await parseTurtle(ttl, 'http://example.org/');

@@ -38,7 +38,7 @@ export const SAMPLE_ARTIFACTS = {
 
   jsonConfig: {
     path: "package.json",
-    content: `{\n  "name": "@kgen/test",\n  "version": "1.0.0",\n  "type": "module"\n}`,
+    content: `{\n  "name": "@kgn/test",\n  "version": "1.0.0",\n  "type": "module"\n}`,
     mimeType: "application/json",
     encoding: "utf-8",
     size: 68,

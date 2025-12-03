@@ -13,7 +13,7 @@
 import { defineCommand } from 'citty';
 import { readFileSync, existsSync } from 'fs';
 import crypto from 'crypto';
-import { parseTurtle, getCanonicalHash, canonicalize } from '@kgen/core/rdf/unrdf-wrapper';
+import { parseTurtle, getCanonicalHash, canonicalize } from '@kgn/core/rdf/unrdf-wrapper';
 
 import { success, error, output } from '../../utils/output.js';
 

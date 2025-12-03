@@ -3,7 +3,7 @@
  * Comprehensive validation of migrated KGEN capabilities
  */
 
-import { TemplateEngine, DeterministicRenderer, TemplateLinter } from '@kgen/templates';
+import { TemplateEngine, DeterministicRenderer, TemplateLinter } from '@kgn/templates';
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import { performance } from 'perf_hooks';
 import path from 'path';
@@ -127,17 +127,17 @@ Total: {{ items | length }}
   }
 
   async testCrossPackageIntegration() {
-    // Test that @kgen/templates properly imports @kgen/core
+    // Test that @kgn/templates properly imports @kgn/core
     try {
-      const templateModule = await import('@kgen/templates');
-      const coreModule = await import('@kgen/core');
+      const templateModule = await import('@kgn/templates');
+      const coreModule = await import('@kgn/core');
 
       this.assert(typeof templateModule.TemplateEngine === 'function',
-        '@kgen/templates should export TemplateEngine');
+        '@kgn/templates should export TemplateEngine');
       this.assert(typeof templateModule.DeterministicRenderer === 'function',
-        '@kgen/templates should export DeterministicRenderer');
+        '@kgn/templates should export DeterministicRenderer');
       this.assert(typeof coreModule === 'object',
-        '@kgen/core should export an object');
+        '@kgn/core should export an object');
 
       // Test that template engine uses core utilities
       const engine = new templateModule.TemplateEngine();

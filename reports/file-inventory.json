@@ -230,11 +230,11 @@
   },
   "architecture_recommendations": {
     "package_structure": {
-      "@kgen/templates-core": ["Basic template engine", "Filters", "Frontmatter"],
-      "@kgen/templates-rdf": ["RDF integration", "SPARQL", "Semantic features"],
-      "@kgen/templates-office": ["Office document processing"],
-      "@kgen/templates-cli": ["Command line interface"],
-      "@kgen/templates-enterprise": ["Compliance", "Attestation", "Advanced security"]
+      "@kgn/templates-core": ["Basic template engine", "Filters", "Frontmatter"],
+      "@kgn/templates-rdf": ["RDF integration", "SPARQL", "Semantic features"],
+      "@kgn/templates-office": ["Office document processing"],
+      "@kgn/templates-cli": ["Command line interface"],
+      "@kgn/templates-enterprise": ["Compliance", "Attestation", "Advanced security"]
     },
     "integration_points": {
       "template_engine": "Central orchestrator for all template processing",

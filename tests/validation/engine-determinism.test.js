@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createEngine } from '@kgen/core/engine.mjs';
+import { createEngine } from '@kgn/core/engine.mjs';
 import { createTestPorts } from '../fixtures/test-ports.js';
 import { performance } from 'perf_hooks';
 

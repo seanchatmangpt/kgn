@@ -46,4 +46,4 @@ export {
 
 // Version and metadata
 export const DI_VERSION = '1.0.0';
-export const DI_NAME = '@kgen/core/di';
+export const DI_NAME = '@kgn/core/di';

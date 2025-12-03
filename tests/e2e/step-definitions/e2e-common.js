@@ -3,7 +3,7 @@
  */
 
 import { Given, When, Then } from '@amiceli/vitest-cucumber';
-import { testUtils } from '@kgen/test-utils';
+import { testUtils } from '@kgn/test-utils';
 import { assertFileExists, assertCommandSucceeded } from '../helpers/assertions.js';
 
 // Global hooks for E2E testing

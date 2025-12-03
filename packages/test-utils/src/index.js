@@ -1,5 +1,5 @@
 /**
- * Main exports for @kgen/test-utils
+ * Main exports for @kgn/test-utils
  */
 
 export * from './helpers.js';

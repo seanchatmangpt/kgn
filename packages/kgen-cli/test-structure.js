@@ -119,7 +119,7 @@ for (const util of utils) {
 // Test 5: Package.json has correct structure
 try {
   const pkg = JSON.parse(readFileSync('./package.json', 'utf8'));
-  const hasName = pkg.name === '@kgen/cli';
+  const hasName = pkg.name === '@kgn/cli';
   const hasMain = pkg.main === './src/index.js';
   const hasBin = pkg.bin && pkg.bin.kgen === './bin/kgen';
   const hasType = pkg.type === 'module';

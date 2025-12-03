@@ -162,7 +162,7 @@ export class RuleEngine {
     let appliedCount = 0;
 
     try {
-      const { reason } = await import('@kgen/core/rdf/unrdf-wrapper');
+      const { reason } = await import('@kgn/core/rdf/unrdf-wrapper');
 
       // Create a temporary store with just this rule
       const ruleStore = new Store();

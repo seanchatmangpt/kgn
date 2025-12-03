@@ -9,10 +9,10 @@
     "allowSyntheticDefaultImports": true,
     "baseUrl": ".",
     "paths": {
-      "@kgen/core": ["./packages/kgen-core/src"],
-      "@kgen/cli": ["./packages/kgen-cli/src"],
-      "@kgen/rules": ["./packages/kgen-rules/src"],
-      "@kgen/templates": ["./packages/kgen-templates/src"]
+      "@kgn/core": ["./packages/kgen-core/src"],
+      "@kgn/cli": ["./packages/kgen-cli/src"],
+      "@kgn/rules": ["./packages/kgen-rules/src"],
+      "@kgn/templates": ["./packages/kgen-templates/src"]
     },
     "checkJs": true,
     "allowJs": true

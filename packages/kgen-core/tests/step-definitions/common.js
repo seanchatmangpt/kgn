@@ -13,7 +13,7 @@ export {
   assertHashesMatch,
   assertOutputContains,
   assertValidJSON
-} from '@kgen/test-utils';
+} from '@kgn/test-utils';
 
 // Legacy compatibility - remove this once all step definitions are updated
 export class KGENTestUtils {

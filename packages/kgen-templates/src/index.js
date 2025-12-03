@@ -1,5 +1,5 @@
 /**
- * @kgen/templates - Deterministic Nunjucks Template System
+ * @kgn/templates - Deterministic Nunjucks Template System
  *
  * Enhanced with KGEN Injection Operations System:
  * - Nunjucks integration with custom filters

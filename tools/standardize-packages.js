@@ -48,7 +48,7 @@ const PACKAGE_TEMPLATE = {
 // Package-specific configurations
 const PACKAGE_CONFIGS = {
   'kgen-cli': {
-    name: '@kgen/cli',
+    name: '@kgn/cli',
     description: 'KGEN Command Line Interface for deterministic knowledge graph compilation',
     bin: {
       kgen: './bin/kgen'
@@ -59,7 +59,7 @@ const PACKAGE_CONFIGS = {
       './utils': './src/utils/index.js'
     },
     dependencies: {
-      '@kgen/core': 'workspace:*',
+      '@kgn/core': 'workspace:*',
       citty: 'catalog:',
       c12: 'catalog:',
       consola: 'catalog:'
@@ -71,7 +71,7 @@ const PACKAGE_CONFIGS = {
     }
   },
   'kgen-core': {
-    name: '@kgen/core',
+    name: '@kgn/core',
     description: 'KGEN Core Engine - RDF processing, validation, and content-addressed storage',
     exports: {
       '.': './src/index.js',
@@ -87,7 +87,7 @@ const PACKAGE_CONFIGS = {
     }
   },
   'kgen-rules': {
-    name: '@kgen/rules',
+    name: '@kgn/rules',
     description: 'KGEN Rules Engine - N3.js rule packs for compliance and governance',
     exports: {
       '.': './src/index.js',
@@ -95,14 +95,14 @@ const PACKAGE_CONFIGS = {
       './governance': './src/governance/index.js'
     },
     dependencies: {
-      '@kgen/core': 'workspace:*',
+      '@kgn/core': 'workspace:*',
       n3: 'catalog:',
       jsonld: 'catalog:',
       rdflib: 'catalog:'
     }
   },
   'kgen-templates': {
-    name: '@kgen/templates',
+    name: '@kgn/templates',
     description: 'KGEN Template System - Nunjucks-based code and document generation',
     exports: {
       '.': './src/index.js',
@@ -110,7 +110,7 @@ const PACKAGE_CONFIGS = {
       './builtin': './src/builtin/index.js'
     },
     dependencies: {
-      '@kgen/core': 'workspace:*',
+      '@kgn/core': 'workspace:*',
       nunjucks: 'catalog:',
       'gray-matter': 'catalog:',
       yaml: 'catalog:'
@@ -118,15 +118,15 @@ const PACKAGE_CONFIGS = {
     files: ['src/', 'templates/', 'README.md']
   },
   'kgen-workshop': {
-    name: '@kgen/workshop',
+    name: '@kgn/workshop',
     description: 'KGEN Workshop - Interactive tutorials and examples',
     exports: {
       '.': './src/index.js'
     },
     dependencies: {
-      '@kgen/core': 'workspace:*',
-      '@kgen/cli': 'workspace:*',
-      '@kgen/templates': 'workspace:*'
+      '@kgn/core': 'workspace:*',
+      '@kgn/cli': 'workspace:*',
+      '@kgn/templates': 'workspace:*'
     },
     files: ['src/', 'materials/', 'knowledge/', 'tutorials/', 'README.md']
   }

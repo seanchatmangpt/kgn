@@ -1,7 +1,7 @@
 {
   "$schema": "https://kgen.dev/schemas/kpack-1.0.json",
   "apiVersion": "kpack/v1",
-  "name": "@kgen/finance-gaap-sox",
+  "name": "@kgn/finance-gaap-sox",
   "version": "1.0.0",
   "description": "GAAP/SOX compliant financial reporting pack with P&L, Balance Sheet, and Cash Flow templates",
 
@@ -22,7 +22,7 @@
 
   "dependencies": [
     {
-      "name": "@kgen/core-ontology",
+      "name": "@kgn/core-ontology",
       "versionRange": "^1.0.0"
     }
   ],

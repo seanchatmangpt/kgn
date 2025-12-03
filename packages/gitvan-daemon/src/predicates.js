@@ -1,4 +1,4 @@
-import { git } from '@kgen/gitvan-core';
+import { git } from '@kgn/gitvan-core';
 
 // Predicate evaluation for workflow triggers
 export async function evaluatePredicates(predicates, sha) {

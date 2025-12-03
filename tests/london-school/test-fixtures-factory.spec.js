@@ -170,8 +170,8 @@ describe('Test Fixtures Factory', () => {
       const dependencyStructure = {
         packages: {
           'kgen-core': { dependencies: ['n3', 'nunjucks'], devDependencies: ['vitest'] },
-          'kgen-cli': { dependencies: ['@kgen/core'], devDependencies: ['vitest'] },
-          'kgen-templates': { dependencies: ['@kgen/core'], devDependencies: ['vitest'] }
+          'kgen-cli': { dependencies: ['@kgn/core'], devDependencies: ['vitest'] },
+          'kgen-templates': { dependencies: ['@kgn/core'], devDependencies: ['vitest'] }
         }
       };
 

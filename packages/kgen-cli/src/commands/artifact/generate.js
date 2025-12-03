@@ -10,10 +10,10 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { resolve, dirname, join, basename } from 'path';
 import crypto from 'crypto';
 import nunjucks from 'nunjucks';
-import { parseTurtle, storeToContext } from '@kgen/core/rdf/unrdf-wrapper';
-import { TemplateEngine } from '@kgen/templates';
-// Engine is available from: import { Engine } from '@kgen/core';
-import { createAdapterSuite } from '@kgen/adapters';
+import { parseTurtle, storeToContext } from '@kgn/core/rdf/unrdf-wrapper';
+import { TemplateEngine } from '@kgn/templates';
+// Engine is available from: import { Engine } from '@kgn/core';
+import { createAdapterSuite } from '@kgn/adapters';
 
 import { success, error, output, getDeterministicTimestamp } from '../../utils/output.js';
 import { loadKgenConfig, validateTurtleFile, hashContent } from '../../utils/config.js';

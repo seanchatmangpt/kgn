@@ -144,7 +144,7 @@ class TestMigrator {
     // Update package imports to use workspace references
     updatedContent = updatedContent.replace(
       /from ['"]\.\.\/\.\.\/packages\/([^\/]+)\/src\/([^'"]*)['"]/g,
-      `from '@kgen/$1/$2'`
+      `from '@kgn/$1/$2'`
     )
 
     return updatedContent
@@ -280,11 +280,11 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@kgen/core': resolve(process.cwd(), '../kgen-core/src'),
-      '@kgen/cli': resolve(process.cwd(), '../kgen-cli/src'),
-      '@kgen/rules': resolve(process.cwd(), '../kgen-rules/src'),
-      '@kgen/templates': resolve(process.cwd(), '../kgen-templates/src'),
-      '@kgen/workshop': resolve(process.cwd(), '../kgen-workshop/src')
+      '@kgn/core': resolve(process.cwd(), '../kgen-core/src'),
+      '@kgn/cli': resolve(process.cwd(), '../kgen-cli/src'),
+      '@kgn/rules': resolve(process.cwd(), '../kgen-rules/src'),
+      '@kgn/templates': resolve(process.cwd(), '../kgen-templates/src'),
+      '@kgn/workshop': resolve(process.cwd(), '../kgen-workshop/src')
     }
   }
 })

@@ -1,5 +1,5 @@
 {
-  "name": "@kgen/feature-tests",
+  "name": "@kgn/feature-tests",
   "version": "1.0.0",
   "description": "BDD Feature Tests for KGEN using vitest-cucumber",
   "type": "module",
@@ -37,7 +37,7 @@
     "cucumber",
     "vitest",
     "testing",
-    "kgen",
+    "kgn",
     "feature-tests"
   ]
 }

@@ -1,6 +1,6 @@
 /**
  * KGEN Template Command - Deterministic template rendering
- * Integrates @kgen/templates package into CLI
+ * Integrates @kgn/templates package into CLI
  */
 
 import { defineCommand } from 'citty';
@@ -12,7 +12,7 @@ import path from 'path';
  */
 async function importTemplateModules() {
   try {
-    const templateModule = await import('@kgen/templates');
+    const templateModule = await import('@kgn/templates');
     return {
       TemplateEngine: templateModule.TemplateEngine || templateModule.EnhancedTemplateEngine,
       DeterministicRenderer: templateModule.DeterministicRenderer,
@@ -22,7 +22,7 @@ async function importTemplateModules() {
       renderTemplate: templateModule.renderTemplate
     };
   } catch (error) {
-    throw new Error(`Failed to import @kgen/templates: ${error.message}`);
+    throw new Error(`Failed to import @kgn/templates: ${error.message}`);
   }
 }
 

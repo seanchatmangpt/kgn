@@ -9,8 +9,8 @@
     "allowSyntheticDefaultImports": true,
     "baseUrl": ".",
     "paths": {
-      "@kgen/rules": ["./src"],
-      "@kgen/core": ["../kgen-core/src"]
+      "@kgn/rules": ["./src"],
+      "@kgn/core": ["../kgen-core/src"]
     }
   },
   "include": [

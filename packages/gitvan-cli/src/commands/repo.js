@@ -1,6 +1,6 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
-import * as core from '@kgen/gitvan-core';
+import * as core from '@kgn/gitvan-core';
 
 export const repoCommands = defineCommand({
   meta: {

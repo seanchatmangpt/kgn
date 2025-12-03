@@ -35,10 +35,10 @@ class ExampleRunner {
     console.log('📦 Checking Workspace Package Status...');
 
     const status = this.workspaceStatus;
-    console.log(`  Core Package: ${status.core ? '✅' : '❌'} @kgen/core`);
-    console.log(`  Rules Package: ${status.rules ? '✅' : '❌'} @kgen/rules`);
-    console.log(`  Templates Package: ${status.templates ? '✅' : '❌'} @kgen/templates`);
-    console.log(`  Test Utils Package: ${status.testUtils ? '✅' : '❌'} @kgen/test-utils`);
+    console.log(`  Core Package: ${status.core ? '✅' : '❌'} @kgn/core`);
+    console.log(`  Rules Package: ${status.rules ? '✅' : '❌'} @kgn/rules`);
+    console.log(`  Templates Package: ${status.templates ? '✅' : '❌'} @kgn/templates`);
+    console.log(`  Test Utils Package: ${status.testUtils ? '✅' : '❌'} @kgn/test-utils`);
 
     if (status.allAvailable) {
       console.log('  ✅ All workspace packages available - full functionality enabled');

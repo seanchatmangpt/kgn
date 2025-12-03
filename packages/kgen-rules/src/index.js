@@ -1,4 +1,4 @@
-// Main exports for @kgen/rules package
+// Main exports for @kgn/rules package
 export { RuleEngine } from './engine/index.js';
 export { RuleValidator } from './engine/validator.js';
 export { ConflictDetector } from './engine/conflict-detector.js';

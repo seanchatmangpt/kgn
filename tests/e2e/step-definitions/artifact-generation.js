@@ -3,7 +3,7 @@
  */
 
 import { Given, When, Then } from '@amiceli/vitest-cucumber';
-import { testUtils } from '@kgen/test-utils';
+import { testUtils } from '@kgn/test-utils';
 import { expect } from 'vitest';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';

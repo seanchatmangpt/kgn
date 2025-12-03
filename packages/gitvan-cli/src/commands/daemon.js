@@ -1,6 +1,6 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
-import * as daemon from '@kgen/gitvan-daemon';
+import * as daemon from '@kgn/gitvan-daemon';
 
 export const daemonCommands = defineCommand({
   meta: {

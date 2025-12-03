@@ -1,5 +1,5 @@
-import { git, NOTES_REF, RESULTS_REF, EXECUTIONS_REF } from '@kgen/gitvan-core';
-import * as llm from '@kgen/gitvan-llm';
+import { git, NOTES_REF, RESULTS_REF, EXECUTIONS_REF } from '@kgn/gitvan-core';
+import * as llm from '@kgn/gitvan-llm';
 import { evaluatePredicates } from './predicates.js';
 import { executeAction, trackExecution } from './execution.js';
 
