@@ -1,0 +1,47 @@
+{
+  "apiVersion": "kpack/ingest-v1",
+  "name": "test-ingestion",
+  "version": "1.0.0",
+  "description": "Test ingestion pipeline",
+  "adapters": {
+    "csv": {
+      "delimiter": ",",
+      "headers": true,
+      "encoding": "utf8"
+    }
+  },
+  "mapping": {
+    "ontology": "./test-ontology.ttl",
+    "model": "qwen3-coder:30b",
+    "temperature": 0,
+    "query": null
+  },
+  "validation": {
+    "shapes": "./test-shapes.shacl.ttl",
+    "severity": "Violation",
+    "quarantine": true
+  },
+  "pipeline": {
+    "stages": [
+      {
+        "name": "adapt",
+        "type": "adapt"
+      },
+      {
+        "name": "transpile",
+        "type": "transpile"
+      },
+      {
+        "name": "validate",
+        "type": "validate"
+      }
+    ],
+    "deterministic": true,
+    "gitAnchor": false
+  },
+  "output": {
+    "directory": "./test-output",
+    "format": "kpack",
+    "compress": false
+  }
+}
