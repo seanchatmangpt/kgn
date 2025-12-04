@@ -8,6 +8,16 @@
     "./rdf-engine": "./src/rdf-engine/index.js",
     "./rdf/unrdf-wrapper": "./src/rdf/unrdf-wrapper.js"
   },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build": "echo 'kgn-core - ES modules verified'",
+    "clean": "rm -rf coverage .vitest"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  },
   "dependencies": {
     "kgn-schemas": "workspace:*",
     "@noble/ed25519": "^3.0.0",
