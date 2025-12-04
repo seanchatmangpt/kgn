@@ -244,6 +244,3 @@ export class KgenCore {
 
 // Re-export the ports for compatibility
 export * from './ports.mjs';
-
-// Export GITVAN workflow engine
-export * from './gitvan/index.js';
