@@ -1,53 +1,15 @@
 /**
  * GITVAN - Git-native implementation of 43 workflow patterns (van der Aalst)
  * Core workflow engine for KGEN
+ * Re-exports from gitvan-core package
  */
 
-import { git } from './lib/git.js';
-import { configure } from './lib/config.js';
-import { guards } from './lib/guards.js';
+// Re-export all GITVAN functionality from gitvan-core
+export { git, configure, workflow, NOTES_REF, RESULTS_REF } from 'kgn-gitvan-core';
+export { applyRecipe, applyRecipeId, findRecipe, listRecipes } from 'kgn-gitvan-core';
+export { verifyRepository, diagnoseRepository } from 'kgn-gitvan-core';
 
-// Import all 43 workflow patterns organized by category
-import * as controlFlow from './lib/patterns/control-flow.js';
-import * as multipleInstance from './lib/patterns/multiple-instance.js';
-import * as state from './lib/patterns/state.js';
-import * as cancel from './lib/patterns/cancel.js';
-import * as data from './lib/patterns/data.js';
-import * as resource from './lib/patterns/resource.js';
-
-// Configuration
-export { configure };
-
-// Core Git operations
-export { git };
-
-// Idempotency guards
-export { guards };
-
-// Workflow patterns (43 total) organized by van der Aalst categories
-export const workflow = {
-  // Control-Flow Patterns (P1-P20)
-  ...controlFlow,
-
-  // Multiple Instance Patterns (P12-P15) - extended from control-flow
-  ...multipleInstance,
-
-  // State-based Patterns (P16-P18)
-  ...state,
-
-  // Cancellation and Force Completion Patterns (P19-P20)
-  ...cancel,
-
-  // Data Patterns (P25-P40)
-  ...data,
-
-  // Resource Patterns (P41-P43)
-  ...resource
-};
-
-// Default configuration constants
-export const NOTES_REF = 'refs/notes/gitvan';
-export const RESULTS_REF = 'refs/notes/gitvan/results';
+// Additional configuration constants
 export const EXECUTION_REF_PREFIX = 'refs/workflow/executions/';
 
 // Pattern categories for easy reference
