@@ -1,15 +1,17 @@
 {
-  "name": "kgn-core",
+  "name": "@kgn/core",
   "version": "1.1.0",
   "type": "module",
   "main": "src/index.js",
   "exports": {
     ".": "./src/index.js",
     "./rdf-engine": "./src/rdf-engine/index.js",
-    "./rdf/unrdf-wrapper": "./src/rdf/unrdf-wrapper.js"
+    "./rdf/unrdf-wrapper": "./src/rdf/unrdf-wrapper.js",
+    "./rdf/parser": "./src/rdf/parser.js",
+    "./rdf/canonical-hashing": "./src/rdf/canonical-hashing.js"
   },
   "dependencies": {
-    "kgn-schemas": "workspace:*",
+    "@kgn/schemas": "workspace:*",
     "@noble/ed25519": "^3.0.0",
     "@noble/hashes": "^1.3.2",
     "@noble/secp256k1": "^3.0.0",

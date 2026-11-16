@@ -1,0 +1,26 @@
+{
+  "kind": "gitvan-recipe",
+  "name": "test-recipe",
+  "desc": "A test recipe for CLI validation",
+  "version": "v1.0.0",
+  "tags": [
+    "test",
+    "validation"
+  ],
+  "steps": [
+    {
+      "id": "step1",
+      "kind": "sequence",
+      "args": {
+        "msg": "Start test workflow"
+      }
+    },
+    {
+      "id": "step2",
+      "kind": "milestone",
+      "args": {
+        "tag": "test-v1.0.0"
+      }
+    }
+  ]
+}

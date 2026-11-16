@@ -24,11 +24,11 @@
     "start": "npm run tutorials:start"
   },
   "dependencies": {
-    "kgn-cli": "workspace:*",
-    "kgn-core": "workspace:*",
-    "kgn-rules": "workspace:*",
-    "kgn-templates": "workspace:*",
-    "kgn-test-utils": "workspace:*"
+    "@kgn/cli": "workspace:*",
+    "@kgn/core": "workspace:*",
+    "@kgn/rules": "workspace:*",
+    "@kgn/templates": "workspace:*",
+    "@kgn/test-utils": "workspace:*"
   },
   "devDependencies": {
     "fs-extra": "^11.3.1"

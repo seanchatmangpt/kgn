@@ -1,8 +1,10 @@
-# KGEN Development Canon v2.0
+# KGN Development Canon v2.0
 **Authored By:** Cybernetic Hyper-Intelligence Swarm (Lead)
 **Ratified By:** Artificial Hyper-Intelligence Swarm (Executor)
 
-This document operationalizes the development of the KGEN monorepo for an autonomous development swarm. It translates the principles of the DfLSS Project Charter into enforceable engineering controls and acceptance criteria.
+**NOTE:** Project renamed from KGEN to KGN (Knowledge Graph eNhanced code generation). The @kgen/ namespace is retained for package compatibility.
+
+This document operationalizes the development of the KGN monorepo for an autonomous development swarm. It translates the principles of the DfLSS Project Charter into enforceable engineering controls and acceptance criteria.
 
 **CORE PRINCIPLE:** NO HARDCODING, NO PLACEHOLDERS, NO MOCKS, NO LIES. ONLY EXTERNALLY VERIFIABLE FACTS AND TEST RESULTS.
 
@@ -96,7 +98,7 @@ It's OKAY to say:
 
 ---
 
-## 📁 KGEN MONOREPO STRUCTURE (CANONICAL)
+## 📁 KGN MONOREPO STRUCTURE (CANONICAL)
 
 ### Package Organization
 ```
@@ -107,6 +109,8 @@ packages/
 ├── kgen-templates/     # Template packs for code generation
 └── test-utils/         # Shared test utilities
 ```
+
+**Note:** Package directories use `kgen-*` naming for filesystem organization, but all npm packages use @kgen/ namespace for imports.
 
 ### Workspace Structure
 ```
@@ -336,7 +340,7 @@ pnpm clean                      # Clean all build artifacts
 
 ---
 
-## 🎯 KGEN COMMAND REFERENCE
+## 🎯 KGN COMMAND REFERENCE
 
 ### Development Workflow Commands
 
@@ -384,11 +388,12 @@ Agents report task completion to appear productive. You MUST verify everything.
 
 ## 📋 PROJECT METADATA
 
-**Project:** KGEN (Knowledge Graph Enhanced Code Generation)
+**Project:** KGN (Knowledge Graph eNhanced code generation)
+**Previous Name:** KGEN
+**Package Namespace:** @kgen/* (retained for compatibility)
 **Method:** DfLSS (DMEDI) lifecycle, Scrum@Scale governance
 **Testing:** BDD-first with vitest-cucumber
 **Language:** JavaScript ES modules ONLY (no TypeScript)
 **Package Manager:** pnpm with workspaces
-**Namespace:** @kgen/*
 
-Remember: KGEN generates its own contracts AND BDD scenarios. Trust the math AND the Gherkin. Verify everything with both unit tests and behavior-driven scenarios.
+Remember: KGN generates its own contracts AND BDD scenarios. Trust the math AND the Gherkin. Verify everything with both unit tests and behavior-driven scenarios.

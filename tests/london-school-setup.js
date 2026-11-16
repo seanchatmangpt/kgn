@@ -35,27 +35,37 @@ export class TestWorld {
   // Mock management with London School patterns
   createMock(name, contract = {}) {
     const mock = vi.fn();
+    const testWorld = this; // Capture testWorld context for interaction recording
 
     // Add contract methods as mocked functions
     Object.keys(contract).forEach(method => {
       if (typeof contract[method] === 'function') {
         // If it's already a function (like vi.fn()), wrap it to record interactions
         const originalMethod = contract[method];
-        mock[method] = vi.fn((...args) => {
+        mock[method] = vi.fn(function(...args) {
           // Record the interaction
-          this.interactions.push({
+          testWorld.interactions.push({
             mock: name,
             method: method,
             args: args,
             timestamp: Date.now()
           });
-          return originalMethod(...args);
+          // Call with mock as context to preserve 'this' binding
+          return originalMethod.apply(mock, args);
         });
+      } else if (contract[method] instanceof Map || contract[method] instanceof Set ||
+                 contract[method] instanceof WeakMap || contract[method] instanceof WeakSet ||
+                 typeof contract[method] === 'string' || typeof contract[method] === 'number' ||
+                 typeof contract[method] === 'boolean' || contract[method] === null ||
+                 contract[method] === undefined || Array.isArray(contract[method]) ||
+                 (contract[method] && typeof contract[method] === 'object' && contract[method].constructor === Object)) {
+        // For data structures (Map, Set, WeakMap, WeakSet, primitives, arrays, plain objects), assign directly without wrapping
+        mock[method] = contract[method];
       } else {
         // Otherwise create a new mock function that returns the value and records interaction
         mock[method] = vi.fn((...args) => {
           // Record the interaction
-          this.interactions.push({
+          testWorld.interactions.push({
             mock: name,
             method: method,
             args: args,

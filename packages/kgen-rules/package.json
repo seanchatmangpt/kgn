@@ -1,5 +1,5 @@
 {
-  "name": "kgn-rules",
+  "name": "@kgn/rules",
   "version": "1.1.0",
   "description": "Rules-based governance and compliance engine for KGEN",
   "type": "module",
@@ -27,8 +27,8 @@
     "validate-rules": "node scripts/validate-rules.js"
   },
   "dependencies": {
-    "kgn-core": "workspace:*",
-    "kgn-test-utils": "workspace:*",
+    "@kgn/core": "workspace:*",
+    "@kgn/test-utils": "workspace:*",
     "jsonld": "^8.3.2",
     "n3": "^1.17.0",
     "rdflib": "^2.2.34"

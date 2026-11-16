@@ -176,6 +176,7 @@ describe('Test Isolation and Cleanup', () => {
 
     it('should cleanup process handles and connections', async () => {
       // Given process and connection resources
+      let connectionCounter = 0; // Counter to ensure unique connection IDs
       const processManager = testWorld.createMock('processManager', {
         processes: new Map(),
         connections: new Map(),
@@ -186,7 +187,7 @@ describe('Test Isolation and Cleanup', () => {
           return Promise.resolve(process);
         }),
         connect: vi.fn().mockImplementation((url) => {
-          const connId = `conn-${Date.now()}`;
+          const connId = `conn-${Date.now()}-${connectionCounter++}`;
           const connection = { id: connId, url, closed: false };
           processManager.connections.set(connId, connection);
           return Promise.resolve(connection);

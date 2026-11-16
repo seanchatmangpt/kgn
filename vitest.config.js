@@ -87,13 +87,22 @@ export default defineConfig({
     },
 
     // Parallel execution for speed
+    // BUT: E2E tests need forks pool for process.chdir()
     pool: 'threads',
     poolOptions: {
       threads: {
         singleThread: false,
         isolate: true
+      },
+      forks: {
+        singleFork: false,
+        isolate: true
       }
     },
+    poolMatchGlobs: [
+      // E2E tests that use process.chdir() must run in forks (not threads)
+      ['tests/e2e/**/*.test.js', 'forks']
+    ],
 
     // Watch mode exclusions
     watchExclude: [
