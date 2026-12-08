@@ -1,388 +1,181 @@
-# KGN - Knowledge Graph eNgine
+# kgn
 
-[![npm version](https://img.shields.io/npm/v/kgn-cli.svg)](https://www.npmjs.com/package/kgn-cli)
-[![Node.js CI](https://github.com/kgen/kgen/workflows/Node.js%20CI/badge.svg)](https://github.com/kgen/kgen/actions)
-[![E2E Pipeline](https://github.com/kgen/kgen/workflows/E2E%20Ingest%20Generate/badge.svg)](https://github.com/kgen/kgen/actions)
-[![Documentation](https://img.shields.io/badge/docs-kgen.dev-blue.svg)](https://kgen.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+`kgn` is a JavaScript (Node.js, ESM) monorepo for deterministic artifact generation from RDF knowledge graphs.
+The root `package.json` (name `kgn`, version 1.1.0) describes it as "Knowledge Graph Enhanced Code Generation - A formal
+system for domain-specific language generation with semantic validation". The CLI package
+(`packages/kgen-cli/package.json`, npm name `kgn-cli`, bin `kgn`) calls itself the "KGN Command Line Interface for
+deterministic knowledge graph compilation". In practice the tool ingests enterprise data (CSV, JSON, Markdown, Word,
+PDF) into Turtle RDF, validates it with SHACL shapes, renders Nunjucks templates deterministically, and records
+content hashes, determinism proofs and git-notes anchors for the generated artifacts.
 
-**Deterministic artifact generation from RDF knowledge graphs with AI-powered autonomic ingestion.**
+The project was renamed from KGEN to KGN in December 2025 (commits `86ddd75` and `dc4688c`). The rename is partial:
+the npm names are `kgn`, `kgn-cli`, `kgn-adapters`, `kgn-core`, `kgn-rules`, `kgn-schemas`, `kgn-templates` and
+`kgn-test-utils`, but the package directories kept the old spelling (`packages/kgen-cli/`, `packages/kgen-core/`, ...),
+the CLI help text still says `kgen` (`packages/kgen-cli/src/index.js`, `name: 'kgen'`), and the project config file
+(`kgen.config.js`) and most documents under `docs/` still say KGEN or `@kgen/*`. Both spellings appear below where
+the tree uses them.
 
-KGN transforms any enterprise data (CSV, JSON, Markdown, Word, PDF) into canonical RDF knowledge graphs through zero-touch AI pipelines, then generates verified artifacts with cryptographic provenance. Built for compliance, determinism, and autonomic operation.
+## What is in the tree
 
-## 🎯 Enterprise Capabilities (V1) - ✅ PRODUCTION READY
+| Path | Contents |
+|------|----------|
+| `packages/kgen-cli/` | citty-based CLI (`bin/kgn`, `src/index.js`, `src/commands/`) |
+| `packages/kgen-core/` | RDF engine (`src/rdf-engine/`), SHACL validation (`src/shacl/`), CAS (`src/cas/`), DI ports (`src/di/`, `src/ports/`) |
+| `packages/kgen-templates/` | deterministic Nunjucks template engine with frontmatter and injection operations |
+| `packages/kgen-rules/` | "Rules-based governance and compliance engine" (package description) |
+| `packages/kgen-adapters/` | CSV-to-RDF, CAS, git, hashing, signing and RDF adapter modules (`src/*.mjs`, `src/*.js`) |
+| `packages/kgen-schemas/`, `packages/test-utils/`, `packages/assets/` | JSON schemas, London-school TDD helpers, sample RDF/SPARQL assets |
+| `ontologies/`, `packs/`, `templates/` | OWL ontologies, SHACL shapes, a finance GAAP/SOX KPack, starter `.njk` templates |
+| `features/`, `tests/` | Gherkin feature files, cucumber steps, e2e pipeline and financial-reporting fixtures |
+| `examples/` | `examples/workshop/`, `examples/ingest-manifests/sales-data.ingest.json`, sample ontologies and shapes |
+| `docs/` | specifications, guides, ADRs (`docs/adr/`), architecture diagrams (`docs/architecture/*.puml`) |
+| `.github/workflows/` | 16 workflow files: `git ls-tree -r --name-only 87efadee8fbf0d3702fbd0d1bf131c1b3fe323df .github/workflows/ \| wc -l` |
 
-### ✅ Autonomic Financial Reporting
-- **End-to-End Automation** - Complete quarterly close process automation
-- **CSV to Board Reports** - Transform general ledger data into board-ready financial statements
-- **Cryptographic Verification** - SHA-256 content hashing with deterministic generation
-- **Financial Accuracy** - SPARQL-based calculations with SHACL validation
-- **Audit Trail** - Complete provenance from source data to final report
+`pnpm-workspace.yaml` declares `packages/*`, `examples/*`, `tests/features` and `vendors/*`; the `vendors/` directory
+does not exist at the tip.
 
-### ✅ Semantic Web Integration
-- **OWL Ontologies** - Financial domain modeling with accounting principles
-- **SHACL Validation** - Business rule enforcement and data quality gates
-- **RDF Knowledge Graphs** - Semantic data transformation and querying
-- **SPARQL Analytics** - Complex financial calculations and reporting
-- **N3.js Processing** - Production-ready RDF parsing and validation
+## Getting started
 
-### Autonomic Ingestion Pipeline
-- **Zero-touch operation** - Fully automated document processing
-- **AI-powered transpilation** - Qwen3-Coder:30b LLM for intelligent data normalization
-- **Multi-format support** - CSV, JSON, Markdown, Word, PDF ingestion
-- **SHACL validation gates** - Automatic quarantine of non-conforming data
-- **Deterministic outputs** - Temperature=0, seed=42 for reproducible AI processing
-
-### Cryptographic Provenance
-- **BLAKE3 content addressing** - Cryptographic integrity for all artifacts
-- **Merkle tree proofs** - Hierarchical verification of transformations
-- **Git anchoring** - Immutable audit trail via git-notes
-- **SLSA attestations** - Supply chain security for generated artifacts
-- **KPack bundles** - Self-contained knowledge packages with embedded proofs
-
-## 🚀 Quick Start
-
-### Installation
+Prerequisites from the root `package.json`: Node.js >= 18 and pnpm >= 8 (`packageManager` is `pnpm@9.15.0`).
+AI-assisted ingestion additionally expects a local Ollama server; `docs/QUICKSTART.md` and the e2e workflow pull
+`qwen3-coder:30b` (`ollama pull qwen3-coder:30b`), and `examples/ingest-manifests/sales-data.ingest.json` names
+`claude-3-5-sonnet-20241022` as its mapping model.
 
 ```bash
-# Install globally
-npm install -g kgn-cli
-
-# Or use with npx
-npx kgn-cli --version
-
-# Install with Ollama for AI capabilities
-curl -fsSL https://ollama.com/install.sh | sh
-ollama pull qwen3-coder:30b
+$ git clone https://github.com/seanchatmangpt/kgn.git
+$ cd kgn
+$ pnpm install --frozen-lockfile
+$ pnpm build   # unbuild via build.config.js; runs the unit suite afterwards unless SKIP_TESTS=true
 ```
 
-### Basic Usage
+Run the CLI from the checkout without installing anything globally. `packages/kgen-cli/package.json` maps the `kgn`
+binary to `./bin/kgn`, an executable with a `#!/usr/bin/env node` shebang:
 
 ```bash
-# Initialize a new project
-kgn init my-project --template academic
-
-# Run autonomic ingestion pipeline
-kgn ingest run manifest.json --source data.csv --deterministic
-
-# Generate artifacts from RDF data
-kgn artifact generate --graph knowledge.ttl --template api-service
-
-# Create determinism proof
-kgn determinism create ./output --proof proof.json
-
-# Anchor proofs to Git
-kgn git-anchor create proof.json
-
-# Validate with SHACL shapes
-kgn validate graph knowledge.ttl --shacl shapes.ttl
+$ node packages/kgen-cli/bin/kgn --help
+$ node packages/kgen-cli/bin/kgn init my-project   # --template defaults to basic (src/commands/init.js)
 ```
 
-## 📊 Production Use Case: Autonomic Financial Reporting
+`packages/kgen-cli/package.json` declares the npm name `kgn-cli` with the `kgn` binary, so `npm install -g kgn-cli` is
+the intended global install. The workflows invoke `npx kgen ...` in `e2e-ingest-generate.yml` (9 lines),
+`unified-cicd.yml` (2) and `deterministic-build.yml` (1): `git grep -c 'npx kgen' <sha> -- .github/workflows/`.
+The tip `README.md` carries an npm badge for `kgn-cli` (`https://www.npmjs.com/package/kgn-cli`, line 3); whether the
+package is actually published is external to the tree and is not asserted here.
 
-KGEN's flagship capability - **complete automation of quarterly financial reporting**:
+## CLI commands at the tip
+
+Command groups registered in `packages/kgen-cli/src/index.js` (`subCommands`): `artifact` (`generate`, `drift`,
+`explain`), `graph` (`hash`, `diff`, `index`), `project` (`lock`), `validate` (`graph`, `artifacts`), `cache`
+(`gc`, `stats`, `show`), `init`, `template`, `determinism`, `git-anchor`, `ingest` (`run`, `map`, `validate`) and
+`completion install`. The option lists below come from the `args` blocks of the command files.
 
 ```bash
-# Run the end-to-end financial reporting test
-cd tests/e2e/financial-reporting
-node run-test.js
+# Ingest a source file into RDF through a KPack manifest (src/commands/ingest.js)
+$ kgn ingest run manifest.json --source data.csv --output ./INGESTED --deterministic --anchor
 
-# Results:
-# ✅ CSV ledger data → RDF knowledge graph
-# ✅ SPARQL financial calculations
-# ✅ Board-ready markdown reports
-# ✅ Cryptographic verification (SHA-256)
-# ✅ Deterministic generation (byte-for-byte identical)
-# ✅ Complete audit trail with Git anchoring
+# Generate an artifact from a Turtle graph (src/commands/artifact/generate.js)
+$ kgn artifact generate --graph knowledge.ttl --template api-service --output ./GENERATED
 
-# Example Output:
-# Revenue: $90,000.00
-# COGS: $45,000.00
-# Gross Profit: $45,000.00
-# Net Income: $38,000.00
+# Validate a graph against SHACL shapes (src/commands/validate/graph.js)
+$ kgn validate graph knowledge.ttl --shacl shapes.ttl
+
+# Determinism proofs: positional action create|verify|compare (src/commands/determinism.js)
+# named args: packDir (default .), output, proof
+$ kgn determinism create --pack-dir ./INGESTED --proof ./DETERMINISM/proof.json
+$ kgn determinism verify --proof ./DETERMINISM/proof.json
+
+# Git anchoring: positional action anchor|verify|list (src/commands/git-anchor.js)
+$ kgn git-anchor anchor proof.json
+$ kgn git-anchor verify proof.json
+$ git notes --ref=refs/notes/kpack/receipts list
+
+# Template rendering and drift detection
+$ kgn template templates/simple.njk --data data.json --output out.md --verify
+$ kgn artifact drift ./generated --baseline baseline.json
 ```
 
-**Business Value:**
-- **Zero manual work** - Complete automation from CSV to board report
-- **Mathematical certainty** - SPARQL-based calculations with SHACL validation
-- **Audit compliance** - Cryptographic proofs and provenance tracking
-- **Enterprise ready** - Production-tested with real financial scenarios
+Older documents under the `kgen` name show stale command forms: `kgen git-anchor create` (`README.md`,
+`docs/CLI_CLEANUP_SUMMARY.md`), `kgen project attest` (`CLAUDE.md`, `docs/git-attestation-solutions.md`) and
+`kgen determinism create ./output --inputs ./source --outputs ./generated --proof proof.json` (`README.md`,
+`docs/QUICKSTART.md`). The e2e workflow passes the same `--inputs`/`--outputs` flags and also runs
+`npx kgen project attest`. At the tip `git-anchor` only accepts `anchor|verify|list`, `project` only registers `lock`
+(`src/commands/project/index.js` imports `lockCommand` alone), and `determinism` defines `action`, `packDir`, `output`,
+`proof`, `strict` and `json` but no `inputs` or `outputs` args.
 
-## 🤖 AI-Powered Ingestion
+## Testing and CI
 
-### Zero-Touch Pipeline
+Root `package.json` scripts that exist at the tip: `test` (runs the unit suite), `test:bdd` and `test:cucumber` (the
+same command with `TEST_MODE=bdd`), `test:integration`, `test:smoke`, `test:examples`, `test:cross-package`,
+`test:all` (unit, BDD and integration), `test:verify`, `test:coverage`, `lint`, `build`, `dev`, `clean`,
+`changeset`, `release`, `validate`. The `test:e2e`, `test:e2e:pipeline` and `test:e2e:ci` scripts live in
+`packages/kgen-cli/package.json`, not at the root.
 
 ```bash
-# Create ingestion manifest
-cat > sales-ingest.json << EOF
-{
-  "apiVersion": "kpack/ingest-v1",
-  "name": "sales-pipeline",
-  "mapping": {
-    "model": "qwen3-coder:30b",
-    "temperature": 0,
-    "seed": 42
-  },
-  "validation": {
-    "shapes": "./shapes.shacl.ttl"
-  }
-}
-EOF
-
-# Run ingestion
-kgen ingest run sales-ingest.json \
-  --source ./data/sales.xlsx \
-  --output ./INGESTED \
-  --deterministic \
-  --anchor
-
-# Results:
-# ✓ Canonical Turtle RDF generated
-# ✓ SHACL validation passed
-# ✓ Determinism proof created
-# ✓ Git anchor attached
+$ pnpm test                                         # unit suite, root package.json
+$ pnpm run test:cucumber                            # BDD scenarios via @amiceli/vitest-cucumber
+$ pnpm run test:all                                 # unit + BDD + integration
+$ node tests/e2e/run-pipeline.js                    # ingestion -> generation pipeline; always re-runs the CSV
+                                                    # ingestion (csv-run1 vs csv-run2) and compares the two;
+                                                    # DEBUG=true only raises the logger level
+$ node tests/e2e/financial-reporting/run-test.js    # CSV ledger -> RDF -> board-report fixture
+$ act -W .github/workflows/e2e-ingest-generate.yml  # run the e2e workflow locally (needs act)
 ```
 
-### Supported Formats
+Gherkin features live in `features/` (31 files), `tests/` (39) and `packages/` (33), 103 `.feature` files in total
+(`git ls-tree -r --name-only <sha> | grep -c '\.feature$'`; per-directory split via `awk -F/ '{print $1}' | uniq -c`).
+Step definitions are under `tests/cucumber/steps/` and `tests/e2e/*/`.
 
-| Format | Extension | Adapter | Features |
-|--------|-----------|---------|----------|
-| CSV | .csv | ✅ | Headers, custom delimiters |
-| JSON | .json, .jsonl | ✅ | Objects, arrays, streaming |
-| Excel | .xlsx, .xls | ✅ | Multiple sheets, named ranges |
-| Markdown | .md | ✅ | Tables, structured content |
-| Word | .docx | ✅ | Table extraction |
-| PDF | .pdf | ✅ | Best-effort text extraction |
+`.github/workflows/e2e-ingest-generate.yml` has three jobs: `ingest-generate` installs with a frozen pnpm lockfile,
+builds, then runs `npx kgen ingest run ...` for CSV, Markdown and JSON sources (`data.csv`, `api-spec.md`,
+`data.json`), `npx kgen artifact generate ...`, `npx kgen determinism create ...` (once) and `npx kgen project attest`;
+`verify-determinism` re-runs the CSV ingestion into `./REGENERATED/csv` and compares it with
+`./artifacts/INGESTED/csv` through an inline `compare.js` (`compareDirectories`); `document-act-usage` documents the
+local `act` flow. It is the CSV ingestion that is re-run and compared byte-for-byte, not `determinism create`.
+This README does not claim a pass rate; `VALIDATION_REPORT.md`, `docs/PRODUCTION_VALIDATION_REPORT.md` and
+`CHANGELOG.md` record what earlier runs reported.
 
-## ✨ Key Features
+## Documentation
 
-### 🎯 Deterministic Generation
-- **Byte-identical outputs** from identical inputs across all environments
-- **AI determinism** with temperature=0 and fixed seeds
-- **Content-addressed caching** with BLAKE3 integrity verification
-- **Drift detection** to identify unexpected changes in generated artifacts
-- **Merkle tree proofs** for hierarchical verification
+All of these paths exist at the tip:
 
-### 🧠 Knowledge Graph Native
-- **RDF/Turtle support** with N3.js parsing and SPARQL querying
-- **SHACL validation** for data quality and business rule enforcement
-- **Ontology integration** with schema validation and type checking
-- **Pre-computation** of answer slices at build time
-- **Universal IR** - All data converts to canonical Turtle RDF
+- Guides: `docs/QUICKSTART.md`, `docs/ingestion-guide.md`, `docs/e2e-testing-guide.md`, `docs/API.md`,
+  `docs/KPACK-INTEGRATION.md`, `docs/CONTRIBUTING.md`, `docs/VITEST_CUCUMBER_GUIDE.md`, `docs/architecture/README.md`.
+- Design: `docs/KGEN-V1-FINAL.md`, `docs/KGEN-v1-Charter.md`, `docs/KGEN-ARCHITECTURE-BLUEPRINT.md`,
+  `docs/adr/0001-architecture-decisions.md`, `docs/adr/001-use-git-first.md`, `docs/adr/003-deterministic-rendering.md`,
+  `docs/adr/004-cas-design.md`.
+- v2 direction (added 2025-12-03): `KGN_V2_OVERVIEW.md`, `KGN_V2_SPECIFICATION.md`, `KGN_V2_STRATEGY_2026.md`,
+  `docs/v2/` (including the `docs/v2/dflss/` charter and DMEDI workflow).
+- Releases and reports: `CHANGELOG.md` (1.1.0, 2025-12-03), `RELEASE-NOTES-V1.md`, `VALIDATION_REPORT.md`,
+  `CLAUDE.md` (development canon for agent-driven work), `DETERMINISM/README.md`.
+- Hands-on: `examples/workshop/README.md` and `examples/workshop/tutorials/`.
 
-### 🏢 Enterprise Ready
-- **Compliance frameworks** for HIPAA, SOX, GDPR, and 21 CFR Part 11
-- **Cryptographic provenance** with BLAKE3 signatures and audit trails
-- **Security sandboxing** for safe template execution
-- **Autonomic operation** via cron, GitHub Actions, or event triggers
-- **Git anchoring** for immutable audit trails
+Most guides still use the `kgen` command name and the old `@kgen/*` package scope; substitute `kgn` and `kgn-*`
+where the package manifests do.
 
-### 🔧 Developer Experience
-- **Git-first workflow** with standard development practices
-- **E2E testing** with GitHub Actions and local `act` runner
-- **BDD scenarios** with vitest-cucumber for behavior testing
-- **19+ CLI commands** covering complete generation lifecycle
-- **Template library** with academic, API, and compliance templates
+## License
 
-## 🧪 Testing
+MIT, per `LICENSE` ("Copyright (c) 2024 DfLLSS Project"). The root `package.json` still points `repository.url` at
+`https://github.com/dfllss/kgen.git`; the remote this README was written against is
+`https://github.com/seanchatmangpt/kgn.git`.
 
-### Comprehensive Test Suites
+## Repository status
+
+| Item | Value |
+|------|-------|
+| As-of commit | `87efadee8f` (full `87efadee8fbf0d3702fbd0d1bf131c1b3fe323df`, verified with `git rev-parse --verify '87efadee8fbf0d3702fbd0d1bf131c1b3fe323df^{commit}'`) |
+| Branch | `master` (default branch; the local checkout sits on `feature-test` and was not used) |
+| Primary language | JavaScript: 193,216 lines in 613 `.js`/`.mjs`/`.ts` files, versus 109,878 lines in 300 `.md` files (commands below) |
+| Active source lines | 193,216 (`.js`, `.mjs`, `.ts`; excludes `.claude/`, `.claude-flow/`, `.lh/`, `.kgen/`, `memory/`, `reports/`, `generated/`, `test-templates/`) |
+| Files in tree | 1,571: `git -C /Users/sac/kgn ls-tree -r --name-only 87efadee8fbf0d3702fbd0d1bf131c1b3fe323df \| wc -l` |
+| Last commit date | 2025-12-04T11:39:10-08:00: `git -C /Users/sac/kgn log -1 --format=%cI 87efadee8fbf0d3702fbd0d1bf131c1b3fe323df` (merge of PR #2, "claude/validate-project-...") |
+| Status | archived |
+| Status evidence | Last commit is 2025-12-04, more than 365 days before 2026-12-08; the last README change is 2025-12-03 (`git log -1 --format=%cI <sha> -- README.md`). |
+
+Source-line command run against the tip (JS/MJS/TS; substitute `md` for the Markdown figure):
 
 ```bash
-# Run all BDD scenarios (primary testing)
-npm run test:cucumber
-
-# Run E2E pipeline tests
-npm run test:e2e
-npm run test:e2e:pipeline
-
-# Run GitHub Actions locally with act
-npm run test:e2e:ci
-
-# Run unit tests
-npm test
-
-# Run everything
-npm run test:all
-
-# Continuous testing
-npm run test:cucumber:watch
+$ git -C /Users/sac/kgn ls-tree -r --name-only 87efadee8fbf0d3702fbd0d1bf131c1b3fe323df \
+    | grep -E '\.(js|mjs|ts)$' \
+    | grep -vE '^(\.claude|\.claude-flow|\.lh|\.kgen|memory|reports|generated|test-templates)/' \
+    | while read f; do git -C /Users/sac/kgn show "87efadee8fbf0d3702fbd0d1bf131c1b3fe323df:$f"; done | wc -l
 ```
-
-### E2E Pipeline Verification
-
-```bash
-# Test complete ingestion → generation pipeline
-node tests/e2e/run-pipeline.js
-
-# Verify determinism (runs pipeline twice)
-DEBUG=true node tests/e2e/run-pipeline.js
-
-# Test with GitHub Actions locally
-act -W .github/workflows/e2e-ingest-generate.yml
-```
-
-### Testing Framework
-
-- **E2E**: Complete pipeline testing with determinism verification
-- **BDD**: [vitest-cucumber](https://vitest-cucumber.miceli.click/) with Gherkin scenarios
-- **Unit**: [vitest](https://vitest.dev/) for implementation details
-- **CI/CD**: GitHub Actions with `act` for local testing
-- **Coverage**: c8/v8 with HTML and LCOV reporting
-
-See [docs/e2e-testing-guide.md](docs/e2e-testing-guide.md) for comprehensive testing documentation.
-
-## 📚 Documentation
-
-### Core Documentation
-- **[Quick Start Guide](docs/QUICKSTART.md)** - Get running in 5 minutes
-- **[Ingestion Guide](docs/ingestion-guide.md)** - Autonomic data ingestion
-- **[E2E Testing Guide](docs/e2e-testing-guide.md)** - Pipeline testing
-- **[API Reference](docs/API.md)** - Complete CLI reference
-- **[KPack Integration](docs/KPACK-INTEGRATION.md)** - Knowledge packages
-
-### Architecture & Design
-- **[V1 Final Specification](docs/KGEN-V1-FINAL.md)** - Complete v1 design
-- **[Project Charter](docs/KGEN-v1-Charter.md)** - Project scope and objectives
-- **[Architecture Decision Records](docs/adr/)** - Design decisions and rationale
-- **[Release Notes](RELEASE-NOTES-V1.md)** - Latest features and changes
-
-### Development
-- **[Contributing Guide](docs/CONTRIBUTING.md)** - Development guidelines
-- **[Vitest Cucumber Guide](docs/VITEST_CUCUMBER_GUIDE.md)** - BDD testing
-- **[Validation Report](VALIDATION_REPORT.md)** - Test results
-
-## 🎓 Examples
-
-### Academic Paper Generation
-```bash
-cd examples/academic-paper
-kgen artifact generate --graph research.ttl --template paper --format pdf
-```
-
-### API Documentation from Ingested Data
-```bash
-# Ingest API specification from Markdown
-kgen ingest run manifest.json --source api-spec.md
-
-# Generate OpenAPI from RDF
-kgen artifact generate --graph ./INGESTED/output.ttl --template openapi
-```
-
-### Sales Data Pipeline
-```bash
-cd examples/ingest-manifests
-kgen ingest run sales-data.ingest.json --source ../data/sales.csv
-
-# View results
-cat ./INGESTED/*/kpack.json
-```
-
-## 🔒 Enterprise Requirements Validation
-
-### Running Compliance Checks
-
-```bash
-# Run full E2E validation with act
-act -W .github/workflows/e2e-ingest-generate.yml
-
-# Verify determinism
-npx kgn determinism verify ./DETERMINISM/proof.json
-
-# Check Git anchoring
-npx kgn git-anchor verify HEAD
-
-# Validate SHACL compliance
-npx kgn validate graph output.ttl --shacl shapes.ttl
-```
-
-### KPIs & Success Metrics
-
-| Metric | Target | Status |
-|--------|--------|--------|
-| Determinism Rate | 100% | ✅ |
-| BDD Test Pass Rate | 100% | ✅ |
-| Pipeline Latency | < 5 min | ✅ |
-| Proof Coverage | 100% | ✅ |
-| SHACL Validation | 100% | ✅ |
-
-## 🛠️ Advanced Features
-
-
-### Determinism Proofs
-```bash
-# Create proof
-kgen determinism create ./output \
-  --inputs ./source \
-  --outputs ./generated \
-  --proof proof.json
-
-# Verify proof
-kgen determinism verify proof.json
-
-# Compare environments
-kgen determinism compare proof1.json proof2.json
-```
-
-### Git Anchoring
-```bash
-# Anchor proof to commit
-kgen git-anchor create proof.json
-
-# Verify anchor
-kgen git-anchor verify HEAD
-
-# List all anchors
-git notes --ref=kgen/determinism list
-```
-
-## 🤝 Community & Support
-
-### Getting Help
-- **📖 Documentation**: [Complete documentation in docs/](docs/)
-- **🐙 GitHub Issues**: [Report issues and request features](https://github.com/kgen/kgen/issues)
-- **💬 Discussions**: [Community discussions](https://github.com/kgen/kgen/discussions)
-- **📧 Enterprise**: Contact for enterprise support
-
-### Contributing
-We welcome contributions! See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidelines.
-
-- **🐛 Bug Reports**: Use issue templates with BDD scenarios
-- **✨ Feature Requests**: Describe use cases with Gherkin scenarios
-- **📖 Documentation**: Improve guides and examples
-- **🧪 Testing**: Add E2E scenarios and unit tests
-
-### Testing Contributions
-
-All contributions must include:
-1. **E2E tests** for pipeline changes in `tests/e2e/`
-2. **Gherkin scenarios** describing behavior in `tests/features/`
-3. **Step definitions** implementing test automation
-4. **Unit tests** for implementation details
-
-```bash
-# Before submitting PRs
-npm run test:all
-
-# Run critical scenarios
-npm run test:cucumber -- --grep="@critical"
-
-# Verify E2E pipeline
-npm run test:e2e:pipeline
-```
-
-## 📄 License
-
-KGEN is released under the [MIT License](LICENSE).
-
----
-
-<div align="center">
-
-**Built with ❤️ by the KGEN community**
-
-*Transforming knowledge graphs into deterministic truth since 2024*
-
-[Website](https://kgen.dev) • [Documentation](docs/) • [Examples](examples/) • [Issues](https://github.com/kgen/kgen/issues)
-
-</div>
